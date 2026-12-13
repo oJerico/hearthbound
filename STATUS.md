@@ -1,5 +1,7 @@
 # Hearthbound status
 
+**Being built: plan update (Hollow Ground becomes the parts store), by Claude, since 18:30 on 2026-12-13**
+
 ## Where we are
 
 The design is agreed, and the creative director approved the development plan on 2026-12-13. Part 0 is waiting for ChatGPT's review. No game code exists.
