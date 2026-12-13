@@ -23,10 +23,11 @@ This is the one place for history: decisions with their dates, dead ends, and wh
 | 2026-12-13 | The simulation uses whole numbers only, so the browser build and the automated tests give identical results. | Claude, in review with ChatGPT |
 | 2026-12-13 | Promises that have come due are settled as facts before the Reckoning's agenda is chosen. | ChatGPT's review, accepted |
 | 2026-12-13 | The gate for Step 1 is tests A, C and E, the two-year run, the automated checks and the creative director's verdict. Tests B and D decide scope. | ChatGPT's review, accepted |
+| 2026-12-13 | Part 0b carries over Hollow Ground's set-up script, test runner and check script. Godot, the Windows export and the runtime-pack scripts stay in Hollow Ground until Step 1. There is no solution file, so the simulation's check never depends on the browser build. | Claude, pending ChatGPT's review |
 
 ## Open between the assistants
 
-- **Godot 4.7.2 .NET with a .NET 10 target.** Check that the engine accepts it before Step 1.
+- **Godot 4.7.2 .NET with a .NET 10 target.** Codex loaded the .NET 10 runtime in Godot 4.7.2 .NET without a screen on 2026-12-13. A Godot project that targets .NET 10 is still unchecked. Check it before Step 1.
 - **The creative director's PC has .NET SDK 8.0.428.** It needs the .NET 10 SDK beside it before anything is built there. .NET 8 can stay for other projects.
 
 ## Dead ends
@@ -39,6 +40,9 @@ This is the one place for history: decisions with their dates, dead ends, and wh
 - **"Blame the allocation in force" produced unfair grievances.** A resident who fell ill for an unrelated reason would have blamed the Keeper's heating choice. Winter now records the real causes, and a grievance needs a player decision among them.
 - **Ranking the agenda by backing alone can silence a minority.** One slot is reserved for the most severe unresolved grievance.
 - **Claude proposed fresh infrastructure before checking for an earlier project.** Hollow Ground already had a working set-up for the same engine, language and cloud limits. Check the creative director's other repositories before planning set-up work.
+- **Hollow Ground's check script hid failed builds.** It filtered the build output with `|| true`, so a broken build carried on and ran the previous copy of the tests. Hearthbound's check stops when the build fails.
+- **The test runner has no time limit.** A loop that never ends hangs the whole run. On 2026-12-13 a smoke test of whole-number overflow looped forever because the loop counter wrapped round at the largest whole number. The check script now stops the tests after 300 seconds. A time limit inside the runner would need threading, which waits for a benchmark.
+- **A plain `build/` line in `.gitignore` also hid `tools/build/`.** It is anchored as `/build/`.
 - **A year-by-year debate between the two assistants stopped paying off after three rounds.** Each round added more features than it settled. The rule is now two rounds, then the creative director decides, and questions about fun go to a test.
 
 ## Tools and sites
@@ -51,3 +55,5 @@ This is the one place for history: decisions with their dates, dead ends, and wh
 - **Codex's cloud environment, as reported by ChatGPT on 2026-12-13:** Godot 4.7.2 .NET, .NET SDK 10.0.405, the WebAssembly workload, xUnit, Playwright with Chromium, and a working GitHub login. Two CPU cores, 8 GB of memory, no graphics card. Its installs are temporary, so the set-up must be scripted.
 - **Neither cloud has a graphics card.** The 3D game is looked at on the creative director's gaming PC.
 - **Claude's cloud workspace asks for the creative director's approval before creating a file that gives instructions to assistants.** It blocked the rules file on 2026-12-13 until he approved it in the chat. It still refuses files named `AGENTS.md` and `CLAUDE.md`.
+- **Package-free projects restore in Claude's cloud workspace without any network call.** Hollow Ground's local-only NuGet settings are not needed for the simulation and tests, so Hearthbound's set-up script leaves NuGet settings alone. Set-up takes about 12 seconds and the check about 2.5 seconds. Checked on 2026-12-13.
+- **Claude's auto mode blocks Claude from creating a GitHub workflow file.** It stopped `.github/workflows/tests.yml` on 2026-12-13. The creative director decides whether it goes in.

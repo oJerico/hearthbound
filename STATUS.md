@@ -1,17 +1,15 @@
 # Hearthbound status
 
-**Being built: Part 0b, Claude's half, by Claude, since 18:43 on 2026-12-13**
-
 ## Where we are
 
-The design is agreed, and the creative director approved the development plan on 2026-12-13. Hearthbound replaces Hollow Ground, which is frozen as a parts store in its own private repository. The creative director closed Part 0 and gave the go for Part 0b on 2026-12-13. No game code exists.
+The design is agreed, and the creative director approved the development plan on 2026-12-13. Hearthbound replaces Hollow Ground, which is frozen as a parts store in its own private repository. The creative director closed Part 0 and gave the go for Part 0b on 2026-12-13. Claude's half is built: the simulation library, the test runner and the check script are on `part-0b-infrastructure`, and the tests pass. No game code exists.
 
 ## Parts
 
 | Part | What | Builds | State |
 | --- | --- | --- | --- |
 | 0 | Set-up and the contract | Claude | Done, closed 2026-12-13 |
-| 0b | Infrastructure: Hollow Ground's set-up script, test runner and build chain carried over, plus publishing the browser page | Claude and ChatGPT | Go given 2026-12-13. Claude's half is being built. |
+| 0b | Infrastructure: Hollow Ground's set-up script, test runner and build chain carried over, plus publishing the browser page | Claude and ChatGPT | Claude's half is on `part-0b-infrastructure`, waiting for ChatGPT's review. ChatGPT's half is next. |
 | 1 | The Sealing, the winter step and the first browser build | Claude | Not started |
 | 2 | The Reckoning, the promise ledger and the Why panel | Claude | Not started |
 | 3 | Ambitions and proposals | ChatGPT | Not started |
@@ -41,4 +39,5 @@ The working rules for all three assistants are in `docs/RULES.md`.
 
 ## What waits on the creative director
 
-Nothing. The repository is public, so the link can be published.
+- **The GitHub test workflow.** It runs the tests on GitHub after every change, as `docs/DESIGN.md` section 9 asks. Claude's auto mode blocked Claude from creating it. It needs his yes or no.
+- **`AGENTS.md`**, the start-up page for Codex sessions. Claude has reviewed and accepted it, so it waits only on his approval to join `main`.
