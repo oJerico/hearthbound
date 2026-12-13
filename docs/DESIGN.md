@@ -190,11 +190,12 @@ Step 0 is a text-only test of the Sealing, Winter and Reckoning loop. It has no 
 
 ### How it is built
 
-It is built in six parts, after a set-up part with no game code. Each part ends at something the creative director can check by playing, and each build arrives with a test sheet.
+It is built in six parts, after two set-up parts with no game code. Each part ends at something the creative director can check by playing, and each build arrives with a test sheet.
 
 | Part | What gets built | Finish line |
 | --- | --- | --- |
 | 0 | Set-up: the shared documents, the contract (commands, readable state, recorded causes) and an access check | Both assistants have changed the repository and agreed the contract. No game code. |
+| 0b | Infrastructure: the set-up script, test runner and build chain carried over from Hollow Ground, plus publishing the browser page | A placeholder page showing its build number opens from the link on the gaming PC and a phone, and the tests run in both assistants' workspaces. No game code. |
 | 1 | The Sealing, the winter step and the first browser build | Open the link on the gaming PC, allocate heat, run winter and read why each harm happened. An automated replay of the same commands matches. |
 | 2 | The Reckoning, the promise ledger and the Why panel | Test A plays from start to finish |
 | 3 | Ambitions and proposals | Tests B and E play from start to finish |
@@ -240,7 +241,7 @@ Five automated checks apply to Step 0, and two more begin at Step 1. No rule is 
 - From Step 1: the same weather seed gives the same weather whatever the player decides.
 - From Step 1: no settlement dies out without a recorded cause.
 
-## 9. Technical architecture (confirmed, one item proposed)
+## 9. Technical architecture (confirmed)
 
 The simulation is a plain C# library with no Godot code in it, and every client drives it the same way. The creative director has confirmed the direction: Godot 4 .NET, C#, PC first, GitHub, automated headless tests, and a deterministic simulation with decision logging.
 
@@ -267,9 +268,17 @@ The text prototype, the automated runs and the Godot game all send commands and 
 - Tests run automatically on GitHub for every change, with the .NET version pinned. Nobody runs a command by hand.
 - No threading, no frameworks and no optimization until a benchmark shows a need. Sixty residents is a small simulation.
 
+### What carries over from Hollow Ground (confirmed)
+
+Hearthbound replaces Hollow Ground, the creative director's earlier bunker colony sim, which stays frozen in its own private repository as a parts store. Nothing there is deleted, and pieces are copied over only when a part needs them.
+
+- For Part 0b: the cloud set-up script, the package-free test runner and the build chain. They already work where the usual package store cannot be reached.
+- For Step 1: maps, pathfinding, needs, the isometric camera and cut-away walls.
+- Where the two designs differ, this page wins.
+
 ### Step 0 delivery (confirmed)
 
-Step 0 reaches the creative director as a link that opens in a browser, on a phone or a computer, with nothing to install. The same C# simulation compiles to run inside a web page published from the repository. This is a test rig, not a browser version of the game, and playing it on a phone does not commit the game to a mobile release. The repository is public, so GitHub publishes the page at no cost. Proposed by Claude: the page is built with Blazor WebAssembly, which writes the screens in C# and needs no JavaScript bridge. ChatGPT proposed the lighter .NET WebAssembly Browser App, which needs a hand-written JavaScript layer and a data bridge. It stays the fallback.
+Step 0 reaches the creative director as a link that opens in a browser, on a phone or a computer, with nothing to install. The same C# simulation compiles to run inside a web page published from the repository. This is a test rig, not a browser version of the game, and playing it on a phone does not commit the game to a mobile release. The repository is public, so GitHub publishes the page at no cost. The page is a .NET WebAssembly Browser App with a thin HTML screen. Its bridge exposes exactly the commands and readouts in `docs/CONTRACT.md`.
 
 ### Rendering (confirmed)
 
@@ -288,6 +297,7 @@ One assistant builds at a time and the other reviews, and the roles swap by part
 | Part | Builds | Reviews |
 | --- | --- | --- |
 | 0. Set-up, the contract and the access check | Claude | ChatGPT |
+| 0b. Infrastructure: Claude carries over Hollow Ground's set-up script, test runner and build chain, and ChatGPT adds the page publishing | Claude and ChatGPT | Each reviews the other's half |
 | 1. The Sealing, the winter step and the first browser build | Claude | ChatGPT |
 | 2. The Reckoning, the promise ledger and the Why panel | Claude | ChatGPT |
 | 3. Ambitions and proposals, states B and E | ChatGPT | Claude |
