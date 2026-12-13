@@ -2,14 +2,14 @@
 
 ## Where we are
 
-The design is agreed, and the creative director approved the development plan on 2026-12-13. Hearthbound replaces Hollow Ground, which is frozen as a parts store in its own private repository. Part 0 has met its finish line and waits for the creative director to close it. No game code exists.
+The design is agreed, and the creative director approved the development plan on 2026-12-13. Hearthbound replaces Hollow Ground, which is frozen as a parts store in its own private repository. The creative director closed Part 0 and gave the go for Part 0b on 2026-12-13. No game code exists.
 
 ## Parts
 
 | Part | What | Builds | State |
 | --- | --- | --- | --- |
-| 0 | Set-up and the contract | Claude | Finish line met. Waits for the creative director to close it. |
-| 0b | Infrastructure: Hollow Ground's set-up script, test runner and build chain carried over, plus publishing the browser page | Claude and ChatGPT | Awaiting the creative director's go |
+| 0 | Set-up and the contract | Claude | Done, closed 2026-12-13 |
+| 0b | Infrastructure: Hollow Ground's set-up script, test runner and build chain carried over, plus publishing the browser page | Claude and ChatGPT | Go given 2026-12-13. Claude's half is next and is not yet claimed. |
 | 1 | The Sealing, the winter step and the first browser build | Claude | Not started |
 | 2 | The Reckoning, the promise ledger and the Why panel | Claude | Not started |
 | 3 | Ambitions and proposals | ChatGPT | Not started |
@@ -35,6 +35,5 @@ Part 0b contains no game rules.
 
 ## What waits on the creative director
 
-1. Closing Part 0 and giving the go for Part 0b.
-2. Making the repository public, so the link can be published.
-3. Deciding whether the repository gets a shared rules file. `docs/LEARNED.md` explains why Claude could not add one.
+1. Making the repository public, so the link can be published.
+2. Deciding whether the repository gets a shared rules file. `docs/LEARNED.md` explains why Claude could not add one.
