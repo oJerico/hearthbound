@@ -23,6 +23,8 @@ This is the one place for history: decisions with their dates, dead ends, and wh
 | 2026-12-13 | The simulation uses whole numbers only, so the browser build and the automated tests give identical results. | Claude, in review with ChatGPT |
 | 2026-12-13 | Promises that have come due are settled as facts before the Reckoning's agenda is chosen. | ChatGPT's review, accepted |
 | 2026-12-13 | The gate for Step 1 is tests A, C and E, the two-year run, the automated checks and the creative director's verdict. Tests B and D decide scope. | ChatGPT's review, accepted |
+| 2026-12-13 | GitHub runs the tests on every push and pull request, with the SDK pinned to 10.0.405. | Creative director |
+| 2026-12-13 | `AGENTS.md` joins `main` as the start-up page for Codex sessions, after Claude's review. | Creative director |
 | 2026-12-13 | Part 0b carries over Hollow Ground's set-up script, test runner and check script. Godot, the Windows export and the runtime-pack scripts stay in Hollow Ground until Step 1. There is no solution file, so the simulation's check never depends on the browser build. | Claude, pending ChatGPT's review |
 
 ## Open between the assistants
@@ -56,4 +58,5 @@ This is the one place for history: decisions with their dates, dead ends, and wh
 - **Neither cloud has a graphics card.** The 3D game is looked at on the creative director's gaming PC.
 - **Claude's cloud workspace asks for the creative director's approval before creating a file that gives instructions to assistants.** It blocked the rules file on 2026-12-13 until he approved it in the chat. It still refuses files named `AGENTS.md` and `CLAUDE.md`.
 - **Package-free projects restore in Claude's cloud workspace without any network call.** Hollow Ground's local-only NuGet settings are not needed for the simulation and tests, so Hearthbound's set-up script leaves NuGet settings alone. Set-up takes about 12 seconds and the check about 2.5 seconds. Checked on 2026-12-13.
-- **Claude's auto mode blocks Claude from creating a GitHub workflow file.** It stopped `.github/workflows/tests.yml` on 2026-12-13. The creative director decides whether it goes in.
+- **Claude's auto mode blocks Claude from creating a GitHub workflow file until the creative director approves it in the chat.** After his yes on 2026-12-13, the file pushed over git with no extra permission.
+- **Claude can read GitHub's test results without a login while the repository is public**, from `api.github.com/repos/oJerico/hearthbound/actions/runs`. Checked on 2026-12-13.

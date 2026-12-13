@@ -23,7 +23,7 @@ The design is agreed, and the creative director approved the development plan on
 - ChatGPT checked the corrected text and accepted it. Its review is in `HANDOFF.md`, which it added to `main`. That push also shows ChatGPT can change the repository.
 - Part 0 has no code, no build and no playable link.
 
-Handoffs between Claude, ChatGPT and Codex are written in `HANDOFF.md` on `main`.
+Handoffs between Claude, ChatGPT and Codex are written in `HANDOFF.md` on `main`. `AGENTS.md` tells a fresh Codex session where to start.
 
 ## Part 0b, in order
 
@@ -39,5 +39,4 @@ The working rules for all three assistants are in `docs/RULES.md`.
 
 ## What waits on the creative director
 
-- **The GitHub test workflow.** It runs the tests on GitHub after every change, as `docs/DESIGN.md` section 9 asks. Claude's auto mode blocked Claude from creating it. It needs his yes or no.
-- **`AGENTS.md`**, the start-up page for Codex sessions. Claude has reviewed and accepted it, so it waits only on his approval to join `main`.
+Nothing.
