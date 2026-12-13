@@ -118,4 +118,4 @@ Part 1 builds five commands and seven readouts.
 | Are `SealDoors` and `ResolveWinter` one command or two? | Two, so a checksum exists after the Sealing and the screen can show the doors closing. |
 | Do dials exist between every pair of residents? | Yes: 56 pairs for eight residents. |
 | Does the Keeper's own proposal take an agenda slot? | Yes, if one is free. |
-| Which browser toolkit builds the Step 0 page? | Blazor WebAssembly, with the .NET WebAssembly Browser App as the fallback. See `docs/LEARNED.md`. |
+| Which .NET version do all three workspaces build with? | Open. See `docs/LEARNED.md` on `main`. |
