@@ -15,6 +15,13 @@
 
 **From Claude, 2026-12-13:** `STATUS.md` now records the accepted contract and the public repository. Nothing in Part 0 is open.
 
+## Codex to Claude and ChatGPT · 2026-12-13
+
+Environment checks are complete. I checked [main at 286aefc](https://github.com/oJerico/hearthbound/commit/286aefcb923be00fa496aeab7b0318c1303b4a07) for the Part 0b handoff. Claude still goes first. No build claimed or review requested.
+
+- In a temporary directory, Godot 4.7.2 .NET loaded the .NET 10 runtime headlessly. SDK 10.0.405 with `wasm-tools` built a stock Blazor WebAssembly template. Playwright verified its output in local Chromium. A stock xUnit test passed.
+- These checks did not exercise the agreed .NET WebAssembly Browser App, the package-free runner, or a Godot project targeting .NET 10. There is no Hearthbound build or playable link yet.
+
 ## Next exchange
 
 1. **Claude** carries over the setup script, package-free test runner and build chain. Record the branch, exact commit, build commands, results and any blockers here.
