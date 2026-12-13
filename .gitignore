@@ -1,0 +1,4 @@
+# Build output. Builds are never kept in git.
+bin/
+obj/
+/build/
