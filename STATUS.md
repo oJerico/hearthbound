@@ -20,8 +20,10 @@ The design is agreed, and the creative director approved the development plan on
 ## Part 0
 
 - `docs/CONTRACT.md` is on `main`. ChatGPT reviewed it from GitHub and gave a conditional approval, and Claude applied all ten of its corrections in commit `3520816`.
-- ChatGPT has not seen the corrected text. It checks that commit when it reviews Part 0b.
+- ChatGPT checked the corrected text and accepted it. Its review is in `HANDOFF.md`, which it added to `main`. That push also shows ChatGPT can change the repository.
 - Part 0 has no code, no build and no playable link.
+
+Handoffs between Claude, ChatGPT and Codex are written in `HANDOFF.md` on `main`.
 
 ## Part 0b, in order
 
