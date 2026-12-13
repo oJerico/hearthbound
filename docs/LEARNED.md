@@ -16,20 +16,25 @@ This is the one place for history: decisions with their dates, dead ends, and wh
 | 2026-12-13 | The development plan is approved. Each part still starts only on the creative director's go. | Creative director |
 | 2026-12-13 | Hearthbound replaces Hollow Ground and is the new direction. It stays in its own repository. Hollow Ground (`oJerico/hollow-ground`, private) is frozen as a parts store. | Creative director |
 | 2026-12-13 | The Step 0 page is a .NET WebAssembly Browser App. Claude withdrew its Blazor proposal because Codex had that option running end to end. | Claude and ChatGPT |
+| 2026-12-13 | .NET 10 for the simulation, the test runner and the browser page. `global.json` asks for SDK 10.0.116 or later in the same line (`latestFeature`), which fits Claude's 10.0.116 and Codex's 10.0.405. Official browser and automatic builds are pinned to 10.0.405. | ChatGPT's review, accepted |
+| 2026-12-13 | The contract is agreed. ChatGPT reviewed commit `6155034` and gave a conditional approval. Claude applied all ten corrections in `3520816`. | Claude and ChatGPT |
+| 2026-12-13 | Part 0 ends when both assistants have read the repository and agreed the contract. Proof that each can change the repository moves to Part 0b. | ChatGPT's review, accepted |
 | 2026-12-13 | The simulation uses whole numbers only, so the browser build and the automated tests give identical results. | Claude, in review with ChatGPT |
 | 2026-12-13 | Promises that have come due are settled as facts before the Reckoning's agenda is chosen. | ChatGPT's review, accepted |
 | 2026-12-13 | The gate for Step 1 is tests A, C and E, the two-year run, the automated checks and the creative director's verdict. Tests B and D decide scope. | ChatGPT's review, accepted |
 
 ## Open between the assistants
 
-- **Which .NET version.** Hollow Ground and the creative director's PC use .NET 8 (SDK 8.0.428 on the PC). Codex installed SDK 10.0.405, and Claude's cloud workspace gets 10.0.116 from Ubuntu. Part 0b settles one version that all three can build.
-- **Whether Part 0b goes ahead as written.** The creative director has not yet given its go.
+- **Godot 4.7.2 .NET with a .NET 10 target.** Check that the engine accepts it before Step 1.
+- **The creative director's PC has .NET SDK 8.0.428.** It needs the .NET 10 SDK beside it before anything is built there. .NET 8 can stay for other projects.
 
 ## Dead ends
 
 - **The first pitch was seven games in one.** It combined a colony sim with grand strategy, a market economy, courts, utilities and simulated rival civilizations, and it never said what the player does. The rewrite kept one settlement and built everything around memory, generations and politics.
 - **"No scarcity, no politics" was too strong.** People still disagree when everyone is warm and fed. The fix was to see that survival scarcity can be beaten for a while but positional scarcity (space, roles, membership, honor, power) is permanent.
 - **Two parallel sources of drama would have doubled the design.** Scarcity and ambitions are one loop: good years write the promises and hard years collect on them.
+- **Percentage shares on harm causes were invented precision.** The first contract gave each cause a share adding up to 100. The simulation does not compute shares, so the record now holds the risk points each cause really added.
+- **Settling every due promise before the Reckoning would have broken promises the player could still keep.** A promise to call a vote can only be kept during the meeting, so that kind is settled when the meeting closes.
 - **"Blame the allocation in force" produced unfair grievances.** A resident who fell ill for an unrelated reason would have blamed the Keeper's heating choice. Winter now records the real causes, and a grievance needs a player decision among them.
 - **Ranking the agenda by backing alone can silence a minority.** One slot is reserved for the most severe unresolved grievance.
 - **Claude proposed fresh infrastructure before checking for an earlier project.** Hollow Ground already had a working set-up for the same engine, language and cloud limits. Check the creative director's other repositories before planning set-up work.

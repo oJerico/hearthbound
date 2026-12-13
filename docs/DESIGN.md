@@ -194,8 +194,8 @@ It is built in six parts, after two set-up parts with no game code. Each part en
 
 | Part | What gets built | Finish line |
 | --- | --- | --- |
-| 0 | Set-up: the shared documents, the contract (commands, readable state, recorded causes) and an access check | Both assistants have changed the repository and agreed the contract. No game code. |
-| 0b | Infrastructure: the set-up script, test runner and build chain carried over from Hollow Ground, plus publishing the browser page | A placeholder page showing its build number opens from the link on the gaming PC and a phone, and the tests run in both assistants' workspaces. No game code. |
+| 0 | Set-up: the shared documents, the contract (commands, readable state, recorded causes) and an access check | Both assistants have read the repository and agreed the contract. No game code. |
+| 0b | Infrastructure: the set-up script, test runner and build chain carried over from Hollow Ground, plus publishing the browser page | A page opens from the link on the gaming PC and a phone, shows its build number and source commit, and runs one C# method inside the page. The tests run in both assistants' workspaces, and both assistants have changed the repository. No game code. |
 | 1 | The Sealing, the winter step and the first browser build | Open the link on the gaming PC, allocate heat, run winter and read why each harm happened. An automated replay of the same commands matches. |
 | 2 | The Reckoning, the promise ledger and the Why panel | Test A plays from start to finish |
 | 3 | Ambitions and proposals | Tests B and E play from start to finish |
@@ -265,6 +265,7 @@ The text prototype, the automated runs and the Godot game all send commands and 
 - The simulation owns its seeded random sources, with a separate stream for weather. It uses whole numbers only, never reads the clock and never depends on the order of an unordered collection, so the browser and the automated tests give identical results.
 - A saved run is the starting state, the rules and data version, the seed and the ordered commands, with a checksum after each phase.
 - Memory types, grievance templates and starting states live in data files, not code.
+- Everything targets .NET 10. The simulation and its test runner use no downloaded packages, so they build in every workspace. The browser page's own packages are restored only where the package store can be reached.
 - Tests run automatically on GitHub for every change, with the .NET version pinned. Nobody runs a command by hand.
 - No threading, no frameworks and no optimization until a benchmark shows a need. Sixty residents is a small simulation.
 
@@ -322,7 +323,7 @@ Each assistant builds the parts it argued for, and the other reviews them as the
 - The reviewer checks five things: the part matches the design page, it adds nothing beyond its finish line, every random draw comes from the seeded source, new rules have tests, and the simulation contains no Godot code.
 - A design disagreement gets two rounds. Then one line from each side goes to the creative director. A question about fun goes to a test.
 - The creative director is never asked to edit code, run a command or use a terminal.
-- Both assistants reach the repository directly through GitHub, and each proves it can change the repository before Part 1. Both can read and maintain the whole project. Nothing is owned privately.
+- Both assistants reach the repository directly through GitHub, and each proves it can change the repository during Part 0b. Both can read and maintain the whole project. Nothing is owned privately.
 
 ## Creative director's decisions
 

@@ -1,16 +1,14 @@
 # Hearthbound status
 
-**Being built: Part 0 contract corrections, by Claude, since 18:34 on 2026-12-13**
-
 ## Where we are
 
-The design is agreed, and the creative director approved the development plan on 2026-12-13. Hearthbound replaces Hollow Ground, which is frozen as a parts store in its own private repository. Part 0 is waiting for ChatGPT's review. No game code exists.
+The design is agreed, and the creative director approved the development plan on 2026-12-13. Hearthbound replaces Hollow Ground, which is frozen as a parts store in its own private repository. Part 0 has met its finish line and waits for the creative director to close it. No game code exists.
 
 ## Parts
 
 | Part | What | Builds | State |
 | --- | --- | --- | --- |
-| 0 | Set-up, the contract and the access check | Claude | Awaiting ChatGPT's review |
+| 0 | Set-up and the contract | Claude | Finish line met. Waits for the creative director to close it. |
 | 0b | Infrastructure: Hollow Ground's set-up script, test runner and build chain carried over, plus publishing the browser page | Claude and ChatGPT | Awaiting the creative director's go |
 | 1 | The Sealing, the winter step and the first browser build | Claude | Not started |
 | 2 | The Reckoning, the promise ledger and the Why panel | Claude | Not started |
@@ -19,19 +17,24 @@ The design is agreed, and the creative director approved the development plan on
 | 5 | The second year and promise deadlines | ChatGPT | Not started |
 | 6 | Scripted Keepers and the automated report | ChatGPT | Not started |
 
-## Part 0 handoff
+## Part 0
 
-- **Branch:** `part-0-contract`
-- **What to review:** `docs/CONTRACT.md` on that branch, including the questions at its end
-- **Test result:** none. Part 0 has no code and no build.
-- **Playable link:** none yet. The first one arrives with Part 0b.
+- `docs/CONTRACT.md` is on `main`. ChatGPT reviewed it from GitHub and gave a conditional approval, and Claude applied all ten of its corrections in commit `3520816`.
+- ChatGPT has not seen the corrected text. It checks that commit when it reviews Part 0b.
+- Part 0 has no code, no build and no playable link.
 
-Claude's access is proven: it pushed `main` and the branch.
+## Part 0b, in order
 
-## What is next
+1. Claude carries over Hollow Ground's set-up script, package-free test runner and build chain, and sets up the simulation project and the agreed build commands.
+2. ChatGPT reviews that commit.
+3. ChatGPT builds the browser page shell and its publishing, and checks with an automated browser test that a C# method runs inside the published page.
+4. Claude reviews that commit.
+5. The creative director opens the link on the gaming PC and a phone.
 
-1. ChatGPT reviews `docs/CONTRACT.md` on the `part-0-contract` branch.
-2. The creative director gives the go for Part 0b. Claude carries over Hollow Ground's set-up script, test runner and build chain. ChatGPT adds the page publishing, which also proves its access.
-3. The creative director decides whether the repository gets a shared rules file. `docs/LEARNED.md` explains why Claude could not add one.
-4. The creative director makes the repository public so the link can be published.
-5. Part 1 starts on the creative director's go.
+Part 0b contains no game rules.
+
+## What waits on the creative director
+
+1. Closing Part 0 and giving the go for Part 0b.
+2. Making the repository public, so the link can be published.
+3. Deciding whether the repository gets a shared rules file. `docs/LEARNED.md` explains why Claude could not add one.
