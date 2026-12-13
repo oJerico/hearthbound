@@ -314,7 +314,8 @@ Each assistant builds the parts it argued for, and the other reviews them as the
 - `docs/DESIGN.md` is this page. It states only what is true now.
 - `docs/LEARNED.md` holds decisions with their dates, dead ends and lessons. History lives here and nowhere else.
 - `docs/CONTRACT.md` lists the commands, the readable state and the recorded causes that every client uses.
-- The working rules are the Rules list below. A separate rules file is not in the repository yet.
+- `docs/RULES.md` holds the full working rules for all three assistants. The Rules list below is its short form.
+- `HANDOFF.md` holds the latest exchange between the assistants.
 
 ### Rules
 

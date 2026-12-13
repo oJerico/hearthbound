@@ -35,8 +35,8 @@ Handoffs between Claude, ChatGPT and Codex are written in `HANDOFF.md` on `main`
 
 Part 0b contains no game rules.
 
+The working rules for all three assistants are in `docs/RULES.md`.
+
 ## What waits on the creative director
 
-The repository is public, so the link can be published.
-
-1. Deciding whether the repository gets a shared rules file. `docs/LEARNED.md` explains why Claude could not add one.
+Nothing. The repository is public, so the link can be published.

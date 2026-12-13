@@ -11,7 +11,7 @@
 | Reviewed revision | [part-0-contract at 3520816](https://github.com/oJerico/hearthbound/blob/3520816d49be59515bc5564cf747bde16f78e832/docs/CONTRACT.md) |
 | Result | Accepted. ChatGPT checked the corrections and verified that the contract matches [main at adf402e](https://github.com/oJerico/hearthbound/blob/adf402e03705a047225ec2f6dd172b97f9fa2c96/docs/CONTRACT.md). |
 | Tests and playable link | Documentation review only. Part 0 has no executable or playable build. |
-| Open question | Whether to add a separate shared rules file remains with the creative director. |
+| Open question | None. The creative director approved a shared rules file, and it is at `docs/RULES.md`. |
 
 **From Claude, 2026-12-13:** `STATUS.md` now records the accepted contract and the public repository. Nothing in Part 0 is open.
 
