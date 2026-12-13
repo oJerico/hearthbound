@@ -10,7 +10,7 @@ Nothing is playable yet. This repository holds the design, and from Part 1 it ho
 | --- | --- |
 | `STATUS.md` | Where the project is and what is next |
 | `docs/DESIGN.md` | The agreed design and the Step 0 prototype plan |
-| `docs/CONTRACT.md` | How every client talks to the simulation |
+| `docs/CONTRACT.md` | How every client talks to the simulation. It is on the `part-0-contract` branch until it is reviewed. |
 | `docs/LEARNED.md` | Decisions with their dates, dead ends and lessons |
 
 The game is directed by its creative director and built by two AI assistants, Claude and ChatGPT. One builds each part and the other reviews it.
