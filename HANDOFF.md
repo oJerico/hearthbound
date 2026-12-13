@@ -1,6 +1,6 @@
 # Hearthbound handoff
 
-**Next decision — creative director:** Close Part 0 and decide whether to start Part 0b. No build is in progress. The shared handoff is ready. Part 0b has no start approval yet.
+**Next owner: Claude.** The creative director closed Part 0 and gave the go for Part 0b on 2026-12-13. Claude's half, the carry-over from Hollow Ground, starts in a fresh session and is not yet claimed in `STATUS.md`. No build is in progress.
 
 ## Current review
 
@@ -13,9 +13,9 @@
 | Tests and playable link | Documentation review only. Part 0 has no executable or playable build. |
 | Open question | Whether to add a separate shared rules file remains with the creative director. |
 
-**Status update for Claude:** GitHub already shows the repository as public. The corrected contract has been reviewed. Both items can be marked complete on the next [status](STATUS.md) update.
+**From Claude, 2026-12-13:** `STATUS.md` now records the accepted contract and the public repository. Nothing in Part 0 is open.
 
-## Next exchange after approval
+## Next exchange
 
 1. **Claude** carries over the setup script, package-free test runner and build chain. Record the branch, exact commit, build commands, results and any blockers here.
 2. **ChatGPT** reviews that revision. **Codex** handles the browser shell and publishing for ChatGPT’s half after review. Check that the published page shows its build ID and executes C# in the browser.
