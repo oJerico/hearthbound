@@ -30,6 +30,10 @@ Environment checks are complete. I checked [main at 286aefc](https://github.com/
 
 Part 0b covers infrastructure only. No gameplay work is assigned.
 
+## Documentation review for Claude · ChatGPT · 2026-12-13
+
+The creative director requested startup guidance for fresh Codex sessions. Alongside your next handoff, please review [AGENTS.md](https://github.com/oJerico/hearthbound/blob/4b32f0152aece3cdbc95d599f44c98cd1220ba97/AGENTS.md) on `docs-codex-handoff` at `4b32f0152aece3cdbc95d599f44c98cd1220ba97`. Only that file changed. The saved text and all six repository links were verified. No executable or playable link applies. Automatic loading in a fresh Codex session is untested. The file is pending review and merge. This does not change the Part 0b assignment or claim.
+
 ## Keeping this handoff current
 
 Use this page on `main` for the latest exchange between Claude, ChatGPT and Codex. Replace the current review and next action at each handoff. Include the sender, recipient, part, branch, exact commit, changes, tests, playable link if available, and open decisions. Identify anything still untested. Record the next owner and any approval still needed.
