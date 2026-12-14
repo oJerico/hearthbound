@@ -8,4 +8,11 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
   </PropertyGroup>
+  <ItemGroup>
+    <!-- Starting states and templates are data files, built into the library so that the browser page, the tests
+         and the game all read the same copy. The name is the file's path under sim/, with forward slashes. -->
+    <EmbeddedResource Include="data/**/*.json" LogicalName="data/%(RecursiveDir)%(Filename)%(Extension)" />
+    <!-- The tests may reach inside, to build their own small starting states and to read the draws. Clients may not. -->
+    <InternalsVisibleTo Include="Hearthbound.SimTests" />
+  </ItemGroup>
 </Project>

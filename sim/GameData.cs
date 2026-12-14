@@ -1,0 +1,283 @@
+using System.Text.Json;
+
+namespace Hearthbound.Sim;
+
+/// <summary>One household as a starting state describes it.</summary>
+internal sealed record HouseholdData(string Id, int Number, string Name, Heat? LastWinter);
+
+/// <summary>One resident as a starting state describes them. The Keeper has no loyalty to the Keeper.</summary>
+internal sealed record ResidentData(
+    string Id, int Number, string Name, int Age, string Household,
+    IReadOnlyList<string> Traits, IReadOnlyList<string> Values, int? Loyalty);
+
+/// <summary>A hand-written starting state, read from <c>data/scenarios/</c>.</summary>
+internal sealed record ScenarioData(
+    string Id, string Title, string Intro, int Year,
+    int HeatBudget, int CostCold, int CostAdequate, int CostWarm, int WarmPlaces,
+    string Keeper, string HearthEngineer, string Apprentice,
+    IReadOnlyList<HouseholdData> Households, IReadOnlyList<ResidentData> Residents)
+{
+    public int Cost(Heat level) => level switch
+    {
+        Heat.Cold => CostCold,
+        Heat.Adequate => CostAdequate,
+        _ => CostWarm,
+    };
+}
+
+/// <summary>
+/// The data files the simulation runs on: the text templates and the starting states. They live in
+/// <c>sim/data/</c> and are built into the library, so the browser page, the tests and the game read one copy.
+/// </summary>
+internal sealed class GameData
+{
+    /// <summary>The six values a resident can hold (docs/DESIGN.md section 3).</summary>
+    public static readonly string[] Values = { "fairness", "loyalty", "safety", "freedom", "tradition", "merit" };
+
+    private const string TemplatesFile = "data/templates.json";
+    private const string ScenarioFolder = "data/scenarios/";
+
+    private static GameData? builtIn;
+
+    private GameData(string version, Templates templates, List<ScenarioData> scenarios)
+    {
+        Version = version;
+        Templates = templates;
+        Scenarios = scenarios;
+    }
+
+    /// <summary>Changes whenever any data file changes. A run record made on other data is refused.</summary>
+    public string Version { get; }
+
+    public Templates Templates { get; }
+
+    /// <summary>Every starting state, in the order of their IDs.</summary>
+    public IReadOnlyList<ScenarioData> Scenarios { get; }
+
+    public ScenarioData? Scenario(string id)
+    {
+        foreach (ScenarioData one in Scenarios)
+        {
+            if (one.Id == id) return one;
+        }
+        return null;
+    }
+
+    /// <summary>The data built into the library.</summary>
+    public static GameData BuiltIn => builtIn ??= FromFiles(BuiltInFiles());
+
+    /// <summary>The built-in files as name and text. The tests start from these to make their own small states.</summary>
+    public static List<(string Name, string Text)> BuiltInFiles()
+    {
+        var files = new List<(string Name, string Text)>();
+        var library = typeof(GameData).Assembly;
+        foreach (string resource in library.GetManifestResourceNames())
+        {
+            string name = resource.Replace('\\', '/');
+            if (!name.StartsWith("data/", StringComparison.Ordinal)) continue;
+            using Stream stream = library.GetManifestResourceStream(resource)!;
+            using var reader = new StreamReader(stream);
+            files.Add((name, reader.ReadToEnd()));
+        }
+        return files;
+    }
+
+    /// <summary>Reads and checks a set of data files. A mistake in a file stops here, with the file and the field named.</summary>
+    public static GameData FromFiles(IReadOnlyList<(string Name, string Text)> files)
+    {
+        var ordered = new List<(string Name, string Text)>(files);
+        ordered.Sort((left, right) => string.CompareOrdinal(left.Name, right.Name));
+
+        Templates? templates = null;
+        var scenarios = new List<ScenarioData>();
+        var fingerprint = new System.Text.StringBuilder();
+        foreach ((string name, string raw) in ordered)
+        {
+            // A checkout on Windows may add carriage returns. They must not change the data version.
+            string text = raw.Replace("\r", "");
+            fingerprint.Append(name).Append('\n').Append(text).Append('\n');
+            if (name == TemplatesFile)
+            {
+                templates = ReadTemplates(name, text);
+            }
+            else if (name.StartsWith(ScenarioFolder, StringComparison.Ordinal))
+            {
+                ScenarioData scenario = ReadScenario(name, text);
+                if (scenarios.Exists(other => other.Id == scenario.Id)) throw Wrong(name, $"the ID {scenario.Id} is used twice");
+                scenarios.Add(scenario);
+            }
+            else
+            {
+                throw Wrong(name, "it is neither the templates file nor a starting state");
+            }
+        }
+        if (templates is null) throw new InvalidDataException($"{TemplatesFile} is missing.");
+        scenarios.Sort((left, right) => string.CompareOrdinal(left.Id, right.Id));
+        return new GameData(Fnv1a64.Hex(fingerprint.ToString()), templates, scenarios);
+    }
+
+    private static Templates ReadTemplates(string file, string text)
+    {
+        using JsonDocument document = Parse(file, text);
+        var byKey = new Dictionary<string, string>(StringComparer.Ordinal);
+        foreach (JsonProperty one in document.RootElement.EnumerateObject())
+        {
+            if (one.Value.ValueKind != JsonValueKind.String) throw Wrong(file, $"{one.Name} must be text");
+            if (!byKey.TryAdd(one.Name, one.Value.GetString()!)) throw Wrong(file, $"{one.Name} appears twice");
+        }
+        return new Templates(byKey);
+    }
+
+    private static ScenarioData ReadScenario(string file, string text)
+    {
+        using JsonDocument document = Parse(file, text);
+        JsonElement root = document.RootElement;
+        JsonElement heat = Part(file, root, "heat", JsonValueKind.Object);
+        JsonElement cost = Part(file, heat, "cost", JsonValueKind.Object);
+
+        var households = new List<HouseholdData>();
+        foreach (JsonElement one in Part(file, root, "households", JsonValueKind.Array).EnumerateArray())
+        {
+            string id = Words(file, one, "id");
+            if (!Ids.TryNumber(id, 'h', out int number)) throw Wrong(file, $"household ID {id} must be h and a number, like h1");
+            if (households.Exists(other => other.Id == id)) throw Wrong(file, $"household {id} appears twice");
+            string last = Words(file, one, "lastWinter", allowEmpty: true);
+            Heat? lastWinter = null;
+            if (last != "")
+            {
+                if (!Names.TryLevel(last, out Heat level)) throw Wrong(file, $"household {id}: {last} is not a heat level");
+                lastWinter = level;
+            }
+            households.Add(new HouseholdData(id, number, Words(file, one, "name"), lastWinter));
+        }
+        households.Sort((left, right) => left.Number.CompareTo(right.Number));
+
+        var residents = new List<ResidentData>();
+        foreach (JsonElement one in Part(file, root, "residents", JsonValueKind.Array).EnumerateArray())
+        {
+            string id = Words(file, one, "id");
+            if (!Ids.TryNumber(id, 'r', out int number)) throw Wrong(file, $"resident ID {id} must be r and a number, like r1");
+            if (residents.Exists(other => other.Id == id)) throw Wrong(file, $"resident {id} appears twice");
+            string home = Words(file, one, "household");
+            if (!households.Exists(household => household.Id == home)) throw Wrong(file, $"resident {id} lives in {home}, which is not a household");
+            int age = Number(file, one, "age", 0, 120);
+            List<string> traits = WordList(file, one, "traits");
+            if (traits.Count != 3) throw Wrong(file, $"resident {id} needs exactly three traits");
+            List<string> values = WordList(file, one, "values");
+            if (values.Count > 2) throw Wrong(file, $"resident {id} has more than two values");
+            foreach (string value in values)
+            {
+                if (Array.IndexOf(Values, value) < 0) throw Wrong(file, $"resident {id}: {value} is not one of the six values");
+            }
+            int? loyalty = one.TryGetProperty("loyalty", out _) ? Number(file, one, "loyalty", 0, 100) : null;
+            residents.Add(new ResidentData(id, number, Words(file, one, "name"), age, home, traits, values, loyalty));
+        }
+        residents.Sort((left, right) => left.Number.CompareTo(right.Number));
+
+        var scenario = new ScenarioData(
+            Words(file, root, "id"), Words(file, root, "title"), Words(file, root, "intro"), Number(file, root, "year", 1, 1000),
+            Number(file, heat, "budget", 0, 10000),
+            Number(file, cost, "cold", 0, 1000), Number(file, cost, "adequate", 0, 1000), Number(file, cost, "warm", 0, 1000),
+            Number(file, heat, "warmPlaces", 0, 1000),
+            Words(file, root, "keeper"), Words(file, root, "hearthEngineer"), Words(file, root, "apprentice", allowEmpty: true),
+            households, residents);
+        Check(file, scenario);
+        return scenario;
+    }
+
+    /// <summary>The facts every starting state must satisfy, so that no later rule meets a state it cannot handle.</summary>
+    private static void Check(string file, ScenarioData scenario)
+    {
+        if (file != ScenarioFolder + scenario.Id + ".json") throw Wrong(file, $"the file name and the ID {scenario.Id} must match");
+        if (scenario.Households.Count == 0) throw Wrong(file, "there are no households");
+        foreach (HouseholdData household in scenario.Households)
+        {
+            if (!scenario.Residents.Any(resident => resident.Household == household.Id)) throw Wrong(file, $"household {household.Id} has no members");
+        }
+        ResidentData Find(string id, string role) =>
+            scenario.Residents.FirstOrDefault(resident => resident.Id == id) ?? throw Wrong(file, $"the {role}, {id}, is not a resident");
+
+        ResidentData keeper = Find(scenario.Keeper, "Keeper");
+        ResidentData engineer = Find(scenario.HearthEngineer, "Hearth engineer");
+        if (keeper.Id == engineer.Id) throw Wrong(file, "the Keeper cannot also be the Hearth engineer");
+        foreach (ResidentData resident in scenario.Residents)
+        {
+            bool isKeeper = resident.Id == keeper.Id;
+            if (isKeeper && resident.Loyalty is not null) throw Wrong(file, $"the Keeper, {resident.Id}, has no loyalty to the Keeper");
+            if (!isKeeper && resident.Loyalty is null) throw Wrong(file, $"resident {resident.Id} needs a loyalty from 0 to 100");
+        }
+        if (scenario.Apprentice != "")
+        {
+            ResidentData apprentice = Find(scenario.Apprentice, "apprentice");
+            if (apprentice.Id == keeper.Id || apprentice.Id == engineer.Id || apprentice.Age < Rules.ApprenticeAge)
+            {
+                throw Wrong(file, $"the apprentice, {apprentice.Id}, cannot hold the place");
+            }
+        }
+        if (scenario.CostCold > scenario.CostAdequate || scenario.CostAdequate > scenario.CostWarm)
+        {
+            throw Wrong(file, "cold must cost no more than adequate, and adequate no more than warm");
+        }
+        // The Sealing can always be finished: every household can at least be left cold.
+        if (scenario.HeatBudget < scenario.CostCold * scenario.Households.Count)
+        {
+            throw Wrong(file, "the heat budget cannot keep every household even at cold");
+        }
+        // docs/DESIGN.md section 6: warm places are fewer than households in every scenario.
+        if (scenario.WarmPlaces >= scenario.Households.Count) throw Wrong(file, "warm places must be fewer than households");
+    }
+
+    private static JsonDocument Parse(string file, string text)
+    {
+        try
+        {
+            JsonDocument document = JsonDocument.Parse(text);
+            if (document.RootElement.ValueKind == JsonValueKind.Object) return document;
+            document.Dispose();
+        }
+        catch (JsonException problem)
+        {
+            throw Wrong(file, "it is not valid JSON: " + problem.Message);
+        }
+        throw Wrong(file, "it must be one JSON object");
+    }
+
+    private static JsonElement Part(string file, JsonElement inside, string name, JsonValueKind kind)
+    {
+        if (inside.ValueKind != JsonValueKind.Object || !inside.TryGetProperty(name, out JsonElement part) || part.ValueKind != kind)
+        {
+            throw Wrong(file, $"{name} is missing or of the wrong kind");
+        }
+        return part;
+    }
+
+    private static string Words(string file, JsonElement inside, string name, bool allowEmpty = false)
+    {
+        string text = Part(file, inside, name, JsonValueKind.String).GetString()!;
+        if (text == "" && !allowEmpty) throw Wrong(file, $"{name} is empty");
+        return text;
+    }
+
+    private static int Number(string file, JsonElement inside, string name, int least, int most)
+    {
+        JsonElement part = Part(file, inside, name, JsonValueKind.Number);
+        if (!part.TryGetInt32(out int number) || number < least || number > most)
+        {
+            throw Wrong(file, $"{name} must be a whole number from {least} to {most}");
+        }
+        return number;
+    }
+
+    private static List<string> WordList(string file, JsonElement inside, string name)
+    {
+        var words = new List<string>();
+        foreach (JsonElement one in Part(file, inside, name, JsonValueKind.Array).EnumerateArray())
+        {
+            if (one.ValueKind != JsonValueKind.String || one.GetString() == "") throw Wrong(file, $"{name} must hold words");
+            words.Add(one.GetString()!);
+        }
+        return words;
+    }
+
+    private static InvalidDataException Wrong(string file, string what) => new($"{file}: {what}.");
+}

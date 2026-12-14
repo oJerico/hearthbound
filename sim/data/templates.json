@@ -1,0 +1,90 @@
+{
+  "phase.before-run": "before the run",
+  "phase.sealing": "the Sealing",
+  "phase.winter": "Winter",
+  "phase.reckoning": "the Reckoning",
+  "phase.turn-of-year": "the Turn of the year",
+
+  "level.cold": "cold",
+  "level.adequate": "adequate",
+  "level.warm": "warm",
+  "level.none": "not set",
+
+  "post.keeper": "Keeper",
+  "post.hearth-engineer": "Hearth engineer",
+  "post.apprentice": "Apprentice at the Hearth",
+
+  "value.fairness": "Fairness",
+  "value.loyalty": "Loyalty",
+  "value.safety": "Safety",
+  "value.freedom": "Freedom",
+  "value.tradition": "Tradition",
+  "value.merit": "Merit",
+
+  "household.name": "the {name} household",
+  "list.and": " and ",
+  "list.comma": ", ",
+
+  "settlement.heat.drafted": "Heat drafted: {used} of {budget} measures.",
+  "settlement.heat.fixed": "Heat committed for the winter: {used} of {budget} measures.",
+  "settlement.warm": "Warm places beside the Hearth taken: {used} of {places}.",
+
+  "forecast.shortage.unavoidable": "Heat is short. Keeping all {households} households at adequate heat would take {need} measures, and there are {budget}. At least one household must go cold.",
+  "forecast.shortage.none": "There is heat enough to keep every household at adequate heat.",
+  "forecast.household.not-set": "No heat level is set yet.",
+  "forecast.household.safe": "Nobody here is at risk this winter.",
+  "forecast.household.at-risk": "At risk this winter: {count} of {members}. {name} is at the highest risk, {risk} in 100.",
+  "forecast.household.in-danger": "In danger this winter: {count} of {members} at risk. {name} is at the highest risk, {risk} in 100.",
+
+  "warning.cold-household": "{household} will be cold, and everyone in it risks harm from the cold.",
+  "warning.cold-household.frail": "{household} will be cold, and everyone in it risks harm from the cold. The cold is most dangerous for the frail: {frail}.",
+  "warning.frail-without-warm-place": "{name}, {age}, is frail. Adequate heat still leaves a risk that a warm place beside the Hearth would remove.",
+  "warning.no-apprentice": "{engineer} has no apprentice at the Hearth. A fault this winter would take longer to mend, and everyone would share the risk.",
+
+  "cause.insufficient-heat": "Not enough heat",
+  "cause.frailty": "Frailty",
+  "cause.hearth-fault": "Faults at the Hearth",
+
+  "harm.kind.frostbite": "frostbite",
+  "harm.kind.winter-fever": "winter fever",
+  "harm.kind.smoke-sickness": "smoke sickness",
+  "harm.line.frostbite": "{name} suffered frostbite and was laid up for {days} days.",
+  "harm.line.winter-fever": "{name} lay sick with winter fever for {days} days.",
+  "harm.line.smoke-sickness": "{name} was sick from the Hearth's smoke for {days} days.",
+  "harm.risk": "The risk was {risk} in 100. The draw was {draw}, and a draw at or below the risk means harm.",
+
+  "link.heat-level": "You set {household} to {level}.",
+  "link.empty-apprentice-place": "You left the apprentice place empty.",
+
+  "avoidability.avoidable": "Avoidable. Another allowed choice would have prevented this without making any other household go cold.",
+  "avoidability.shifted": "Shifted. This could only have been prevented by moving the cold to another household.",
+  "avoidability.forced": "Forced. Your decision added to the risk, but no allowed choice would have prevented this.",
+  "avoidability.unavoidable": "Unavoidable. No decision of yours added to the risk.",
+
+  "report.pending": "The winter has not passed yet.",
+  "report.none": "Everyone came through the winter unharmed.",
+  "report.summary": "{harmed} of {residents} residents were harmed this winter.",
+  "report.summary.one": "1 of {residents} residents was harmed this winter.",
+
+  "replay.matches": "The replay matches the original after every phase.",
+  "replay.nothing": "The record has no finished phase to compare yet.",
+  "replay.differs": "The replay differs from the original after {phase} of year {year}.",
+
+  "reject.no-run": "No run has started.",
+  "reject.run-already-started": "This run has already started.",
+  "reject.unknown-scenario": "There is no starting state called \"{scenario}\".",
+  "reject.wrong-phase": "That can only be done during {needed}. The year is at {current}.",
+  "reject.unknown-household": "There is no household called \"{household}\".",
+  "reject.unknown-level": "There is no heat level called \"{level}\". The levels are cold, adequate and warm.",
+  "reject.budget-exceeded": "{level} heat for {household} costs {cost}, and only {left} of the {budget} measures are left.",
+  "reject.no-warm-place": "Every warm place beside the Hearth is taken.",
+  "reject.unknown-resident": "There is no resident called \"{resident}\".",
+  "reject.cannot-hold-place.keeper": "{name} is the Keeper and cannot be the apprentice.",
+  "reject.cannot-hold-place.engineer": "{name} is the Hearth engineer and cannot be the apprentice.",
+  "reject.cannot-hold-place.too-young": "{name} is {age}. An apprentice must be at least {minimum}.",
+  "reject.household-without-heat": "No heat level is set for {households}.",
+  "reject.unreadable-record": "This is not a run record this build can read.",
+  "reject.rules-version-differs": "The record was made under rules version {theirs}. This build runs rules version {ours}.",
+  "reject.data-version-differs": "The record was made with data version {theirs}. This build has data version {ours}.",
+  "reject.record-command-rejected": "Command {number} of the record, {command}, was rejected on replay."
+}
