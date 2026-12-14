@@ -2,7 +2,7 @@
 
 Every client uses the simulation only through what this page lists: commands that change it, readouts that show it, and records that explain it. The clients are the Step 0 browser prototype, the automated runs and, from Step 1, the Godot game.
 
-**Status:** agreed by Claude and ChatGPT on 2026-12-13. It covers Step 0. Entries marked for Parts 3 to 6 are provisional and are confirmed at the start of their part.
+**Status:** agreed by Claude and ChatGPT on 2026-12-13. It covers Step 0. Entries marked for Parts 3 to 6 are provisional and are confirmed at the start of their part. Claude filled in the Part 1 details while building Part 1, on 2026-12-14, and they stand once ChatGPT's review of Part 1 accepts them. They are listed under "Filled in during Part 1".
 
 ## Ground rules
 
@@ -12,15 +12,16 @@ Every client uses the simulation only through what this page lists: commands tha
 4. Every quantity is a whole number. Loyalty, the three dials and memory strength all run from 0 to 100.
 5. IDs are stable for the whole run: residents `r1`, households `h1`, events `e1`, memories `m1`, promises `p1`, agenda items `a1`.
 6. A year moves through four phases in one order: Sealing, Winter, Reckoning, Turn of year. Each command is valid in one phase.
-7. The simulation returns facts and a finished line of text built from templates. Clients show that line and never write their own.
+7. The simulation returns facts and a finished line of text built from templates. Clients show that line and never write their own. A rejection's reason comes the same way: a short reason ID and a finished line.
+8. One simulation holds one run. A client starts another run with a new simulation.
 
 ## Commands
 
 | Command | Phase | What it does | Rejected when | Part |
 | --- | --- | --- | --- | --- |
-| `StartRun(scenario, seed)` | Before a run | Loads a starting state and opens the scenario's own starting year at the Sealing | The scenario is unknown | 1 |
+| `StartRun(scenario, seed)` | Before a run | Loads a starting state and opens the scenario's own starting year at the Sealing. The seed is a whole number that fits in 32 bits. | The scenario is unknown, or the simulation already holds a run | 1 |
 | `SetHeat(household, level)` | Sealing | Drafts a household's winter heat: cold, adequate or warm. The check releases that household's current draft first, so a warm household can be changed. Setting the level it already has is accepted and changes nothing. | The heat budget would be exceeded, or no warm place is left | 1 |
-| `AssignApprentice(resident or none)` | Sealing | Drafts who trains under the Hearth engineer | The resident cannot hold the place | 1 |
+| `AssignApprentice(resident or none)` | Sealing | Drafts who trains under the Hearth engineer | The resident cannot hold the place: they are under 14, or they are the Keeper or the Hearth engineer | 1 |
 | `Appoint(post, resident)` | Sealing | Drafts who holds a post | The resident cannot hold the post | 3 |
 | `SealDoors()` | Sealing | Fixes the allocations, stores a copy of the forecast and moves to Winter | A household has no heat level | 1 |
 | `ResolveWinter()` | Winter | Runs the winter in one step, records every harm with its causes, settles the due promises that winter or the Sealing can fulfil, builds the agenda and moves to the Reckoning | Never | 1 |
@@ -31,16 +32,19 @@ Every client uses the simulation only through what this page lists: commands tha
 | `CloseReckoning()` | Reckoning | Settles the due promises that only a Reckoning action can fulfil, then applies loyalty changes, holds any leadership challenge, applies a succession and moves to Turn of year | An agenda item is unanswered | 2, challenge and succession in 4 |
 | `AdvanceYear()` | Turn of year | Opens the next year at the Sealing with everything carried over | The scenario ends after this year | 5 |
 
+Every command is also rejected in the wrong phase, and when it names a household, a resident or a heat level that does not exist.
+
 ## Readouts
 
 | Readout | What the screen gets | Part |
 | --- | --- | --- |
+| `Scenarios` | The starting states `StartRun` can load: ID, title, starting year and opening lines. It works before a run. | 1 |
 | `Run` | Scenario, rules version, data version, seed, year, phase, current Keeper, the checksum after each finished phase, and whether the scenario is complete | 1 |
-| `Settlement` | Heat budget, the cost of each heat level, the number of warm places, and the drafted or fixed allocation | 1 |
+| `Settlement` | Heat budget and heat used, the cost of each heat level, the number of warm places and how many are taken, the drafted or fixed allocation, the Hearth engineer, the apprentice, and which residents can hold the apprentice place | 1 |
 | `Households` | Members, drafted heat level and last winter's level | 1 |
-| `Residents` | Name, age, household, post, traits, values and loyalty to the Keeper. Ambition from Part 3. | 1 |
-| `Forecast` | For the current draft: each household's expected outcome and warnings, and whether a shortage is unavoidable. From Part 2, each resident's compliance with its reason and demand. After `SealDoors`, the stored copy. | 1 |
-| `WinterReport` | Every harm with its cause record | 1 |
+| `Residents` | Name, age, household, post, traits, values, loyalty to the Keeper and whether the resident is frail. The Keeper has no loyalty figure. Ambition from Part 3. | 1 |
+| `Forecast` | For the current draft: each household's expected outcome and warnings, each member's risk with its causes, the warnings that concern everyone, and whether a shortage is unavoidable. From Part 2, each resident's compliance with its reason and demand. After `SealDoors`, the stored copy. | 1 |
+| `WinterReport` | A summary line, every harm with its cause record, and the residents who came through unharmed | 1 |
 | `Ledger` | Every promise record, a summary of which promises came due and whether each was kept or broken, and the promises still pending in this meeting. None of these takes an agenda slot. | 2 |
 | `Agenda` | Up to three items, each with speaker, backers, demand, the facts behind it, its finished line and why it has its slot. Also the eligible demands that got no slot, and thanks and milestones. | 2, proposals and thanks in 3 |
 | `Why(resident)` | The loyalty total and every contribution with its amount and source. The contributions always add up to the total. When the sum falls outside 0 to 100, a line named `limit` carries the difference. | 2 |
@@ -51,6 +55,15 @@ Every client uses the simulation only through what this page lists: commands tha
 | `Chronicle` | Entries by year with the people involved | 2 |
 | `RunRecord` | The replay record described below | 1 |
 
+## The forecast
+
+The forecast shows the risk each choice carries and never draws a random number.
+
+- **Household outcome.** One of `not-set`, `safe`, `at-risk` and `in-danger`. A household is in danger when its highest member risk reaches 30 in 100.
+- **Member risk.** Each member's risk from 0 to 100 with the causes that add up to it, the same causes a harm record carries.
+- **Warnings.** A warning names a risk that a choice at the Sealing could still remove. Step 0 has three kinds. `cold-household`: the household is drafted cold. `frail-without-warm-place`: a frail resident's household has adequate heat, which still leaves a risk that a warm place would remove. `no-apprentice`: the apprentice place is empty while somebody could hold it. The first two belong to a household. The third concerns everyone.
+- **Shortage.** A shortage is unavoidable when the heat budget cannot keep every household at adequate heat.
+
 ## Recorded causes
 
 Every outcome the player can be blamed or thanked for carries a record of why it happened.
@@ -59,12 +72,14 @@ Every outcome the player can be blamed or thanked for carries a record of why it
 
 A harm record holds the event ID, the resident, the kind of harm and its length in days, and four things that explain it.
 
-- **Causes.** Each has a kind and the risk points it added in the simulation's own calculation. The kinds in Step 0 are `insufficient-heat`, `frailty` and `hearth-fault`. The record also holds the draw that decided the outcome. No share or percentage is shown that the simulation did not compute.
-- **Decision links.** The player decisions that contributed: the household's heat level, or the empty apprentice place. A harm can have none.
-- **Avoidability.** One of four values. `avoidable`: another allowed allocation would have prevented it without leaving any household cold. `shifted`: it could only have been prevented by moving the cold to another household. `forced`: a decision contributed, but no allowed choice would have prevented it. `unavoidable`: no decision contributed.
-- **Warning.** The warning the stored forecast showed for it, if any.
+A resident's risk for the winter is the sum of the points their causes add, from 0 to 100. `ResolveWinter` makes one draw from 1 to 100 for each resident, in ID order, and the resident is harmed when the draw is at or below the risk. A harm lasts 5 days plus one day for every point the draw fell below the risk. The kind of harm follows the cause that added the most points: `frostbite` for heat, `smoke-sickness` for a Hearth fault and `winter-fever` for frailty, with a tie going to the earlier in that order. A resident is frail at 5 or younger and at 65 or older. The numbers live in `sim/Rules.cs`, and the rules version goes up when any of them changes.
 
-Avoidability is worked out by replaying the winter under other allowed allocations with the same draws. Each resident's draw depends only on the seed, the year and the resident, so the replays match and the live simulation does not advance.
+- **Causes.** Each has a kind and the risk points it added in the simulation's own calculation. The kinds in Step 0 are `insufficient-heat`, `frailty` and `hearth-fault`. The record also holds the draw that decided the outcome. No share or percentage is shown that the simulation did not compute.
+- **Decision links.** The player decisions that contributed. `heat-level`: the household's heat level, when insufficient heat added points. `empty-apprentice-place`: the empty apprentice place, when a Hearth fault added points and the stored forecast warned about it. A harm can have none.
+- **Avoidability.** One of four values. `avoidable`: another allowed allocation would have prevented it without making any other household go cold. `shifted`: it could only have been prevented by making another household go cold. `forced`: a decision contributed, but no allowed choice would have prevented it. `unavoidable`: no decision contributed.
+- **Warnings.** The warning the stored forecast showed for each decision link.
+
+Avoidability is worked out by replaying the winter under every other allowed allocation with the same draws. An allowed allocation is any set of heat levels that fits the heat budget and the warm places, with any resident who can hold the apprentice place, or nobody. "Another household going cold" means a household that is cold in the other allocation and was not cold in the sealed one. Each resident's draw depends only on the seed, the year and the resident, so the replays match and the live simulation does not advance.
 
 A grievance can only come from a harm with at least one decision link. A `shifted` harm gives a grievance about who bore it, not about the cold itself. A `forced` harm gives none about the choice. An empty apprentice place counts as a decision link only if the stored forecast warned about it.
 
@@ -100,19 +115,60 @@ For each resident the forecast records gladly, grudgingly or refuses, the reason
 
 ## Replay record
 
-A run can be replayed exactly from five things: the starting state ID, the rules version, the data version, the seed and the ordered list of accepted commands. Rejected commands are not recorded.
+A run can be replayed exactly from five things: the starting state ID, the rules version, the data version, the seed and the ordered list of accepted commands. Rejected commands are not recorded. `StartRun` is not in the list, because the starting state ID and the seed already say what it did. An accepted command that changes nothing, such as setting the heat level a household already has, is recorded like any other.
+
+The record also holds the checksum after each finished phase, and it has a text form that can be copied out of the page and read back in.
+
+```
+hearthbound-run 1
+scenario bad-winter
+rules 1
+data 43a97711436cdf2f
+seed 1
+command SetHeat h1 warm
+command SetHeat h2 cold
+command SetHeat h3 adequate
+command AssignApprentice none
+command SealDoors
+command ResolveWinter
+checksum 9 sealing 00db9997bfcace16
+checksum 9 winter 37ecf798d1b93d85
+```
+
+That one is the golden run the tests and the page check both play, kept in `sim-tests/golden/part-1.run`.
+
+`Replay(record)` is the replay check. It runs the record's commands on a fresh simulation and compares the checksum after every phase with the record's, phase by phase. It never touches a run in progress. It refuses a record it cannot read and a record with a command the fresh simulation rejects.
 
 - After each phase the simulation computes a checksum over everything that can affect a later outcome: year and phase, current Keeper, residents, households, posts and the apprentice place, dials, memories, loyalty, drafted and fixed allocations, promises, agenda items and their answers, mandates, the position of each random stream, and the ID counters. Text made only for display is left out.
-- The state is written out as text in one fixed form, in ID order, with numbers in plain digits, and hashed with one named algorithm. Part 1 fixes that algorithm and records it in `docs/LEARNED.md`. The language's built-in hash codes are never used.
-- A record is refused if its rules version or data version differs from the simulation's.
+- The state is written out as text in one fixed form, in ID order, with numbers in plain digits, and hashed with FNV-1a, 64 bits, over its UTF-8 bytes. The checksum is the result as 16 lowercase hexadecimal digits. The language's built-in hash codes are never used.
+- A record is refused if its rules version or data version differs from the simulation's. The rules version is a number kept in `sim/Rules.cs`. The data version is the same hash taken over every data file, in name order.
+- A draw is computed from the stream's name, the seed, the year and the resident: the text `winter/seed/year/resident` is hashed with FNV-1a, 64 bits, mixed with the finishing step of SplitMix64 and reduced to a whole number from 1 to 100. A stream's position is the number of draws it has given.
 - Step 0 has one random stream, `winter`, used for harm. The forecast, the agenda and votes are fully determined by the state. Scripted Keepers draw from their own stream outside the simulation. A `weather` stream arrives at Step 1.
 
 ## What Part 1 uses
 
-Part 1 builds five commands and seven readouts.
+Part 1 builds five commands, eight readouts and the replay check.
 
 - Commands: `StartRun`, `SetHeat`, `AssignApprentice`, `SealDoors`, `ResolveWinter`
-- Readouts: `Run`, `Settlement`, `Households`, `Residents`, `Forecast` with warnings only, `WinterReport`, `RunRecord`
+- Readouts: `Scenarios`, `Run`, `Settlement`, `Households`, `Residents`, `Forecast` with warnings only, `WinterReport`, `RunRecord`
+- The replay check: `Replay(record)`
+
+## Filled in during Part 1
+
+Each of these was open or unstated in the agreed contract. Claude settled it while building Part 1, and the Part 1 review confirms or changes it.
+
+| What | Where it is written |
+| --- | --- |
+| One simulation holds one run, and a rejection carries a reason ID and a finished line | Ground rules 7 and 8 |
+| The `Scenarios` readout, so a client can list the starting states | Readouts |
+| `Settlement` names the Hearth engineer, the apprentice and who can hold the apprentice place | Readouts |
+| `Residents` says who is frail | Readouts |
+| The forecast's outcomes, member risks and three warning kinds | The forecast |
+| How the draw decides a harm, its length and its kind | Harm |
+| When each decision link applies, and one stored warning for each link | Harm |
+| "Without leaving any household cold" means without making another household go cold. In a shortage a household is always cold, so the first wording could never be met. | Harm |
+| The record's text form, the replay check, and that `StartRun` is not in the command list | Replay record |
+| The hashing algorithm and how a draw is computed | Replay record |
 
 ## Settled in review
 
