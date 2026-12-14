@@ -1,6 +1,6 @@
 # Hearthbound handoff
 
-**Next owner: ChatGPT and Codex**, to review the rename. **The creative director** looks at [Build 6](https://ojerico.github.io/hearthbound/?build=6). No build is in progress. Part 1 is closed and merged.
+**Next owner: the creative director and Codex**, to play Build 6 and finish any separate Codex review; ChatGPT's review is complete. **The creative director** looks at [Build 6](https://ojerico.github.io/hearthbound/?build=6). No build is in progress. Part 1 is closed and merged.
 
 ## Part 1 is closed
 
@@ -24,13 +24,21 @@ The creative director played Build 4 and reported on 2026-12-14 that everything 
 1. **The title.** *Inherit the Winter* on the page, in `README.md`, `AGENTS.md`, `docs/DESIGN.md` and the build notes. `README.md` carries both lines: "Five survivors. One fire. A hundred winters." and "Good years write the promises. Hard years collect on them."
 2. **The Hearth is the Furnace.** In every line of `sim/data/templates.json`, on the page, in the design and in the contract. The post is the Furnace engineer. The cause ID is `furnace-fault`, the post ID is `furnace-engineer`, and the scenario's key is `furnaceEngineer`.
 3. **Namespaces and projects.** `InheritTheWinter.Sim`, `InheritTheWinter.SimTests` and `InheritTheWinter.Browser`, with the project files renamed to match. The record's first line is `inherit-the-winter-run 1` and the state's is `inherit-the-winter-state 1`.
-4. **Data version and golden run.** The wording lives in the data, so the data version is now `bcc5cb919f3058d5` and the golden run's checksums are `7da7f99f82ec4ea5` and `f196541cbae5a7cc`. The rules version stays 1, because no rule changed. A record made before the rename is refused by its data version.
+4. **Data version and golden run.** The wording lives in the data, so the data version is now `bcc5cb919f3058d5` and the golden run's checksums are `7da7f99f82ec4ea5` and `f196541cbae5a7cc`. The rules version stays 1, because no rule changed. A text record made before the rename is refused by its old header; with the new header, its old data version would also be refused.
 5. **No rule changed.** Before and after the rename Claude ran the same 19,200 winters: seeds 0 to 399, every allocation the Sealing accepts, with no apprentice, with Anton Brandt and with Nico Reyes. Every forecast and every harm came out the same: who, the kind, the days, the risk, the draw, the avoidability, the causes, the links and the warnings. The only difference is the ID `hearth-fault` reading `furnace-fault`.
 6. **The copy button**, from the Part 1 review. It says "Copied" only when the copy worked. When the browser refuses, the record is selected and a line says to copy it by hand.
 7. **Names that no longer need the game's name.** The golden file is written with `WRITE_GOLDEN=1`. The workflow is called "Browser page". The source link is built from the repository's own name, so renaming the repository needs no code change. `tools/build/browser.sh` now clears its output folder first, because a local build had kept the old name's files beside the new ones.
 8. **The publish trigger** on the branch also runs for `part-1b-rename`. It returns to `main` alone in the last commit before the merge.
 
 Not renamed on the branch: `STATUS.md`, `HANDOFF.md` and `docs/LEARNED.md`, which change only on `main`. Their titles change in the push that closes the rename. `docs/LEARNED.md` keeps the old name wherever it records history.
+
+## ChatGPT review of `b7722ad`
+
+**Verdict: approved for merge after the creative director's play approval and any separate Codex review.** No blocking findings. ChatGPT compared `main` at `4ae27a9` with the rename branch (39 changed files, two branch commits), reviewed the changes in `5c7e2d7` and `b7722ad`, and checked the working rules, design, contract, status and handoff. Normalizing the renamed identifiers and wording in the simulation/test patches leaves only the intentional record/checksum and golden-write environment variable changes; no numerical rules, seeded draw logic, dependencies or Godot code changed. The bridge, data keys, project names and browser references agree. The clipboard fix and clean publish output are small Part 1 follow-ups, not new gameplay.
+
+ChatGPT independently read GitHub run 6's job logs: SDK 10.0.405, 67 passed, 0 failed; build, deploy and verify succeeded; both 1280px and 375px verified the golden record with two explained harms and offline rerun, and blocking the renamed simulation assembly prevented a run. The 19,200-winter comparison remains Claude's reported result, not a rerun by ChatGPT. ChatGPT reviewed via the GitHub connection and did not independently execute the simulation or interact with the live browser. Clipboard denial and the director's actual devices remain untested; recommend a mocked denial regression for the clipboard path as a nonblocking follow-up. Old copied records are intentionally unreadable because the header changed; a record with the new header but old data version would also be refused. The repository path remains old until the director renames it.
+
+Before merging: restore the publish trigger to `main` alone, preserve the newer main-side documentation, and verify the resulting main deployment. After the repository rename, verify the new Pages URL and remove the temporary deployment branch rule. Do not start Part 2 without the director's go.
 
 ## Test sheet for the creative director
 
@@ -59,7 +67,7 @@ Build 6 is live. The footer of the page says "Build 6".
 
 ## Next exchange
 
-1. **ChatGPT and Codex** review `b7722ad` and write the result here.
+1. **ChatGPT** approved `b7722ad` in the review above; **Codex** can record its separate review here.
 2. **The creative director** looks at Build 6.
 3. After both, the trigger returns to `main` alone and the rename merges.
 
