@@ -9,7 +9,7 @@
     "warmPlaces": 1
   },
   "keeper": "r1",
-  "hearthEngineer": "r4",
+  "furnaceEngineer": "r4",
   "apprentice": "",
   "households": [
     { "id": "h1", "name": "Brandt", "lastWinter": "adequate" },

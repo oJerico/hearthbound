@@ -1,9 +1,9 @@
 using System.Reflection;
 using System.Reflection.Metadata;
 using System.Reflection.PortableExecutable;
-using Hearthbound.Sim;
+using InheritTheWinter.Sim;
 
-namespace Hearthbound.SimTests;
+namespace InheritTheWinter.SimTests;
 
 /// <summary>The contract's ground rules and the code rules in docs/RULES.md, checked on the whole simulation.</summary>
 public static class GroundRuleTests

@@ -3,9 +3,9 @@ using System.Buffers;
 using System.Collections.Generic;
 using System.Text;
 using System.Text.Json;
-using Hearthbound.Sim;
+using InheritTheWinter.Sim;
 
-namespace Hearthbound.Browser;
+namespace InheritTheWinter.Browser;
 
 /// <summary>
 /// The page's side of the contract. It exposes exactly the commands and readouts that docs/CONTRACT.md lists, each
@@ -110,7 +110,7 @@ public sealed class Bridge
             json.WriteEndObject();
         }
         json.WriteEndArray();
-        json.WriteString("hearthEngineer", settlement.HearthEngineer);
+        json.WriteString("furnaceEngineer", settlement.FurnaceEngineer);
         json.WriteString("apprentice", settlement.Apprentice);
         Words(json, "apprenticeCandidates", settlement.ApprenticeCandidates);
         json.WriteString("heatLine", settlement.HeatLine);

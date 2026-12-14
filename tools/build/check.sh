@@ -24,7 +24,7 @@ echo "clean"
 
 echo "== tests"
 # The runner has no time limit of its own, so a test stuck in a loop is stopped here after five minutes.
-if ! timeout 300 dotnet sim-tests/bin/Release/net10.0/Hearthbound.SimTests.dll "$@"; then
+if ! timeout 300 dotnet sim-tests/bin/Release/net10.0/InheritTheWinter.SimTests.dll "$@"; then
   echo "FAILED: the tests (a stop after 300 seconds means a test never finished)"
   exit 1
 fi

@@ -1,11 +1,11 @@
-name: Hearthbound browser
+name: Browser page
 on:
   push:
     branches: [main]
 permissions:
   contents: read
 concurrency:
-  group: hearthbound-pages
+  group: pages
   cancel-in-progress: false
 
 jobs:

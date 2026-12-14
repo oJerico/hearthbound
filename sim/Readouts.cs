@@ -1,4 +1,4 @@
-namespace Hearthbound.Sim;
+namespace InheritTheWinter.Sim;
 
 // What a client gets back from the simulation (docs/CONTRACT.md). Every record here is a finished copy: holding one
 // or reading it again never changes the simulation. Kinds, levels and phases are the contract's own names, such as
@@ -30,7 +30,7 @@ public sealed record HouseholdHeat(string Household, string Level);
 public sealed record SettlementReadout(
     int HeatBudget, int HeatUsed, int HeatLeft, IReadOnlyList<HeatOption> Levels,
     int WarmPlaces, int WarmPlacesUsed, bool Fixed, IReadOnlyList<HouseholdHeat> Allocation,
-    string HearthEngineer, string Apprentice, IReadOnlyList<string> ApprenticeCandidates,
+    string FurnaceEngineer, string Apprentice, IReadOnlyList<string> ApprenticeCandidates,
     string HeatLine, string WarmLine);
 
 public sealed record HouseholdReadout(

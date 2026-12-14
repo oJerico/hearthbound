@@ -11,8 +11,8 @@
   "level.none": "not set",
 
   "post.keeper": "Keeper",
-  "post.hearth-engineer": "Hearth engineer",
-  "post.apprentice": "Apprentice at the Hearth",
+  "post.furnace-engineer": "Furnace engineer",
+  "post.apprentice": "Apprentice at the Furnace",
 
   "value.fairness": "Fairness",
   "value.loyalty": "Loyalty",
@@ -27,7 +27,7 @@
 
   "settlement.heat.drafted": "Heat drafted: {used} of {budget} measures.",
   "settlement.heat.fixed": "Heat committed for the winter: {used} of {budget} measures.",
-  "settlement.warm": "Warm places beside the Hearth taken: {used} of {places}.",
+  "settlement.warm": "Warm places beside the Furnace taken: {used} of {places}.",
 
   "forecast.shortage.unavoidable": "Heat is short. Keeping all {households} households at adequate heat would take {need} measures, and there are {budget}. At least one household must go cold.",
   "forecast.shortage.none": "There is heat enough to keep every household at adequate heat.",
@@ -38,19 +38,19 @@
 
   "warning.cold-household": "{household} will be cold, and everyone in it risks harm from the cold.",
   "warning.cold-household.frail": "{household} will be cold, and everyone in it risks harm from the cold. The cold is most dangerous for the frail: {frail}.",
-  "warning.frail-without-warm-place": "{name}, {age}, is frail. Adequate heat still leaves a risk that a warm place beside the Hearth would remove.",
-  "warning.no-apprentice": "{engineer} has no apprentice at the Hearth. A fault this winter would take longer to mend, and everyone would share the risk.",
+  "warning.frail-without-warm-place": "{name}, {age}, is frail. Adequate heat still leaves a risk that a warm place beside the Furnace would remove.",
+  "warning.no-apprentice": "{engineer} has no apprentice at the Furnace. A fault this winter would take longer to mend, and everyone would share the risk.",
 
   "cause.insufficient-heat": "Not enough heat",
   "cause.frailty": "Frailty",
-  "cause.hearth-fault": "Faults at the Hearth",
+  "cause.furnace-fault": "Faults at the Furnace",
 
   "harm.kind.frostbite": "frostbite",
   "harm.kind.winter-fever": "winter fever",
   "harm.kind.smoke-sickness": "smoke sickness",
   "harm.line.frostbite": "{name} suffered frostbite and was laid up for {days} days.",
   "harm.line.winter-fever": "{name} lay sick with winter fever for {days} days.",
-  "harm.line.smoke-sickness": "{name} was sick from the Hearth's smoke for {days} days.",
+  "harm.line.smoke-sickness": "{name} was sick from the Furnace's smoke for {days} days.",
   "harm.risk": "The risk was {risk} in 100. The draw was {draw}, and a draw at or below the risk means harm.",
 
   "link.heat-level": "You set {household} to {level}.",
@@ -77,10 +77,10 @@
   "reject.unknown-household": "There is no household called \"{household}\".",
   "reject.unknown-level": "There is no heat level called \"{level}\". The levels are cold, adequate and warm.",
   "reject.budget-exceeded": "{level} heat for {household} costs {cost}, and only {left} of the {budget} measures are left.",
-  "reject.no-warm-place": "Every warm place beside the Hearth is taken.",
+  "reject.no-warm-place": "Every warm place beside the Furnace is taken.",
   "reject.unknown-resident": "There is no resident called \"{resident}\".",
   "reject.cannot-hold-place.keeper": "{name} is the Keeper and cannot be the apprentice.",
-  "reject.cannot-hold-place.engineer": "{name} is the Hearth engineer and cannot be the apprentice.",
+  "reject.cannot-hold-place.engineer": "{name} is the Furnace engineer and cannot be the apprentice.",
   "reject.cannot-hold-place.too-young": "{name} is {age}. An apprentice must be at least {minimum}.",
   "reject.household-without-heat": "No heat level is set for {households}.",
   "reject.unreadable-record": "This is not a run record this build can read.",

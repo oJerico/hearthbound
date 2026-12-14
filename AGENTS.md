@@ -1,4 +1,4 @@
-# Hearthbound
+# Inherit the Winter
 
 Start each session by reading [docs/RULES.md](docs/RULES.md). It contains the shared workflow for Claude, ChatGPT and Codex.
 

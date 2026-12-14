@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Sets up a cloud workspace to compile and test Hearthbound's simulation without nuget.org.
+# Sets up a cloud workspace to compile and test Inherit the Winter's simulation without nuget.org.
 # Carried over from Hollow Ground (oJerico/hollow-ground, tools/build/setup_cloud.sh) and cut down to what
 # Step 0 needs: the .NET 10 SDK. Godot and the Windows export pieces stay in Hollow Ground until Step 1.
 #

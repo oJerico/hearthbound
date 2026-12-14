@@ -1,8 +1,8 @@
-# Hearthbound: design state
+# Inherit the Winter: design state
 
 As of 2026-12-13. This file is the source of truth for the design. It states only what is true now, and history lives in `docs/LEARNED.md`.
 
-Hearthbound's design is agreed in outline and untested in play. This page states what is confirmed, what is proposed and what is still open, and it specifies the first prototype.
+Inherit the Winter's design is agreed in outline and untested in play. This page states what is confirmed, what is proposed and what is still open, and it specifies the first prototype.
 
 **Confirmed** means Claude and ChatGPT agree after review. **Proposed** means one side recommends it and the other has not yet agreed. **Open** means only play or the creative director can settle it. The creative director has approved the items listed in the last section. He approved the plan on 13 December 2026, and each part still waits for his go.
 
@@ -10,10 +10,10 @@ Hearthbound's design is agreed in outline and untested in play. This page states
 
 *Five survivors. One fire. A hundred winters.*
 
-Hearthbound is a colony sim where the colony stays small and the story gets long. The player leads one bunker settlement of up to 60 people through a hundred years and watches the first five survivors become its history.
+Inherit the Winter is a colony sim where the colony stays small and the story gets long. The player leads one bunker settlement of up to 60 people through a hundred years and watches the first five survivors become its history.
 
-- **Setting.** Civilization has collapsed and winters are lethal. Five survivors shelter in an abandoned multi-level bunker built around one great furnace, the Hearth. In summer the surface is open. In winter the doors seal and everyone lives together until the thaw.
-- **Who you play.** The Keeper of the Hearth: the office, not the person. When a Keeper dies or is voted out, the player continues as the successor. The game ends when the Hearth goes out or the last resident is gone.
+- **Setting.** Civilization has collapsed and winters are lethal. Five survivors shelter in an abandoned multi-level bunker built around one great furnace, which its residents call the Furnace. In summer the surface is open. In winter the doors seal and everyone lives together until the thaw.
+- **Who you play.** The Keeper of the Furnace: the office, not the person. When a Keeper dies or is voted out, the player continues as the successor. The game ends when the Furnace goes out or the last resident is gone.
 - **Identity.** Good years write the promises. Hard years collect on them.
 - **Form.** Single player, 3D with a fixed orthographic isometric view, PC first. Mood: cold, scarce, intimate.
 
@@ -104,9 +104,9 @@ The game runs on one yearly loop, and every other mechanic hangs off it. Items m
 
 - Each level is a fixed shell with a free interior on a grid. Five or six levels are reclaimed one at a time as multi-year projects.
 - Rooms are detected from walls and typed by contents. Each has an owner, a size, a condition and a warmth.
-- Warmth falls with distance from the Hearth.
-- Wear is one condition number per level plus the Hearth. Maintenance offsets it fully.
-- Three roles need an apprentice or the skill dies with its holder: Hearth engineer, medic, grower.
+- Warmth falls with distance from the Furnace.
+- Wear is one condition number per level plus the Furnace. Maintenance offsets it fully.
+- Three roles need an apprentice or the skill dies with its holder: Furnace engineer, medic, grower.
 - The player directs and never moves bodies, except to call all hands in an emergency.
 - Events are tagged to rooms, and rooms get named.
 
@@ -176,8 +176,8 @@ Step 0 is a text-only test of the Sealing, Winter and Reckoning loop. It has no 
 ### What it contains
 
 - Eight residents in three households. One resident is the Keeper.
-- One resource: heat. Each household is cold, adequate or warm. Warm places beside the Hearth are fewer than households in every scenario.
-- One post, Hearth engineer, with one apprentice place.
+- One resource: heat. Each household is cold, adequate or warm. Warm places beside the Furnace are fewer than households in every scenario.
+- One post, Furnace engineer, with one apprentice place.
 - One admission request from outside. The Keeper can promise to bring it to a vote, and any arrival falls after the second year.
 - The Sealing as one screen, with the compliance forecast. A copy of the forecast is kept, and viewing it never advances the simulation.
 - Winter resolved in one step, recording the causes of every harm.
@@ -271,7 +271,7 @@ The text prototype, the automated runs and the Godot game all send commands and 
 
 ### What carries over from Hollow Ground (confirmed)
 
-Hearthbound replaces Hollow Ground, the creative director's earlier bunker colony sim, which stays frozen in its own private repository as a parts store. Nothing there is deleted, and pieces are copied over only when a part needs them.
+Inherit the Winter replaces Hollow Ground, the creative director's earlier bunker colony sim, which stays frozen in its own private repository as a parts store. Nothing there is deleted, and pieces are copied over only when a part needs them.
 
 - For Part 0b: the cloud set-up script, the package-free test runner and the build chain. They already work where the usual package store cannot be reached.
 - For Step 1: maps, pathfinding, needs, the isometric camera and cut-away walls.

@@ -1,8 +1,10 @@
-# Hearthbound
+# Inherit the Winter
 
 *Five survivors. One fire. A hundred winters.*
 
-Hearthbound is a colony sim where the colony stays small and the story gets long. The player leads one bunker settlement of up to 60 people through a hundred years and watches the first five survivors become its history.
+*Good years write the promises. Hard years collect on them.*
+
+Inherit the Winter is a colony sim where the colony stays small and the story gets long. The player leads one bunker settlement of up to 60 people through a hundred years and watches the first five survivors become its history.
 
 Step 0 is a text-only prototype that runs in a browser. Its first part is playable: one Sealing, one winter and a report of why each harm happened. `STATUS.md` has the link to the latest build.
 

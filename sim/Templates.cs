@@ -1,6 +1,6 @@
 using System.Text;
 
-namespace Hearthbound.Sim;
+namespace InheritTheWinter.Sim;
 
 /// <summary>
 /// Every line of text the simulation hands to a client is built here, from a template in

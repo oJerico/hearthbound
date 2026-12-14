@@ -1,7 +1,7 @@
-namespace Hearthbound.Sim;
+namespace InheritTheWinter.Sim;
 
 /// <summary>
-/// One run of Hearthbound. Every client drives it the same way, through the commands and readouts that
+/// One run of Inherit the Winter. Every client drives it the same way, through the commands and readouts that
 /// docs/CONTRACT.md lists, and nothing else.
 /// <para>A command is accepted or rejected with a reason, and a rejected command changes nothing. A readout never
 /// changes the simulation and never draws a random number.</para>
@@ -58,7 +58,7 @@ public sealed class Simulation
         return Accept("SetHeat", home.Id, Names.Of(wanted));
     }
 
-    /// <summary>Drafts who trains under the Hearth engineer. Null, the empty string or "none" leaves the place empty.</summary>
+    /// <summary>Drafts who trains under the Furnace engineer. Null, the empty string or "none" leaves the place empty.</summary>
     public CommandResult AssignApprentice(string? resident)
     {
         if (WrongPhase(Phase.Sealing) is CommandResult wrong) return wrong;
@@ -136,7 +136,7 @@ public sealed class Simulation
             Names.Levels.Select(level => new HeatOption(Names.Of(level), text.Fill("level." + Names.Of(level)), scenario.Cost(level))).ToList(),
             scenario.WarmPlaces, warm, isFixed,
             run.Households.Select(household => new HouseholdHeat(household.Id, Names.Of(household.Draft))).ToList(),
-            run.HearthEngineer, isFixed ? run.Apprentice : run.DraftApprentice,
+            run.FurnaceEngineer, isFixed ? run.Apprentice : run.DraftApprentice,
             run.Residents.Where(resident => run.ApprenticeBar(resident) == "").Select(resident => resident.Id).ToList(),
             text.Line(isFixed ? "settlement.heat.fixed" : "settlement.heat.drafted", ("used", Digits.Of(used)), ("budget", Digits.Of(scenario.HeatBudget))),
             text.Line("settlement.warm", ("used", Digits.Of(warm)), ("places", Digits.Of(scenario.WarmPlaces))));
@@ -157,7 +157,7 @@ public sealed class Simulation
         return run.Residents.Select(resident =>
         {
             string post = resident.Id == run.Keeper ? "keeper"
-                : resident.Id == run.HearthEngineer ? "hearth-engineer"
+                : resident.Id == run.FurnaceEngineer ? "furnace-engineer"
                 : resident.Id == run.Apprentice ? "apprentice" : "";
             return new ResidentReadout(
                 resident.Id, resident.Name, resident.Age, resident.Household, post, post == "" ? "" : text.Fill("post." + post),

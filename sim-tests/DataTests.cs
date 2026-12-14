@@ -1,6 +1,6 @@
-using Hearthbound.Sim;
+using InheritTheWinter.Sim;
 
-namespace Hearthbound.SimTests;
+namespace InheritTheWinter.SimTests;
 
 /// <summary>The data files: the starting states and the templates, and the checks every one of them must pass.</summary>
 public static class DataTests
@@ -12,7 +12,7 @@ public static class DataTests
         Check.Same(8, residents.Count, "eight residents");
         Check.Same(3, sim.Households().Count, "three households");
         Check.Same("r1", residents.Single(resident => resident.Post == "keeper").Id, "one resident is the Keeper");
-        Check.Same("r4", residents.Single(resident => resident.Post == "hearth-engineer").Id, "one post, Hearth engineer");
+        Check.Same("r4", residents.Single(resident => resident.Post == "furnace-engineer").Id, "one post, Furnace engineer");
         Check.Same("Keeper", residents[0].PostName, "the Keeper's post has its name");
         Check.That(residents[0].Loyalty is null, "the Keeper has no loyalty to the Keeper");
         Check.That(residents.Skip(1).All(resident => resident.Loyalty is >= 0 and <= 100), "everyone else has a loyalty from 0 to 100");
@@ -55,7 +55,7 @@ public static class DataTests
     {
         Refused(town => town.WarmPlaces = 3, "warm places must be fewer than households");
         Refused(town => town.Keeper = "r9", "the Keeper, r9, is not a resident");
-        Refused(town => town.Engineer = "r1", "the Keeper cannot also be the Hearth engineer");
+        Refused(town => town.Engineer = "r1", "the Keeper cannot also be the Furnace engineer");
         Refused(town => town.Apprentice = "r1", "the apprentice, r1, cannot hold the place");
         Refused(town => town.Apprentice = "r6", "the apprentice, r6, cannot hold the place");
         Refused(town => { town.Adequate = 4; town.Warm = 3; }, "cold must cost no more than adequate");

@@ -1,6 +1,6 @@
 using System.Text.Json;
 
-namespace Hearthbound.Sim;
+namespace InheritTheWinter.Sim;
 
 /// <summary>One household as a starting state describes it.</summary>
 internal sealed record HouseholdData(string Id, int Number, string Name, Heat? LastWinter);
@@ -14,7 +14,7 @@ internal sealed record ResidentData(
 internal sealed record ScenarioData(
     string Id, string Title, string Intro, int Year,
     int HeatBudget, int CostCold, int CostAdequate, int CostWarm, int WarmPlaces,
-    string Keeper, string HearthEngineer, string Apprentice,
+    string Keeper, string FurnaceEngineer, string Apprentice,
     IReadOnlyList<HouseholdData> Households, IReadOnlyList<ResidentData> Residents)
 {
     public int Cost(Heat level) => level switch
@@ -179,7 +179,7 @@ internal sealed class GameData
             Number(file, heat, "budget", 0, 10000),
             Number(file, cost, "cold", 0, 1000), Number(file, cost, "adequate", 0, 1000), Number(file, cost, "warm", 0, 1000),
             Number(file, heat, "warmPlaces", 0, 1000),
-            Words(file, root, "keeper"), Words(file, root, "hearthEngineer"), Words(file, root, "apprentice", allowEmpty: true),
+            Words(file, root, "keeper"), Words(file, root, "furnaceEngineer"), Words(file, root, "apprentice", allowEmpty: true),
             households, residents);
         Check(file, scenario);
         return scenario;
@@ -198,8 +198,8 @@ internal sealed class GameData
             scenario.Residents.FirstOrDefault(resident => resident.Id == id) ?? throw Wrong(file, $"the {role}, {id}, is not a resident");
 
         ResidentData keeper = Find(scenario.Keeper, "Keeper");
-        ResidentData engineer = Find(scenario.HearthEngineer, "Hearth engineer");
-        if (keeper.Id == engineer.Id) throw Wrong(file, "the Keeper cannot also be the Hearth engineer");
+        ResidentData engineer = Find(scenario.FurnaceEngineer, "Furnace engineer");
+        if (keeper.Id == engineer.Id) throw Wrong(file, "the Keeper cannot also be the Furnace engineer");
         foreach (ResidentData resident in scenario.Residents)
         {
             bool isKeeper = resident.Id == keeper.Id;
