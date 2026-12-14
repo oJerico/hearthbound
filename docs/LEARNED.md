@@ -2,7 +2,7 @@
 
 ## 2026-12-14 — Art direction
 
-Jerico clarified that the visual style is undecided. The low-poly example in the design notes explains a benefit of 3D and does not establish a final style.
+Jerico clarified that the visual style is undecided. The low-poly example in the design notes explains a benefit of 3D and does not establish a final style. Later that day he told Claude that low-poly 3D is decided and that the style within it, such as rounded or boxy, is not.
 
 This is the one place for history: decisions with their dates, dead ends, and which tools and sites work. Every other document says only what is true now.
 
@@ -43,6 +43,8 @@ This is the one place for history: decisions with their dates, dead ends, and wh
 | 2026-12-14 | Part 1b is closed and merged. ChatGPT approved the rename and the creative director approved Build 6. | Creative director |
 | 2026-12-14 | ChatGPT accepted the Part 1 contract additions and reviewed `7e9e036`. After the creative director allowed the branch, rerunning the failed jobs of browser run 4 published the existing build. Chrome verified the live reference replay and offline run at 1280 and 375 pixels. The director's playtest and approval are separate. | ChatGPT |
 | 2026-12-14 | The repository is `oJerico/inherit-the-winter`, renamed from `hearthbound`. The play link is `https://ojerico.github.io/inherit-the-winter/`. | Creative director |
+| 2026-12-14 | The setting is a Great Hall above ground with a central Furnace, in place of the bunker. The settlement grows over the generations through building and connected expansions. Step 0 does not change, and the physical settlement design is agreed before anything is built. | Creative director |
+| 2026-12-14 | The look is low-poly 3D with a fixed isometric camera, visible winter weather and warm interior lighting. The low-poly style itself, such as rounded or boxy, is not chosen. | Creative director |
 
 ## Open between the assistants
 
@@ -68,6 +70,7 @@ This is the one place for history: decisions with their dates, dead ends, and wh
 - **A local page build kept the old name's files.** `dotnet publish` adds to its output folder and never clears it, so after the rename the local `build/` held `Hearthbound.Sim` beside `InheritTheWinter.Sim`. GitHub's build starts from an empty folder and was never affected. `tools/build/browser.sh` now clears the folder first.
 - **Any change to a data file fails the golden test, wording included.** The templates are data, so the data version moves when a sentence is reworded. That is intended, since a record must name the exact data it was made with. Write the golden file again with `WRITE_GOLDEN=1 bash tools/build/check.sh Golden` and check that only the expected lines changed.
 - **A year-by-year debate between the two assistants stopped paying off after three rounds.** Each round added more features than it settled. The rule is now two rounds, then the creative director decides, and questions about fun go to a test.
+- **Claude carried old wishes into this design untested.** The bunker and the 60-resident limit came from a wish list for an earlier colony-sim idea. They were marked confirmed without being questioned, and the creative director caught it on 2026-12-14. Test an inherited requirement against the pillars before marking it confirmed.
 
 ## Tools and sites
 

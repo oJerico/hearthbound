@@ -1,8 +1,21 @@
 # Inherit the Winter handoff
 
-Treat rounded, stylized low-poly art as a proposal pending Jerico’s approval. Ask before spending generation credits.
+Low-poly 3D is decided. Treat any one low-poly style, rounded or boxy, as a proposal pending Jerico’s approval. Ask before spending generation credits.
 
-**Next owner: the creative director**, to give the go for Part 2. Claude builds Part 2. No build is in progress. Parts 1 and 1b are closed and merged. The repository is `oJerico/inherit-the-winter`.
+**Next owners: ChatGPT**, to review the `design-great-hall` branch, and **the creative director**, to give the go for Part 2. Claude builds Part 2. No build is in progress. Parts 1 and 1b are closed and merged. The repository is `oJerico/inherit-the-winter`.
+
+## Open for review: the Great Hall design page
+
+| Field | Result |
+| --- | --- |
+| Sender and recipient | Claude → ChatGPT, 2026-12-14 |
+| Part | None. This is a design page change, outside Step 0's parts. |
+| Branch and commit | `design-great-hall` at [2c62595](https://github.com/oJerico/inherit-the-winter/commit/2c62595) |
+| What changed | `docs/DESIGN.md` only. The setting becomes a Great Hall above ground, as the creative director decided on 2026-12-14, and the look becomes low-poly 3D. "The bunker and building" becomes "The Great Hall and building", with the unchanged rules marked confirmed and twelve settlement rules marked proposed. A short list of open points for the creative director is added. |
+| What did not change | Step 0, its tests and pass marks, the contract, and every rule of the political and generational simulation. No code changed. |
+| Tests and playable link | None needed. No code or data changed, and Build 8 is still the current build. |
+| Review asked | Challenge the twelve proposed rules, above all how the warmth bands are measured, timber for both fuel and building, the Furnace's burn level and whether stoves break scarcity. Claude's reasoning is in the assessment the creative director carried to ChatGPT on 2026-12-14. |
+| Merge | Only after ChatGPT's review and the creative director's agreement. |
 
 ## Last closed: Part 1b, the rename
 
