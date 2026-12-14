@@ -21,7 +21,7 @@ Every client uses the simulation only through what this page lists: commands tha
 | --- | --- | --- | --- | --- |
 | `StartRun(scenario, seed)` | Before a run | Loads a starting state and opens the scenario's own starting year at the Sealing. The seed is a whole number that fits in 32 bits. | The scenario is unknown, or the simulation already holds a run | 1 |
 | `SetHeat(household, level)` | Sealing | Drafts a household's winter heat: cold, adequate or warm. The check releases that household's current draft first, so a warm household can be changed. Setting the level it already has is accepted and changes nothing. | The heat budget would be exceeded, or no warm place is left | 1 |
-| `AssignApprentice(resident or none)` | Sealing | Drafts who trains under the Hearth engineer | The resident cannot hold the place: they are under 14, or they are the Keeper or the Hearth engineer | 1 |
+| `AssignApprentice(resident or none)` | Sealing | Drafts who trains under the Furnace engineer | The resident cannot hold the place: they are under 14, or they are the Keeper or the Furnace engineer | 1 |
 | `Appoint(post, resident)` | Sealing | Drafts who holds a post | The resident cannot hold the post | 3 |
 | `SealDoors()` | Sealing | Fixes the allocations, stores a copy of the forecast and moves to Winter | A household has no heat level | 1 |
 | `ResolveWinter()` | Winter | Runs the winter in one step, records every harm with its causes, settles the due promises that winter or the Sealing can fulfil, builds the agenda and moves to the Reckoning | Never | 1 |
@@ -40,7 +40,7 @@ Every command is also rejected in the wrong phase, and when it names a household
 | --- | --- | --- |
 | `Scenarios` | The starting states `StartRun` can load: ID, title, starting year and opening lines. It works before a run. | 1 |
 | `Run` | Scenario, rules version, data version, seed, year, phase, current Keeper, the checksum after each finished phase, and whether the scenario is complete | 1 |
-| `Settlement` | Heat budget and heat used, the cost of each heat level, the number of warm places and how many are taken, the drafted or fixed allocation, the Hearth engineer, the apprentice, and which residents can hold the apprentice place | 1 |
+| `Settlement` | Heat budget and heat used, the cost of each heat level, the number of warm places and how many are taken, the drafted or fixed allocation, the Furnace engineer, the apprentice, and which residents can hold the apprentice place | 1 |
 | `Households` | Members, drafted heat level and last winter's level | 1 |
 | `Residents` | Name, age, household, post, traits, values, loyalty to the Keeper and whether the resident is frail. The Keeper has no loyalty figure. Ambition from Part 3. | 1 |
 | `Forecast` | For the current draft: each household's expected outcome and warnings, each member's risk with its causes, the warnings that concern everyone, and whether a shortage is unavoidable. From Part 2, each resident's compliance with its reason and demand. After `SealDoors`, the stored copy. | 1 |
@@ -72,10 +72,10 @@ Every outcome the player can be blamed or thanked for carries a record of why it
 
 A harm record holds the event ID, the resident, the kind of harm and its length in days, and four things that explain it.
 
-A resident's risk for the winter is the sum of the points their causes add, from 0 to 100. `ResolveWinter` makes one draw from 1 to 100 for each resident, in ID order, and the resident is harmed when the draw is at or below the risk. A harm lasts 5 days plus one day for every point the draw fell below the risk. The kind of harm follows the cause that added the most points: `frostbite` for heat, `smoke-sickness` for a Hearth fault and `winter-fever` for frailty, with a tie going to the earlier in that order. A resident is frail at 5 or younger and at 65 or older. The numbers live in `sim/Rules.cs`, and the rules version goes up when any of them changes.
+A resident's risk for the winter is the sum of the points their causes add, from 0 to 100. `ResolveWinter` makes one draw from 1 to 100 for each resident, in ID order, and the resident is harmed when the draw is at or below the risk. A harm lasts 5 days plus one day for every point the draw fell below the risk. The kind of harm follows the cause that added the most points: `frostbite` for heat, `smoke-sickness` for a Furnace fault and `winter-fever` for frailty, with a tie going to the earlier in that order. A resident is frail at 5 or younger and at 65 or older. The numbers live in `sim/Rules.cs`, and the rules version goes up when any of them changes.
 
-- **Causes.** Each has a kind and the risk points it added in the simulation's own calculation. The kinds in Step 0 are `insufficient-heat`, `frailty` and `hearth-fault`. The record also holds the draw that decided the outcome. No share or percentage is shown that the simulation did not compute.
-- **Decision links.** The player decisions that contributed. `heat-level`: the household's heat level, when insufficient heat added points. `empty-apprentice-place`: the empty apprentice place, when a Hearth fault added points and the stored forecast warned about it. A harm can have none.
+- **Causes.** Each has a kind and the risk points it added in the simulation's own calculation. The kinds in Step 0 are `insufficient-heat`, `frailty` and `furnace-fault`. The record also holds the draw that decided the outcome. No share or percentage is shown that the simulation did not compute.
+- **Decision links.** The player decisions that contributed. `heat-level`: the household's heat level, when insufficient heat added points. `empty-apprentice-place`: the empty apprentice place, when a Furnace fault added points and the stored forecast warned about it. A harm can have none.
 - **Avoidability.** One of four values. `avoidable`: another allowed allocation would have prevented it without making any other household go cold. `shifted`: it could only have been prevented by making another household go cold. `forced`: a decision contributed, but no allowed choice would have prevented it. `unavoidable`: no decision contributed.
 - **Warnings.** The warning the stored forecast showed for each decision link.
 
@@ -120,10 +120,10 @@ A run can be replayed exactly from five things: the starting state ID, the rules
 The record also holds the checksum after each finished phase, and it has a text form that can be copied out of the page and read back in.
 
 ```
-hearthbound-run 1
+inherit-the-winter-run 1
 scenario bad-winter
 rules 1
-data 43a97711436cdf2f
+data bcc5cb919f3058d5
 seed 1
 command SetHeat h1 warm
 command SetHeat h2 cold
@@ -131,8 +131,8 @@ command SetHeat h3 adequate
 command AssignApprentice none
 command SealDoors
 command ResolveWinter
-checksum 9 sealing 00db9997bfcace16
-checksum 9 winter 37ecf798d1b93d85
+checksum 9 sealing 7da7f99f82ec4ea5
+checksum 9 winter f196541cbae5a7cc
 ```
 
 That one is the golden run the tests and the page check both play, kept in `sim-tests/golden/part-1.run`.
@@ -161,7 +161,7 @@ Each of these was open or unstated in the agreed contract. Claude settled it whi
 | --- | --- |
 | One simulation holds one run, and a rejection carries a reason ID and a finished line | Ground rules 7 and 8 |
 | The `Scenarios` readout, so a client can list the starting states | Readouts |
-| `Settlement` names the Hearth engineer, the apprentice and who can hold the apprentice place | Readouts |
+| `Settlement` names the Furnace engineer, the apprentice and who can hold the apprentice place | Readouts |
 | `Residents` says who is frail | Readouts |
 | The forecast's outcomes, member risks and three warning kinds | The forecast |
 | How the draw decides a harm, its length and its kind | Harm |

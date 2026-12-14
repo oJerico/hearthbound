@@ -100,8 +100,8 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, summary:focus
 .warnings { display: grid; gap: 8px }
 .warnings li { border-left: 3px solid var(--ember); padding: 2px 0 2px 12px; color: var(--soft); font-size: 15px }
 
-/* The Hearth and the action bars */
-.hearth { display: grid; gap: 10px }
+/* The Furnace and the action bars */
+.furnace { display: grid; gap: 10px }
 .choices, .again { display: flex; flex-wrap: wrap; gap: 8px }
 .act { display: grid; gap: 12px; justify-items: start }
 

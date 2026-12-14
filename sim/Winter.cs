@@ -1,4 +1,4 @@
-namespace Hearthbound.Sim;
+namespace InheritTheWinter.Sim;
 
 /// <summary>
 /// The winter's rules: what puts a resident at risk, the forecast that shows it without dice, and the one step that
@@ -8,7 +8,7 @@ internal static class Winter
 {
     public const string InsufficientHeat = "insufficient-heat";
     public const string Frailty = "frailty";
-    public const string HearthFault = "hearth-fault";
+    public const string FurnaceFault = "furnace-fault";
 
     public const string ColdHousehold = "cold-household";
     public const string FrailWithoutWarmPlace = "frail-without-warm-place";
@@ -32,7 +32,7 @@ internal static class Winter
         }
         Add(InsufficientHeat, Rules.HeatPoints(level, resident.Frail));
         Add(Frailty, Rules.FrailtyRisk(resident.Frail));
-        Add(HearthFault, Rules.HearthFaultRisk(apprenticePlaceFilled));
+        Add(FurnaceFault, Rules.FurnaceFaultRisk(apprenticePlaceFilled));
         return causes;
     }
 
@@ -104,7 +104,7 @@ internal static class Winter
         if (!placeFilled && state.AnyoneCanBeApprentice())
         {
             forEveryone.Add(new WarningReadout(NoApprentice, "", "",
-                text.Line("warning." + NoApprentice, ("engineer", state.Resident(state.HearthEngineer)!.Name))));
+                text.Line("warning." + NoApprentice, ("engineer", state.Resident(state.FurnaceEngineer)!.Name))));
         }
 
         ScenarioData scenario = state.Scenario;
@@ -150,7 +150,7 @@ internal static class Winter
                     warning.Kind == ColdHousehold || (warning.Kind == FrailWithoutWarmPlace && warning.Resident == resident.Id)));
             }
             // The empty place is a decision link only if the stored forecast warned about it.
-            if (causes.Exists(cause => cause.Kind == HearthFault) && warnedAboutPlace)
+            if (causes.Exists(cause => cause.Kind == FurnaceFault) && warnedAboutPlace)
             {
                 links.Add(new DecisionLink(EmptyApprenticePlaceLink, "", "", text.Line("link." + EmptyApprenticePlaceLink)));
                 warnings.AddRange(forecast.Warnings.Where(warning => warning.Kind == NoApprentice));
@@ -168,13 +168,13 @@ internal static class Winter
         state.WinterResolved = true;
     }
 
-    /// <summary>The harm follows the cause that added the most. Of equal causes, heat comes first, then the Hearth, then frailty.</summary>
+    /// <summary>The harm follows the cause that added the most. Of equal causes, heat comes first, then the Furnace, then frailty.</summary>
     private static string HarmKind(List<CauseReadout> causes)
     {
         int Points(string kind) => causes.Find(cause => cause.Kind == kind)?.Points ?? 0;
-        int heat = Points(InsufficientHeat), hearth = Points(HearthFault), frailty = Points(Frailty);
-        if (heat >= hearth && heat >= frailty) return "frostbite";
-        return hearth >= frailty ? "smoke-sickness" : "winter-fever";
+        int heat = Points(InsufficientHeat), furnace = Points(FurnaceFault), frailty = Points(Frailty);
+        if (heat >= furnace && heat >= frailty) return "frostbite";
+        return furnace >= frailty ? "smoke-sickness" : "winter-fever";
     }
 
     /// <summary>

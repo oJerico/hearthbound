@@ -1,7 +1,7 @@
-hearthbound-run 1
+inherit-the-winter-run 1
 scenario bad-winter
 rules 1
-data 43a97711436cdf2f
+data bcc5cb919f3058d5
 seed 1
 command SetHeat h1 warm
 command SetHeat h2 cold
@@ -9,5 +9,5 @@ command SetHeat h3 adequate
 command AssignApprentice none
 command SealDoors
 command ResolveWinter
-checksum 9 sealing 00db9997bfcace16
-checksum 9 winter 37ecf798d1b93d85
+checksum 9 sealing 7da7f99f82ec4ea5
+checksum 9 winter f196541cbae5a7cc

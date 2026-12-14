@@ -1,5 +1,5 @@
 using System.Runtime.InteropServices.JavaScript;
-using Hearthbound.Browser;
+using InheritTheWinter.Browser;
 
 /// <summary>
 /// What the page can call: exactly the commands and readouts in docs/CONTRACT.md, each answering with JSON text.

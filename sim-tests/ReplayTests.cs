@@ -1,7 +1,7 @@
 using System.Runtime.CompilerServices;
-using Hearthbound.Sim;
+using InheritTheWinter.Sim;
 
-namespace Hearthbound.SimTests;
+namespace InheritTheWinter.SimTests;
 
 /// <summary>Determinism, the checksum and the replay record (docs/CONTRACT.md, "Replay record").</summary>
 public static class ReplayTests
@@ -149,7 +149,7 @@ public static class ReplayTests
         Check.Same(record.Commands.Count, back.Commands.Count, "the commands");
         Check.That(Simulation.Replay(text).Matches, "the text form replays and matches");
         Check.That(Simulation.Replay(text.Replace("\n", "\r\n")).Matches, "a copy with Windows line endings replays too");
-        Check.That(text.StartsWith("hearthbound-run 1\nscenario bad-winter\nrules 1\ndata ", StringComparison.Ordinal), "the text starts with the starting state and the versions");
+        Check.That(text.StartsWith("inherit-the-winter-run 1\nscenario bad-winter\nrules 1\ndata ", StringComparison.Ordinal), "the text starts with the starting state and the versions");
     }
 
     public static void AChangedRecordNoLongerMatches()
@@ -203,7 +203,7 @@ public static class ReplayTests
         string text = sim.RunRecord().ToText();
         string[] broken =
         {
-            "", "hello", "hearthbound-run 2\n" + text[(text.IndexOf('\n') + 1)..],
+            "", "hello", "inherit-the-winter-run 2\n" + text[(text.IndexOf('\n') + 1)..],
             text.Replace("seed 8", "seed eight"), text.Replace("seed 8\n", ""),
             text.Replace("command SealDoors", "command OpenDoors"), text.Replace("command SealDoors", "command SealDoors now"),
             text.Replace("command SetHeat h1 warm", "command SetHeat h1"), text + "note this line is not part of a record\n",
@@ -221,7 +221,7 @@ public static class ReplayTests
     /// <summary>
     /// One fixed run, kept as a file. The tests replay it here, and the browser check plays the same commands in the
     /// page and compares the page's record with the same file. That is how the browser build and the tests are shown
-    /// to agree. When the rules or the data change on purpose, run the tests once with HEARTHBOUND_WRITE_GOLDEN=1.
+    /// to agree. When the rules or the data change on purpose, run the tests once with WRITE_GOLDEN=1.
     /// </summary>
     public static void TheGoldenRunStillGivesItsRecordedChecksums()
     {
@@ -229,7 +229,7 @@ public static class ReplayTests
         Simulation sim = Play.Start(1);
         Play.Winter(sim, "warm,cold,adequate", "none");
         string now = sim.RunRecord().ToText();
-        if (Environment.GetEnvironmentVariable("HEARTHBOUND_WRITE_GOLDEN") == "1") File.WriteAllText(path, now);
+        if (Environment.GetEnvironmentVariable("WRITE_GOLDEN") == "1") File.WriteAllText(path, now);
 
         string golden = File.ReadAllText(path).Replace("\r", "");
         Check.Same(golden, now, "the golden run's record (sim-tests/golden/part-1.run)");

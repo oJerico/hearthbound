@@ -11,6 +11,7 @@ import sys
 from playwright.sync_api import sync_playwright, expect
 
 url, revision, build = sys.argv[1:]
+repository = os.getenv("GITHUB_REPOSITORY", "oJerico/hearthbound")
 root = pathlib.Path(__file__).resolve().parents[2]
 golden = (root / "sim-tests/golden/part-1.run").read_text(encoding="utf-8").replace("\r", "").strip()
 lines = [line.split() for line in golden.split("\n")]
@@ -59,10 +60,10 @@ with sync_playwright() as playwright:
         page.on("console", lambda msg: print(msg.text) if msg.type == "error" else None)
         assemblies = []
         page.on("response", lambda res: assemblies.append(res.url)
-                if res.ok and "/_framework/Hearthbound.Sim." in res.url else None)
+                if res.ok and "/_framework/InheritTheWinter.Sim." in res.url else None)
         page.goto(url)
         expect(page.locator("#source")).to_have_attribute(
-            "href", "https://github.com/oJerico/hearthbound/commit/" + revision)
+            "href", "https://github.com/" + repository + "/commit/" + revision)
         expect(page.locator("#source")).to_have_text(revision[:7])
         expect(page.locator("#build")).to_have_text(build)
         expect(page.locator("#status")).to_have_attribute("data-state", "ready", timeout=60000)
@@ -103,7 +104,7 @@ with sync_playwright() as playwright:
 
     # A static page or a JS fallback must not pass with the C# library missing.
     page = browser.new_page()
-    page.route("**/_framework/Hearthbound.Sim.*", lambda route: route.abort())
+    page.route("**/_framework/InheritTheWinter.Sim.*", lambda route: route.abort())
     page.goto(url)
     expect(page.locator("#status")).to_have_attribute("data-state", "failed", timeout=60000)
     expect(page.locator("#begin")).to_have_count(0)

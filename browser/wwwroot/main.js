@@ -166,12 +166,12 @@ function sealing(view) {
     return [
         heatPanel(view),
         el('section', { class: 'households' }, view.households.map(household => householdCard(view, household, true))),
-        el('section', { class: 'panel hearth' },
-            el('h3', { text: 'The Hearth' }),
-            el('p', { class: 'fact' }, el('span', { class: 'key', text: 'Hearth engineer' }), view.person(settlement.hearthEngineer).name),
+        el('section', { class: 'panel furnace' },
+            el('h3', { text: 'The Furnace' }),
+            el('p', { class: 'fact' }, el('span', { class: 'key', text: 'Furnace engineer' }), view.person(settlement.furnaceEngineer).name),
             el('p', { class: 'fact' }, el('span', { class: 'key', text: 'Apprentice' }),
                 settlement.apprentice ? view.person(settlement.apprentice).name : 'Nobody'),
-            el('div', { class: 'choices', role: 'group', 'aria-label': 'Who trains under the Hearth engineer' },
+            el('div', { class: 'choices', role: 'group', 'aria-label': 'Who trains under the Furnace engineer' },
                 apprenticeButton(settlement, 'none', 'Nobody'),
                 settlement.apprenticeCandidates.map(id => apprenticeButton(settlement, id, view.person(id).name + ', ' + view.person(id).age))),
             refusalFor('apprentice'),
@@ -256,15 +256,15 @@ function sealed(view) {
             } })),
         heatPanel(view),
         el('section', { class: 'households' }, view.households.map(household => householdCard(view, household, false))),
-        hearthFacts(view),
+        furnaceFacts(view),
     ];
 }
 
-function hearthFacts(view) {
+function furnaceFacts(view) {
     const { settlement, forecast } = view;
-    return el('section', { class: 'panel hearth' },
-        el('h3', { text: 'The Hearth' }),
-        el('p', { class: 'fact' }, el('span', { class: 'key', text: 'Hearth engineer' }), view.person(settlement.hearthEngineer).name),
+    return el('section', { class: 'panel furnace' },
+        el('h3', { text: 'The Furnace' }),
+        el('p', { class: 'fact' }, el('span', { class: 'key', text: 'Furnace engineer' }), view.person(settlement.furnaceEngineer).name),
         el('p', { class: 'fact' }, el('span', { class: 'key', text: 'Apprentice' }), settlement.apprentice ? view.person(settlement.apprentice).name : 'Nobody'),
         warnings(forecast.warnings));
 }
@@ -298,7 +298,7 @@ function afterWinter(view) {
         el('h3', { class: 'divider', text: 'What you sealed, and what the forecast said' }),
         heatPanel(view),
         el('section', { class: 'households' }, view.households.map(household => householdCard(view, household, false))),
-        hearthFacts(view),
+        furnaceFacts(view),
     ];
 }
 
@@ -348,13 +348,19 @@ function record(view) {
         el('textarea', { id: 'record', 'data-key': 'record', readonly: true, rows: String(view.record.text.split('\n').length), spellcheck: 'false', text: view.record.text }),
         el('button', { class: 'choice', id: 'copy', 'data-key': 'copy', text: copied ? 'Copied' : 'Copy the record', onclick: async () => {
             const box = document.querySelector('#record');
+            let worked = false;
             try {
                 await navigator.clipboard.writeText(box.value);
+                worked = true;
             } catch {
                 box.select();
-                document.execCommand('copy');
+                try { worked = document.execCommand('copy'); } catch { worked = false; }
             }
-            copied = true;
-            document.querySelector('#copy').textContent = 'Copied';
-        } }));
+            copied = worked;
+            // When the browser refuses, the record stays selected so it can be copied by hand.
+            if (!worked) box.select();
+            document.querySelector('#copy').textContent = worked ? 'Copied' : 'Copy the record';
+            document.querySelector('#copy-help').textContent = worked ? '' : 'The browser would not copy it. The record is selected, so copy it by hand.';
+        } }),
+        el('p', { class: 'refusal', id: 'copy-help', role: 'status' }));
 }

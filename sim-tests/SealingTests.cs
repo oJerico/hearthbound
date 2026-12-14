@@ -1,6 +1,6 @@
-using Hearthbound.Sim;
+using InheritTheWinter.Sim;
 
-namespace Hearthbound.SimTests;
+namespace InheritTheWinter.SimTests;
 
 /// <summary>StartRun and the three Sealing commands: SetHeat, AssignApprentice and SealDoors (docs/CONTRACT.md).</summary>
 public static class SealingTests
@@ -137,11 +137,11 @@ public static class SealingTests
         Play.Rejected(sim.SetHeat("h1", ""), "unknown-level", "an empty level");
     }
 
-    public static void AssignApprenticeDraftsWhoTrainsAtTheHearth()
+    public static void AssignApprenticeDraftsWhoTrainsAtTheFurnace()
     {
         Simulation sim = Play.Start();
         SettlementReadout start = sim.Settlement();
-        Check.Same("r4", start.HearthEngineer, "the Hearth engineer");
+        Check.Same("r4", start.FurnaceEngineer, "the Furnace engineer");
         Check.Same("", start.Apprentice, "the place starts empty");
         Check.Same("r2,r5,r6,r7", string.Join(",", start.ApprenticeCandidates), "who can hold the place");
 
@@ -162,7 +162,7 @@ public static class SealingTests
         Simulation sim = Play.Start();
         Play.Accepted(sim.AssignApprentice("r6"), "AssignApprentice r6");
         Play.Rejected(sim.AssignApprentice("r1"), "cannot-hold-place", "the Keeper");
-        Play.Rejected(sim.AssignApprentice("r4"), "cannot-hold-place", "the Hearth engineer");
+        Play.Rejected(sim.AssignApprentice("r4"), "cannot-hold-place", "the Furnace engineer");
         Play.Rejected(sim.AssignApprentice("r3"), "cannot-hold-place", "a child of 11");
         Play.Rejected(sim.AssignApprentice("r8"), "cannot-hold-place", "a child of 3");
         Play.Rejected(sim.AssignApprentice("r99"), "unknown-resident", "a resident who does not exist");

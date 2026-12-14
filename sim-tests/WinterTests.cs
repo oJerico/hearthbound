@@ -1,6 +1,6 @@
-using Hearthbound.Sim;
+using InheritTheWinter.Sim;
 
-namespace Hearthbound.SimTests;
+namespace InheritTheWinter.SimTests;
 
 /// <summary>ResolveWinter and the harm record: causes, decision links, avoidability and warnings (docs/CONTRACT.md, "Harm").</summary>
 public static class WinterTests
@@ -124,7 +124,7 @@ public static class WinterTests
 
     public static void HarmIsAsCommonAsTheRiskSays()
     {
-        // A hardy resident in a cold household with no apprentice at the Hearth: 45 in 100.
+        // A hardy resident in a cold household with no apprentice at the Furnace: 45 in 100.
         int harmed = 0;
         const int winters = 4000;
         for (int seed = 1; seed <= winters; seed++)
@@ -150,18 +150,18 @@ public static class WinterTests
         Check.Same("winter fever", frailty.KindName, "its name");
         Check.Same($"Anton Brandt lay sick with winter fever for {frailty.Days} days.", frailty.Line, "the winter fever line");
 
-        // The Hearth leads: a hardy resident at adequate heat, with nobody training at the Hearth.
+        // The Furnace leads: a hardy resident at adequate heat, with nobody training at the Furnace.
         seed = Seeds.Where(9, draw => draw("r7") <= 10);
-        HarmReadout hearth = Play.Winter(Play.Start(seed), "warm,cold,adequate").Harms.Single(one => one.Resident == "r7");
-        Check.Same("smoke-sickness", hearth.Kind, "the Hearth leads");
-        Check.Same($"Hanna Lindqvist was sick from the Hearth's smoke for {hearth.Days} days.", hearth.Line, "the smoke sickness line");
+        HarmReadout furnace = Play.Winter(Play.Start(seed), "warm,cold,adequate").Harms.Single(one => one.Resident == "r7");
+        Check.Same("smoke-sickness", furnace.Kind, "the Furnace leads");
+        Check.Same($"Hanna Lindqvist was sick from the Furnace's smoke for {furnace.Days} days.", furnace.Line, "the smoke sickness line");
     }
 
     // ------------------------------------------------------------ avoidability
 
     public static void AHarmNoDecisionAddedToIsUnavoidable()
     {
-        // Anton is frail, in the warm place, with an apprentice at the Hearth. Only his frailty is left.
+        // Anton is frail, in the warm place, with an apprentice at the Furnace. Only his frailty is left.
         int seed = Seeds.Where(9, draw => draw("r2") <= 15);
         HarmReadout harm = Play.Winter(Play.Start(seed), "warm,cold,adequate", "r6").Harms.Single(one => one.Resident == "r2");
         Check.Same("frailty:15", Causes(harm), "the causes");
@@ -208,7 +208,7 @@ public static class WinterTests
         // and filling it would have left the same household cold and no other.
         int seed = Seeds.Where(9, draw => draw("r5") > 35 && draw("r5") <= 45);
         HarmReadout harm = Play.Winter(Play.Start(seed), "warm,cold,adequate").Harms.Single(one => one.Resident == "r5");
-        Check.Same("insufficient-heat:35,hearth-fault:10", Causes(harm), "the causes");
+        Check.Same("insufficient-heat:35,furnace-fault:10", Causes(harm), "the causes");
         Check.Same("heat-level,empty-apprentice-place", Links(harm), "both decisions are linked");
         Check.Same("You left the apprentice place empty.", harm.DecisionLinks[1].Line, "the empty place's line");
         Check.Same("avoidable", harm.Avoidability, "avoidability");
@@ -247,7 +247,7 @@ public static class WinterTests
         int seed = town.SeedWhere(draw => draw(children[0]) <= 10);
         Simulation sim = town.Start(seed);
         HarmReadout harm = Play.Winter(sim, "adequate,adequate").Harms.Single(one => one.Resident == children[0]);
-        Check.Same("hearth-fault:10", Causes(harm), "the Hearth is the only cause");
+        Check.Same("furnace-fault:10", Causes(harm), "the Furnace is the only cause");
         Check.Same(0, harm.DecisionLinks.Count, "the forecast gave no warning, so the empty place is no decision link");
         Check.Same("unavoidable", harm.Avoidability, "avoidability");
         Check.Same(0, harm.Warnings.Count, "no warning");

@@ -1,8 +1,8 @@
 using System.Text.Json;
-using Hearthbound.Browser;
-using Hearthbound.Sim;
+using InheritTheWinter.Browser;
+using InheritTheWinter.Sim;
 
-namespace Hearthbound.SimTests;
+namespace InheritTheWinter.SimTests;
 
 /// <summary>The page's bridge: what it sends is valid JSON, and it says what the simulation says.</summary>
 public static class BridgeTests

@@ -1,6 +1,6 @@
 using System.Text;
 
-namespace Hearthbound.Sim;
+namespace InheritTheWinter.Sim;
 
 internal sealed class ResidentState
 {
@@ -62,7 +62,7 @@ internal sealed class State
         Year = scenario.Year;
         Phase = Phase.Sealing;
         Keeper = scenario.Keeper;
-        HearthEngineer = scenario.HearthEngineer;
+        FurnaceEngineer = scenario.FurnaceEngineer;
         Apprentice = scenario.Apprentice;
         DraftApprentice = scenario.Apprentice;
         foreach (ResidentData resident in scenario.Residents) Residents.Add(new ResidentState(resident));
@@ -82,7 +82,7 @@ internal sealed class State
     public int Year { get; set; }
     public Phase Phase { get; set; }
     public string Keeper { get; }
-    public string HearthEngineer { get; }
+    public string FurnaceEngineer { get; }
 
     /// <summary>Who holds the apprentice place, or the empty string. Set when the doors are sealed.</summary>
     public string Apprentice { get; set; }
@@ -132,7 +132,7 @@ internal sealed class State
     public string ApprenticeBar(ResidentState resident)
     {
         if (resident.Id == Keeper) return "keeper";
-        if (resident.Id == HearthEngineer) return "engineer";
+        if (resident.Id == FurnaceEngineer) return "engineer";
         return resident.Age < Rules.ApprenticeAge ? "too-young" : "";
     }
 
@@ -147,14 +147,14 @@ internal sealed class State
         var text = new StringBuilder();
         void Line(string line) => text.Append(line).Append('\n');
 
-        Line("hearthbound-state 1");
+        Line("inherit-the-winter-state 1");
         Line($"scenario {Scenario.Id}");
         Line($"seed {Digits.Of(Seed)}");
         Line($"year {Digits.Of(Year)}");
         Line($"phase {Names.Of(Phase)}");
         Line($"keeper {Keeper}");
         Line($"heat budget={Digits.Of(Scenario.HeatBudget)} cold={Digits.Of(Scenario.CostCold)} adequate={Digits.Of(Scenario.CostAdequate)} warm={Digits.Of(Scenario.CostWarm)} warm-places={Digits.Of(Scenario.WarmPlaces)}");
-        Line($"hearth-engineer {HearthEngineer}");
+        Line($"furnace-engineer {FurnaceEngineer}");
         Line($"apprentice held={Dash(Apprentice)} drafted={Dash(DraftApprentice)}");
         foreach (ResidentState one in Residents)
         {

@@ -1,6 +1,6 @@
-using Hearthbound.Sim;
+using InheritTheWinter.Sim;
 
-namespace Hearthbound.SimTests;
+namespace InheritTheWinter.SimTests;
 
 /// <summary>The forecast: each household's expected outcome and warnings, and whether a shortage is unavoidable.</summary>
 public static class ForecastTests
@@ -27,7 +27,7 @@ public static class ForecastTests
     }
 
     /// <summary>The whole risk table, read back through the forecast: hardy and frail, at each level, with and without an apprentice.</summary>
-    public static void RiskIsTheSumOfHeatFrailtyAndTheHearth()
+    public static void RiskIsTheSumOfHeatFrailtyAndTheFurnace()
     {
         var town = new Town { Budget = 9, WarmPlaces = 2 };
         town.Household(40, 30);              // r1 Keeper, r2 engineer
@@ -50,9 +50,9 @@ public static class ForecastTests
         Expect("cold", true, 35, 65, "insufficient-heat:50,frailty:15");
         Expect("adequate", true, 0, 25, "insufficient-heat:10,frailty:15");
         Expect("warm", true, 0, 15, "frailty:15");
-        Expect("cold", false, 45, 75, "insufficient-heat:50,frailty:15,hearth-fault:10");
-        Expect("adequate", false, 10, 35, "insufficient-heat:10,frailty:15,hearth-fault:10");
-        Expect("warm", false, 10, 25, "frailty:15,hearth-fault:10");
+        Expect("cold", false, 45, 75, "insufficient-heat:50,frailty:15,furnace-fault:10");
+        Expect("adequate", false, 10, 35, "insufficient-heat:10,frailty:15,furnace-fault:10");
+        Expect("warm", false, 10, 25, "frailty:15,furnace-fault:10");
         Check.That(pair.Length == 2 && child.Length == 2, "the town is as built");
     }
 
@@ -89,7 +89,7 @@ public static class ForecastTests
         Play.Accepted(sim.SetHeat("h3", "cold"), "SetHeat h3 cold");
         Play.Accepted(sim.SetHeat("h2", "adequate"), "SetHeat h2 adequate");
         HouseholdForecast safe = sim.Forecast().Households[1];
-        Check.Same("safe", safe.Outcome, "adequate, hardy, with an apprentice at the Hearth");
+        Check.Same("safe", safe.Outcome, "adequate, hardy, with an apprentice at the Furnace");
         Check.Same("Nobody here is at risk this winter.", safe.Line, "the safe line");
         Check.Same(0, safe.Warnings.Count, "no warning for a safe household");
     }
@@ -103,7 +103,7 @@ public static class ForecastTests
         WarningReadout frail = forecast.Households[0].Warnings.Single();
         Check.Same("frail-without-warm-place", frail.Kind, "a frail resident at adequate heat");
         Check.Same("r2", frail.Resident, "it names the resident");
-        Check.Same("Anton Brandt, 70, is frail. Adequate heat still leaves a risk that a warm place beside the Hearth would remove.", frail.Line, "its line");
+        Check.Same("Anton Brandt, 70, is frail. Adequate heat still leaves a risk that a warm place beside the Furnace would remove.", frail.Line, "its line");
 
         WarningReadout cold = forecast.Households[1].Warnings.Single();
         Check.Same("cold-household", cold.Kind, "a cold household");
@@ -114,7 +114,7 @@ public static class ForecastTests
 
         WarningReadout place = forecast.Warnings.Single();
         Check.Same("no-apprentice", place.Kind, "the empty apprentice place");
-        Check.Same("Tomas Reyes has no apprentice at the Hearth. A fault this winter would take longer to mend, and everyone would share the risk.", place.Line, "its line");
+        Check.Same("Tomas Reyes has no apprentice at the Furnace. A fault this winter would take longer to mend, and everyone would share the risk.", place.Line, "its line");
 
         Play.Accepted(sim.AssignApprentice("r6"), "AssignApprentice r6");
         Check.Same(0, sim.Forecast().Warnings.Count, "with an apprentice the warning goes");
@@ -135,6 +135,6 @@ public static class ForecastTests
         Play.Heat(sim, "adequate,adequate");
         ForecastReadout forecast = sim.Forecast();
         Check.Same(0, forecast.Warnings.Count, "so the empty place is not the player's omission, and there is no warning");
-        Check.Same(10, forecast.Households[1].Members[0].Risk, "the risk from the Hearth is still shown");
+        Check.Same(10, forecast.Households[1].Members[0].Risk, "the risk from the Furnace is still shown");
     }
 }

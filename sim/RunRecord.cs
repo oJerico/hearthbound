@@ -1,7 +1,7 @@
 using System.Globalization;
 using System.Text;
 
-namespace Hearthbound.Sim;
+namespace InheritTheWinter.Sim;
 
 /// <summary>
 /// Everything needed to replay a run exactly: the starting state, the rules and data versions, the seed and the
@@ -11,7 +11,7 @@ public sealed record RunRecord(
     string Scenario, string RulesVersion, string DataVersion, int Seed,
     IReadOnlyList<LoggedCommand> Commands, IReadOnlyList<PhaseChecksum> Checksums)
 {
-    private const string Header = "hearthbound-run 1";
+    private const string Header = "inherit-the-winter-run 1";
 
     /// <summary>The record as plain text, one fact to a line, which <see cref="TryParse"/> reads back.</summary>
     public string ToText()

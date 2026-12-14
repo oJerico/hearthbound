@@ -1,7 +1,7 @@
 using System.Globalization;
 using System.Text;
 
-namespace Hearthbound.Sim;
+namespace InheritTheWinter.Sim;
 
 /// <summary>The three heat levels a household can be given for the winter, from least to most.</summary>
 internal enum Heat { Cold = 0, Adequate = 1, Warm = 2 }

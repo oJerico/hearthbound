@@ -11,18 +11,18 @@ Run from the repository root.
 | `bash tools/build/setup_cloud.sh` | Installs the .NET 10 SDK from Ubuntu's package store if no .NET 10 SDK is present, then checks it satisfies `global.json`. Never changes NuGet settings. | Once at the start of a workspace session |
 | `bash tools/build/check.sh` | Builds the simulation and its tests with warnings as errors, then runs every test. Exits 0 only if all of that passes. | Before every handoff |
 | `bash tools/build/check.sh Winter` | The same, running only the tests whose name contains `Winter` | While working on one area |
-| `HEARTHBOUND_WRITE_GOLDEN=1 bash tools/build/check.sh Golden` | Writes the golden run again from the current rules and data | Only after a rule or a data file changed on purpose |
+| `WRITE_GOLDEN=1 bash tools/build/check.sh Golden` | Writes the golden run again from the current rules and data | Only after a rule or a data file changed on purpose |
 | `bash tools/build/browser.sh` | Builds the page into `build/browser/wwwroot` | Before looking at the page or running the page check |
 
 ## The projects
 
 | Folder | Project | What it is |
 | --- | --- | --- |
-| `sim/` | `Hearthbound.Sim.csproj` | The simulation: a plain .NET 10 library with no Godot code, no browser code and no downloaded packages. Its data files in `sim/data/` are built into the library. |
-| `sim-tests/` | `Hearthbound.SimTests.csproj` | Our own test runner and the tests. Every public static method in a class whose name ends in `Tests` is a test. It also compiles `browser/Bridge.cs`, so the page's bridge is tested without a browser. |
-| `browser/` | `Hearthbound.Browser.csproj` | The Step 0 page. `Bridge.cs` turns each command and readout into JSON, `Program.cs` exports the bridge to the page, and `wwwroot/main.js` draws what the readouts say. |
+| `sim/` | `InheritTheWinter.Sim.csproj` | The simulation: a plain .NET 10 library with no Godot code, no browser code and no downloaded packages. Its data files in `sim/data/` are built into the library. |
+| `sim-tests/` | `InheritTheWinter.SimTests.csproj` | Our own test runner and the tests. Every public static method in a class whose name ends in `Tests` is a test. It also compiles `browser/Bridge.cs`, so the page's bridge is tested without a browser. |
+| `browser/` | `InheritTheWinter.Browser.csproj` | The Step 0 page. `Bridge.cs` turns each command and readout into JSON, `Program.cs` exports the bridge to the page, and `wwwroot/main.js` draws what the readouts say. |
 
-There is no solution file, so building the browser page never becomes part of the simulation's check. The page's own project references `sim/Hearthbound.Sim.csproj` directly.
+There is no solution file, so building the browser page never becomes part of the simulation's check. The page's own project references `sim/InheritTheWinter.Sim.csproj` directly.
 
 ## The golden run
 

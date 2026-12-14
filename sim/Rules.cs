@@ -1,4 +1,4 @@
-namespace Hearthbound.Sim;
+namespace InheritTheWinter.Sim;
 
 /// <summary>
 /// The numbers behind the winter. Every one is a whole number. Change any of them and <see cref="Version"/>
@@ -27,8 +27,8 @@ internal static class Rules
     /// <summary>Risk a frail resident takes from adequate heat. Only a warm place removes it.</summary>
     public const int AdequatePointsFrail = 10;
 
-    /// <summary>Risk every resident takes when the Hearth engineer has no apprentice.</summary>
-    public const int HearthFaultPoints = 10;
+    /// <summary>Risk every resident takes when the Furnace engineer has no apprentice.</summary>
+    public const int FurnaceFaultPoints = 10;
 
     /// <summary>The youngest age at which a resident can hold the apprentice place.</summary>
     public const int ApprenticeAge = 14;
@@ -53,11 +53,11 @@ internal static class Rules
 
     public static int FrailtyRisk(bool frail) => frail ? FrailtyPoints : 0;
 
-    public static int HearthFaultRisk(bool apprenticePlaceFilled) => apprenticePlaceFilled ? 0 : HearthFaultPoints;
+    public static int FurnaceFaultRisk(bool apprenticePlaceFilled) => apprenticePlaceFilled ? 0 : FurnaceFaultPoints;
 
     /// <summary>The whole risk, from 0 to 100, of one resident for one winter.</summary>
     public static int Risk(bool frail, Heat level, bool apprenticePlaceFilled) =>
-        HeatPoints(level, frail) + FrailtyRisk(frail) + HearthFaultRisk(apprenticePlaceFilled);
+        HeatPoints(level, frail) + FrailtyRisk(frail) + FurnaceFaultRisk(apprenticePlaceFilled);
 
     public static int HarmDays(int risk, int draw) => HarmBaseDays + (risk - draw);
 }

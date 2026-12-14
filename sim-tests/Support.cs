@@ -1,9 +1,9 @@
 using System.Collections;
 using System.Reflection;
 using System.Text;
-using Hearthbound.Sim;
+using InheritTheWinter.Sim;
 
-namespace Hearthbound.SimTests;
+namespace InheritTheWinter.SimTests;
 
 /// <summary>Shorthand the tests share: starting runs, asserting on command results and taking snapshots.</summary>
 internal static class Play
@@ -169,7 +169,7 @@ internal sealed class Town
         var people = residents.Select(line => line.Contains($"\"id\": \"{Keeper}\"") ? line.Replace(", \"loyalty\": 50", "") : line);
         return "{ \"id\": \"" + id + "\", \"title\": \"A test town\", \"intro\": \"A town for one test.\", \"year\": " + Year + ",\n"
             + "  \"heat\": { \"budget\": " + Budget + ", \"cost\": { \"cold\": " + Cold + ", \"adequate\": " + Adequate + ", \"warm\": " + Warm + " }, \"warmPlaces\": " + WarmPlaces + " },\n"
-            + "  \"keeper\": \"" + Keeper + "\", \"hearthEngineer\": \"" + Engineer + "\", \"apprentice\": \"" + Apprentice + "\",\n"
+            + "  \"keeper\": \"" + Keeper + "\", \"furnaceEngineer\": \"" + Engineer + "\", \"apprentice\": \"" + Apprentice + "\",\n"
             + "  \"households\": [\n    " + string.Join(",\n    ", households) + "\n  ],\n"
             + "  \"residents\": [\n    " + string.Join(",\n    ", people) + "\n  ]\n}\n";
     }
