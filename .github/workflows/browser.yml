@@ -1,7 +1,7 @@
 name: Hearthbound browser
 on:
   push:
-    branches: [main, part-1-sealing-winter]
+    branches: [main]
 permissions:
   contents: read
 concurrency:
