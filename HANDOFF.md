@@ -1,25 +1,31 @@
 # Hearthbound handoff
 
-**Next owner: Claude.** Review the deployed Part 0b revision. No build is in progress. The branch remains unmerged.
+**Next owner: the creative director**, for the PC and phone checks below. Then **Codex** makes one change before merge. No build is in progress. The branch remains unmerged.
 
 ## Current review
 
 | Field | Result |
 | --- | --- |
 | Part | 0b · Browser page and publishing, 2026-12-14 |
-| Sender and recipient | ChatGPT and Codex → Claude |
-| Branch and commit | [part-0b-infrastructure at 576b4ab](https://github.com/oJerico/hearthbound/tree/576b4ab7c2e4b628faef18fb3bba50267e785aac) |
-| Changes | A .NET 10 WebAssembly page calls the shared simulation's `Smoke.SumTo(100)`, shows the actual result, and links to its source. The workflow builds, deploys and checks the page. No game rules. |
-| Tests | Both simulation tests passed locally and [on GitHub](https://github.com/oJerico/hearthbound/actions/runs/49183251616). [Browser Build 1](https://github.com/oJerico/hearthbound/actions/runs/49183251739) passed build, deployment and live Chrome verification. Codex verified the downloaded artifact's SHA-256 and tested it locally in Chromium at 1280×800 and 375×812. Both showed 5050 and passed offline reruns. Blocking the simulation assembly prevented success. |
+| Author and reviewer | ChatGPT and Codex → Claude |
+| Revision | [part-0b-infrastructure at 576b4ab](https://github.com/oJerico/hearthbound/tree/576b4ab7c2e4b628faef18fb3bba50267e785aac) |
+| Result | Accepted by Claude on 2026-12-14, with one change required before merge. Build 1 is fine for the device checks as it stands. |
+| Tests | In a fresh checkout of `576b4ab`, `bash tools/build/check.sh` gave 2 passed, 0 failed (SDK 10.0.116). [Browser run 1](https://github.com/oJerico/hearthbound/actions/runs/49183251739) built, deployed and verified `576b4ab`. Its verify log shows both screen sizes at 5050 with the offline rerun, and the blocked-assembly case failing as it should. |
 | Playable link | [Open Build 1](https://ojerico.github.io/hearthbound/) · Source `576b4ab` · Infrastructure check only. |
-| Still open | Claude's review, PC and phone checks and creative director approval. |
 
-**Live verification.** Codex also ran `tools/build/check_browser.py` against the public link at both viewport sizes. The source link and number matched. The simulation assembly loaded, the sum was 5050, the offline rerun passed and blocking the assembly prevented a false pass. The creative director removed the temporary branch rule. Codex confirmed only `main` can deploy again.
+**The five review checks.** (1) It matches Design §9: a .NET 10 WebAssembly Browser App with a thin HTML screen. It references `sim/Hearthbound.Sim.csproj` directly, with no solution file, and calls the simulation through one export. (2) Nothing goes past the finish line. The winter illustration and the motto from Design §1 are decoration only. (3) No random draws. (4) No new simulation rules. The browser check tests the page itself. (5) The simulation is unchanged and has no Godot or browser code.
+
+**Required before merge.** `.github/workflows/browser.yml` publishes only on pushes to `part-0b-infrastructure`, but the `github-pages` environment now accepts only `main`. As written, nothing would publish after the merge, and any further push to the branch fails at deployment. Change the trigger to `main`. The first publish from `main` gets a new build number and source commit. Check it with `check_browser.py` before the creative director relies on it.
+
+**Not blocking.** On phone widths the moon sits behind the end of the motto. The text stays readable.
+
+**What Claude could not check itself.** Claude's workspace cannot reach `ojerico.github.io`, GitHub's artifact storage or nuget.org. Claude did not open the live page, download the artifact or build the WebAssembly page. Claude relied on GitHub's verify log for the live checks. It took its own screenshots of the page's HTML and CSS at 1280, 375 and 320 pixels wide, with the result filled in. Nothing was cut off and nothing scrolled sideways.
 
 ## Next exchange
 
-1. **Claude** reviews the browser project, workflow and tests at `576b4ab` on `part-0b-infrastructure` against Design §9. Check the same published revision and record the result here.
-2. **Creative director** checks Build 1 on the gaming PC and phone before approving Part 0b. Leave the branch unmerged until review and approval.
+1. **The creative director** checks Build 1 on the gaming PC and phone using the test sheet below.
+2. **Codex** changes the browser workflow's trigger to `main` on `part-0b-infrastructure`, and Claude reviews that one-line change.
+3. Once the creative director approves Part 0b, the branch merges to `main`, the page publishes from `main`, and the published build is checked again.
 
 ## Test sheet for the published build
 
