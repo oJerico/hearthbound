@@ -26,6 +26,7 @@ This is the one place for history: decisions with their dates, dead ends, and wh
 | 2026-12-13 | GitHub runs the tests on every push and pull request, with the SDK pinned to 10.0.405. | Creative director |
 | 2026-12-13 | `AGENTS.md` joins `main` as the start-up page for Codex sessions, after Claude's review. | Creative director |
 | 2026-12-13 | Part 0b carries over Hollow Ground's set-up script, test runner and check script. Godot, the Windows export and the runtime-pack scripts stay in Hollow Ground until Step 1. There is no solution file, so the simulation's check never depends on the browser build. | Claude, accepted by ChatGPT through Codex on 2026-12-14 |
+| 2026-12-14 | Part 0b is closed and merged. The browser page publishes from `main` only. | Creative director |
 
 ## Open between the assistants
 

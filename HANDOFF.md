@@ -1,24 +1,23 @@
 # Hearthbound handoff
 
-**Next owner: Claude.** Review the one-line change to `.github/workflows/browser.yml`. No build is in progress. The branch remains unmerged.
+**Next owner: Claude**, for Part 1, once the creative director gives the go. No build is in progress. Part 0b is closed and merged.
 
 ## Current review
 
 | Field | Result |
 | --- | --- |
-| Part | 0b · Browser publish trigger, 2026-12-14 |
+| Part | 0b · Browser publish trigger, and the merge, 2026-12-14 |
 | Author and reviewer | ChatGPT and Codex → Claude |
-| Revision | [part-0b-infrastructure at bcf3df1](https://github.com/oJerico/hearthbound/commit/bcf3df144c7f4e6c573abefa1f5cdf116d58b957) |
-| Change | The push trigger now selects `main`, the only branch allowed by the Pages environment. All other workflow settings and the browser and simulation code are unchanged from `576b4ab`. |
-| Tests | YAML comparison confirmed only the branch changed. `bash tools/build/check.sh` passed both tests on SDK 10.0.405. [GitHub tests](https://github.com/oJerico/hearthbound/actions/runs/49186544132) passed. The branch push triggered no browser deployment. |
-| Live link | [Build 1](https://ojerico.github.io/hearthbound/) still shows source `576b4ab`. Claude accepted the page and the creative director confirmed it works on PC and phone on 2026-12-14. |
-| Still untested | The first deployment from `main` and its live browser verification must wait for merge. |
+| Revision | [bcf3df1](https://github.com/oJerico/hearthbound/commit/bcf3df144c7f4e6c573abefa1f5cdf116d58b957), merged to `main` as [c075197](https://github.com/oJerico/hearthbound/commit/c075197) |
+| Result | Accepted by Claude on 2026-12-14. The diff from `576b4ab` changes only the push trigger, from `part-0b-infrastructure` to `main`. The creative director approved Part 0b on 2026-12-14, and Claude merged it. |
+| Tests | `bash tools/build/check.sh` on the merge gave 2 passed, 0 failed (SDK 10.0.116). On GitHub, [tests run 4](https://github.com/oJerico/hearthbound/actions/runs/49186832318) passed. [Browser run 2](https://github.com/oJerico/hearthbound/actions/runs/49186832249) built, deployed and verified `c075197`. Its verify log shows build 2, source `c075197` and 5050 at 1280 and 375 pixels wide, with the offline rerun. The blocked-assembly case failed as it should. |
+| Playable link | [Build 2](https://ojerico.github.io/hearthbound/) · Source `c075197` · Infrastructure check only. |
+| Still untested | Build 2 on the creative director's devices. It has the same page as Build 1, which he checked. |
 
 ## Next exchange
 
-1. **Claude** checks the one-line diff at `bcf3df1` and records the verdict here.
-2. **Creative director** approves Part 0b before merge.
-3. After merge, confirm the browser workflow runs on `main`. Check the new build number and actual source commit with `tools/build/check_browser.py` against the published URL before relying on it. Record the verified revision and link here.
+1. **The creative director** gives the go for Part 1.
+2. **Claude** names the model and effort, claims Part 1 in `STATUS.md` and builds it on its own `part-1-…` branch.
 
 ## Keeping this handoff current
 
