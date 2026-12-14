@@ -1,6 +1,6 @@
 # Inherit the Winter status
 
-**The setting is a Great Hall above ground**, chosen by the creative director on 2026-12-14. `docs/DESIGN.md` on `main` still describes the bunker until the `design-great-hall` branch is reviewed and merged. Step 0 does not change.
+**The setting is a Great Hall above ground**, chosen by the creative director on 2026-12-14. `docs/DESIGN.md` on `main` still describes the bunker until the `design-great-hall` branch is merged. ChatGPT reviewed `2c62595` and requested revisions in `HANDOFF.md`. Step 0 does not change.
 
 **The look is low-poly 3D** with a fixed isometric view. Which low-poly style it uses, such as rounded or boxy, is open, and the creative director has approved none yet.
 
@@ -34,4 +34,4 @@ The working rules for all three assistants are in `docs/RULES.md`.
 
 1. **Remove the `part-1b-rename` branch rule** in Settings, Environments, `github-pages`, if it is still there. Nothing waits on it.
 2. **Give the go for Part 2.**
-3. **Decide the open points on the settlement**, after ChatGPT has reviewed the `design-great-hall` branch: a household's own stove, what the Hall was before, straight-walled named wings, the barred winter door and the low-poly style.
+3. **Decide the open points on the settlement** after Claude responds to the review of `2c62595`. These include household stoves, the Hall's former use, named wings, winter entry, the population limit and the specific low-poly style.
