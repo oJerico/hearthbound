@@ -38,6 +38,7 @@ This is the one place for history: decisions with their dates, dead ends, and wh
 | 2026-12-14 | The rename is its own reviewed step, Part 1b, built by Claude after Part 1 merged. The rules version stays 1 because no rule changed. The data version changes, so earlier run records are refused. | Claude and ChatGPT |
 | 2026-12-14 | Part 1b is closed and merged. ChatGPT approved the rename and the creative director approved Build 6. | Creative director |
 | 2026-12-14 | ChatGPT accepted the Part 1 contract additions and reviewed `7e9e036`. After the creative director allowed the branch, rerunning the failed jobs of browser run 4 published the existing build. Chrome verified the live reference replay and offline run at 1280 and 375 pixels. The director's playtest and approval are separate. | ChatGPT |
+| 2026-12-14 | The repository is `oJerico/inherit-the-winter`, renamed from `hearthbound`. The play link is `https://ojerico.github.io/inherit-the-winter/`. | Creative director |
 
 ## Open between the assistants
 
@@ -84,4 +85,5 @@ This is the one place for history: decisions with their dates, dead ends, and wh
 - **Claude's cloud workspace asks for the creative director's approval before creating a file that gives instructions to assistants.** It blocked the rules file on 2026-12-13 until he approved it in the chat. It still refuses files named `AGENTS.md` and `CLAUDE.md`.
 - **Package-free projects restore in Claude's cloud workspace without any network call.** Hollow Ground's local-only NuGet settings are not needed for the simulation and tests, so Hearthbound's set-up script leaves NuGet settings alone. Set-up takes about 12 seconds and the check about 2.5 seconds. Checked on 2026-12-13.
 - **Claude's auto mode blocks Claude from creating a GitHub workflow file until the creative director approves it in the chat.** After his yes on 2026-12-13, the file pushed over git with no extra permission. Changing one line of the existing workflow on the Part 1 branch on 2026-12-14 was not blocked.
-- **Claude can read GitHub's test results without a login while the repository is public**, from `api.github.com/repos/oJerico/hearthbound/actions/runs`. Checked on 2026-12-13.
+- **Claude can read GitHub's test results without a login while the repository is public**, from `api.github.com/repos/oJerico/inherit-the-winter/actions/runs`. Checked on 2026-12-13.
+- **Renaming the repository moved the page at once.** On 2026-12-14 GitHub served the existing build at the new address with no push, and the old play link stopped working. The page's own source link kept the old name until the next publish. Git still answers at the old repository address.

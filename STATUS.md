@@ -6,7 +6,7 @@ The design is agreed, and the creative director approved the development plan on
 
 Part 1 has one Sealing, one winter and a report of why each harm happened, with a replay check. Part 1b renamed the game and turned the Hearth into the Furnace without changing a rule.
 
-[Play Build 7](https://ojerico.github.io/hearthbound/?build=7), published from `main` at `af1c433`. All 67 tests passed and GitHub verified the live build in Chrome at 1280 and 375 pixels wide. The repository and the link keep the old name until the creative director renames the repository.
+[Play Build 7](https://ojerico.github.io/inherit-the-winter/?build=7), published from `main` at `af1c433`. All 67 tests passed and GitHub verified the live build in Chrome at 1280 and 375 pixels wide. The repository is `oJerico/inherit-the-winter`.
 
 ## Parts
 
@@ -28,5 +28,5 @@ The working rules for all three assistants are in `docs/RULES.md`.
 
 ## What waits on the creative director
 
-1. **Rename the repository** to `inherit-the-winter`, and remove the `part-1b-rename` branch rule. `HANDOFF.md` has the steps. Then tell Claude or ChatGPT, who republishes the page at its new link.
+1. **Remove the `part-1b-rename` branch rule** in Settings, Environments, `github-pages`, if it is still there. Nothing waits on it.
 2. **Give the go for Part 2.**

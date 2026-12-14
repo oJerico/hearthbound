@@ -11,7 +11,7 @@ import sys
 from playwright.sync_api import sync_playwright, expect
 
 url, revision, build = sys.argv[1:]
-repository = os.getenv("GITHUB_REPOSITORY", "oJerico/hearthbound")
+repository = os.getenv("GITHUB_REPOSITORY", "oJerico/inherit-the-winter")
 root = pathlib.Path(__file__).resolve().parents[2]
 golden = (root / "sim-tests/golden/part-1.run").read_text(encoding="utf-8").replace("\r", "").strip()
 lines = [line.split() for line in golden.split("\n")]

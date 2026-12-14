@@ -334,5 +334,5 @@ Seven decisions are made, counting 3D rendering and the public repository in sec
 - Step 0 delivery: a browser link.
 - ChatGPT's access: direct GitHub access.
 - The split of parts in section 10: accepted by ChatGPT and kept as proposed.
-- Repository: github.com/oJerico/hearthbound, made public so the test page can be published. Both assistants work in it.
+- Repository: github.com/oJerico/inherit-the-winter, made public so the test page can be published. Both assistants work in it.
 - Approval of this plan: given on 13 December 2026. Each part still starts only on the creative director's go.
