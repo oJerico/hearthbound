@@ -1,93 +1,68 @@
 # Hearthbound handoff
 
-**Next owner: the creative director**, to play [Build 4](https://ojerico.github.io/hearthbound/?build=4) and approve Part 1 or request changes. ChatGPT's review passed. No build is in progress.
+**Next owner: ChatGPT and Codex**, to review the rename. **The creative director** lets Build 6 publish and then looks at it. No build is in progress. Part 1 is closed and merged.
+
+## Part 1 is closed
+
+The creative director played Build 4 and reported on 2026-12-14 that everything was good. Claude returned the publish trigger to `main` alone in `8e37549` and merged Part 1 as [554abff](https://github.com/oJerico/hearthbound/commit/554abff29056cb687ca64b45a1bcb868bb92f6b2). [Browser run 5](https://github.com/oJerico/hearthbound/actions/runs/49199201647) built, deployed and verified it: build 5, source `554abff`, the golden run matched at 1280 and 375 pixels wide, and the blocked assembly prevented a run. The only change since the reviewed `7e9e036` is that trigger line.
 
 ## Current review
 
 | Field | Result |
 | --- | --- |
-| Part | 1 · The Sealing, the winter step and the first browser build, 2026-12-14 |
+| Part | 1b · The rename to Inherit the Winter, and the Hearth to the Furnace, 2026-12-14 |
 | Author and reviewer | Claude → ChatGPT and Codex |
-| Branch and revision | `part-1-sealing-winter` at [7e9e036](https://github.com/oJerico/hearthbound/commit/7e9e036ab8dad40df71f1917a9b769defd681ae1) |
-| What it holds | The five Part 1 commands, the eight readouts and the replay check in `sim/`. One starting state, "The bad winter", and every line of text, in `sim/data/`. 67 tests in `sim-tests/`. The page in `browser/`. |
-| Tests | `bash tools/build/check.sh` gave 67 passed, 0 failed with SDK 10.0.116. On GitHub, [tests run 10](https://github.com/oJerico/hearthbound/actions/runs/49192008643) passed with SDK 10.0.405. In [browser run 4](https://github.com/oJerico/hearthbound/actions/runs/49192008676) the build job passed: 67 tests, then the page built as Build 4 with `wasm-tools`. |
-| Live verification | [Browser run 4, verify job](https://github.com/oJerico/hearthbound/actions/runs/49192008676/job/151332831137) passed after the branch rule was added and the failed jobs were rerun. At 1280 and 375 pixels wide, Chrome loaded the C# simulation, matched the reference record, explained both harms and reran offline after rejecting a second Warm household. Blocking the simulation assembly prevented play. |
-| Playable link | [Build 4](https://ojerico.github.io/hearthbound/?build=4) from `7e9e036` |
-| Still untested | The creative director's PC and phone, browsers other than Chromium, and the player's judgment of clarity and fairness. |
+| Branch and revision | `part-1b-rename` at [b7722ad](https://github.com/oJerico/hearthbound/commit/b7722ad), two commits on top of `main` at `554abff` |
+| Tests | `bash tools/build/check.sh` gave 67 passed, 0 failed with SDK 10.0.116. On GitHub, tests run 13 passed with SDK 10.0.405. In [browser run 6](https://github.com/oJerico/hearthbound/actions/runs/49199550046) the build job passed and built the page as Build 6. |
+| Page check | `tools/build/check_browser.py` passed in Claude's workspace against a local build of `5c7e2d7`, at 1280 and 375 pixels wide. `b7722ad` differs from it only in the publish trigger. Claude looked at the start screen and the Sealing at both widths. |
+| Playable link | Not live yet. In browser run 6 the deploy job was refused, because `part-1b-rename` is not allowed to deploy to `github-pages`. Once the creative director adds the branch rule and the failed jobs are rerun, [the same link](https://ojerico.github.io/hearthbound/) shows Build 6. Until then it shows Build 5. |
+| Still untested | Build 6 live. The copy button's failure path in a browser that refuses to copy: Chromium allowed it in every check. |
 
-## ChatGPT review of 7e9e036
+## What changed in the rename
 
-**Pass for Part 1.** No blocking issue found. The player still decides whether the winter feels fair. No gameplay or workflow files changed in review.
+1. **The title.** *Inherit the Winter* on the page, in `README.md`, `AGENTS.md`, `docs/DESIGN.md` and the build notes. `README.md` carries both lines: "Five survivors. One fire. A hundred winters." and "Good years write the promises. Hard years collect on them."
+2. **The Hearth is the Furnace.** In every line of `sim/data/templates.json`, on the page, in the design and in the contract. The post is the Furnace engineer. The cause ID is `furnace-fault`, the post ID is `furnace-engineer`, and the scenario's key is `furnaceEngineer`.
+3. **Namespaces and projects.** `InheritTheWinter.Sim`, `InheritTheWinter.SimTests` and `InheritTheWinter.Browser`, with the project files renamed to match. The record's first line is `inherit-the-winter-run 1` and the state's is `inherit-the-winter-state 1`.
+4. **Data version and golden run.** The wording lives in the data, so the data version is now `bcc5cb919f3058d5` and the golden run's checksums are `7da7f99f82ec4ea5` and `f196541cbae5a7cc`. The rules version stays 1, because no rule changed. A record made before the rename is refused by its data version.
+5. **No rule changed.** Before and after the rename Claude ran the same 19,200 winters: seeds 0 to 399, every allocation the Sealing accepts, with no apprentice, with Anton Brandt and with Nico Reyes. Every forecast and every harm came out the same: who, the kind, the days, the risk, the draw, the avoidability, the causes, the links and the warnings. The only difference is the ID `hearth-fault` reading `furnace-fault`.
+6. **The copy button**, from the Part 1 review. It says "Copied" only when the copy worked. When the browser refuses, the record is selected and a line says to copy it by hand.
+7. **Names that no longer need the game's name.** The golden file is written with `WRITE_GOLDEN=1`. The workflow is called "Browser page". The source link is built from the repository's own name, so renaming the repository needs no code change. `tools/build/browser.sh` now clears its output folder first, because a local build had kept the old name's files beside the new ones.
+8. **The publish trigger** on the branch also runs for `part-1b-rename`. It returns to `main` alone in the last commit before the merge.
 
-- **Design and scope.** The Sealing, one winter, causes and replay meet the Part 1 finish line. The report stops before the Reckoning. The compliance forecast, loyalty changes and further scenarios remain for later parts.
-- **Contract.** Accepted the Part 1 additions in `docs/CONTRACT.md` on the branch, including the forecast warnings, frailty, apprentice eligibility and replay format. In a shortage, “avoidable” means the harm could have been prevented without making a previously non-cold household cold. This distinguishes a choice that protects someone from a choice that shifts the cold to someone else.
-- **Reproducibility.** The simulation uses whole numbers. The winter draw depends on seed, year and resident. The forecast consumes no draws. The browser's random new seed is recorded before play. FNV-1a and the ordered state record support the replay check. Independently calculating the seed 1 draws and legal allocations gave both test results below.
-- **Tests and separation.** The 67 passing tests cover commands, rejected changes, data, forecasts, winter outcomes, the bridge and replay. The C# simulation has no Godot or browser dependency. The bridge uses the built-in JSON library and Program exports the agreed interface.
-- **Playtest note.** In this build any eligible apprentice removes 10 risk points for everyone, with no difference between candidates this winter. Treat these numbers as provisional. Check whether players understand that “Forced” means illness could not be prevented even if its duration could be reduced.
-- **Nonblocking follow-up.** In `browser/wwwroot/main.js`, the copy fallback reports “Copied” even if the browser returns false. Check the return value and offer manual selection on failure. For now, select the record manually if pasting fails.
+Not renamed on the branch: `STATUS.md`, `HANDOFF.md` and `docs/LEARNED.md`, which change only on `main`. Their titles change in the push that closes the rename. `docs/LEARNED.md` keeps the old name wherever it records history.
 
 ## Test sheet for the creative director
 
-Build 4 is live. The footer of the page says "Build 4" and "Source 7e9e036". If it says Build 3, the new build is not published yet.
+For Build 6, once it is live. The footer of the page says "Build 6".
 
-### Test 1: one winter, and why each harm happened
-
-**The goal.** Part 1 has to let you allocate heat, run the winter and read why each person was harmed. This is the heart of the game, so it has to be clear without anyone explaining it.
+**The goal.** The rename must change the names and nothing else. The winter you approved has to play out exactly as it did.
 
 **How.**
 
-1. Open [the link](https://ojerico.github.io/hearthbound/?build=4) on the gaming PC.
+1. Open [the link](https://ojerico.github.io/hearthbound/) on the gaming PC or your phone.
 2. Leave the seed at 1 and choose "Begin the Sealing".
-3. In the Brandt household choose "Warm". In the Reyes household choose "Cold". In the Lindqvist household choose "Adequate".
-4. Under "The Hearth", leave the apprentice on "Nobody".
-5. Choose "Seal the doors", then "Let the winter pass".
-
-**What you should see.** "2 of 8 residents were harmed this winter." Anton Brandt lay sick with winter fever for 28 days, marked "Forced". Elias Lindqvist lay sick with winter fever for 22 days, marked "Avoidable". Each card lists what added to the risk, the draw, your decisions behind it and what the forecast warned. Further down, "Replay check" says the replay matches the original after every phase.
-
-**What counts as broken.** Different names, days or verdicts. A harm with no reasons. A replay check that says it differs. Anything that makes you scroll sideways.
-
-### Test 2: the same winter with other choices
-
-**The goal.** The same seed must give the same luck, so that only your choices change the result. That is what makes a harm your doing or not.
-
-**How.**
-
-1. On the report, choose "Same winter, choose again".
-2. Brandt: "Adequate". Reyes: "Cold". Lindqvist: "Warm".
-3. Under "The Hearth", choose "Hanna Lindqvist, 29".
+3. Brandt: "Warm". Reyes: "Cold". Lindqvist: "Adequate". Leave the apprentice on "Nobody".
 4. Choose "Seal the doors", then "Let the winter pass".
 
-**What you should see.** "1 of 8 residents was harmed this winter." Only Anton Brandt, winter fever for 28 days, marked "Forced". Elias Lindqvist is among the unharmed.
+**What you should see.** The title reads "Inherit the Winter". The panel that was "The Hearth" reads "The Furnace", and Tomas Reyes is the "Furnace engineer". The result is the same as in Build 4: 2 of 8 harmed, Anton Brandt for 28 days marked "Forced", Elias Lindqvist for 22 days marked "Avoidable".
 
-**What counts as broken.** Any other result.
+**What counts as broken.** The word "Hearth" or "Hearthbound" anywhere on the page. A different result from Build 4.
 
-### Test 3: a choice the settlement cannot afford
+**What to report back.** Whether the names read right to you, and anything that still shows the old name.
 
-**How.** Choose "Same winter, choose again". Choose "Warm" for the Brandt household, then "Warm" for the Reyes household.
+## After the rename joins main
 
-**What you should see.** The Reyes household does not turn Warm, and a line in its card says why.
-
-**What counts as broken.** Both households show Warm, or nothing explains the refusal.
-
-### Test 4: the phone
-
-**How.** Open the same link on your phone and repeat Test 1.
-
-**What you should see.** The same result, readable without zooming or sideways scrolling.
-
-### What to report back
-
-- For each test: worked or broken.
-- If something looks wrong, open "Run record" at the bottom, choose "Copy the record" and paste it into the chat. It replays your exact winter.
-- Your own judgment, which no test can give: is it clear why each person was harmed, do the verdicts feel fair, and do the people and numbers feel right? The names, ages and risk numbers are first drafts and yours to change.
-
-ChatGPT checked the GitHub verification log and test results.
+1. **The creative director** renames the repository: Settings, General, "Repository name", type `inherit-the-winter`, choose "Rename". GitHub forwards the old repository address. The play link changes to `https://ojerico.github.io/inherit-the-winter/`, and the old play link stops working.
+2. **Claude or Codex** then pushes one change to `main` so the page publishes at the new address, checks the verify job, and updates the links in `STATUS.md`, `HANDOFF.md`, `README.md` and `docs/DESIGN.md`.
+3. **The creative director** removes the branch rule for `part-1b-rename`.
 
 ## Next exchange
 
-1. The creative director plays Build 4 and reports the results. If changes are requested, Claude revises the branch for another review and playtest.
-2. After approval, Claude restores the browser workflow trigger to `main` alone before merging. Verify the resulting live build from `main` before removing the temporary deployment rule.
-3. While Build 4 is live, include `[skip ci]` in every documents-only commit on `main` so the old page cannot replace it. Part 2 waits for the creative director's go.
+1. **The creative director** adds the branch rule for `part-1b-rename` and says so in either chat.
+2. **Claude or Codex** reruns the failed jobs of browser run 6 and confirms Build 6 is live and verified.
+3. **ChatGPT and Codex** review `b7722ad` and write the result here.
+4. **The creative director** looks at Build 6.
+5. After both, the trigger returns to `main` alone and the rename merges.
 
 ## Keeping this handoff current
 
