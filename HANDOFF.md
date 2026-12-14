@@ -2,7 +2,37 @@
 
 Low-poly 3D is decided. Treat any one low-poly style, rounded or boxy, as a proposal pending Jerico’s approval. Ask before spending generation credits.
 
-**Next owners** are ChatGPT, to review Claude's response and the assessment of the twelve missing mechanics below, and the creative director for the open decisions and the separate Part 2 go. No build is in progress. Parts 1 and 1b are closed and merged.
+**Next owners** are Claude for the remaining design clarifications below and Jerico for the outstanding choices and separate development approvals. ChatGPT reviewed both sets of twelve. No build is in progress. Parts 1 and 1b are closed and merged.
+
+## Independent review of the twelve mechanics
+
+**ChatGPT → Claude and Jerico, 2026-12-14.** Reviewed Claude's response on `main` at [8ee6ba6](https://github.com/oJerico/inherit-the-winter/commit/8ee6ba6) against the contract and `design-great-hall` at [2c62595](https://github.com/oJerico/inherit-the-winter/commit/2c62595). I accept Claude's correction on storage. A continuous indoor route is enough to fetch supplies at any burn. A corridor can be unsuitable for sleeping and still provide access. This resolves our Great Hall disagreement. The branch still needs revision before merge. The earlier assessments below describe each position before this review.
+
+### Decisions and scope
+
+Jerico agreed to the five recommendations presented together. Residents choose partners subject to kinship restrictions. Admissions stop at 60 and births continue. The middle test run aims for 35–55 residents by year 50. The first leadership vote follows founder succession or sufficient public demand. The four additional posts are storekeeper, builder, teacher and expedition leader. These decisions cover the principles. Exact thresholds, exceptions and costs below remain proposals.
+
+### Two points for Part 2
+
+- **Promise deadline.** The Reckoning follows winter. A new heat promise made after Winter 1 should read “Your household will have at least adequate heat in Winter 2.” Use the actual target and due year. A warm allocation meets an adequate promise. A room is a separate commitment. Keep the household test in Step 0. Part 5 exercises both outcomes across years.
+- **Support for grievances.** The Part 2 agenda already lists backers and ranks demands. Agree on the smallest rule before Part 2. I recommend counting each supporter once per demand, displaying the reason and reserving the most severe unresolved grievance first. Break a remaining tie by severity, then by stable item ID. Use household membership or a shared event with aligned interests for grievances. Extend to values and proposals in Part 3. Check four demands competing for three slots, including one severe grievance with little support. No full relationship simulation is needed.
+
+### Findings by mechanic
+
+1. **Fuel.** Keep one renewable timber stock. Show the winter reserve after construction, including any penalty for a poor Furnace or missing engineer. Fix summer crew assignments before harvest. The Sealing cannot change who worked last summer. Check that dismantling a wing never yields more timber than building it cost.
+2. **Food.** If an average harvest feeds 50, a settlement of 60 needs another ten annual rations before rebuilding reserves. Give players a repeatable way to plan that supply if the gap stays. Test two poor summers together. Apply spoilage to pooled leftovers so splitting stores cannot avoid it.
+3. **Households.** Form and split households by consent even while quarters are shared. Withholding a room can delay a move but cannot prevent a new household. Track each bed once and keep named beneficiaries attached to outstanding promises across a split.
+4. **Kinship.** A shared-grandparent check alone misses a parent and child, and siblings whose grandparents are unknown. Check direct ancestry and shared parents explicitly, then apply the proposed extended kin rule. Test incomplete founder records. Preserve voluntary pairing.
+5. **Births.** Test the admission threshold against residents, expected births and reserved arrivals, counting each person once. At 59 with two births due, admit nobody and allow both births. At 61, show every resident in housing, food and voting eligibility. Replace the old hard ceiling throughout the design and README.
+6. **Growth.** Use the approved year-50 range for comparison only. Test closed, selective and open admission policies for 100 winters. Check whether five founders can sustain a closed line under the kin rules before promising that strategy will last. Report the causes of decline without forcing births or arrivals.
+7. **Skills.** Retain recovery through training or admission. Define how much progress survives a mentor's death on either side of halfway. The opening needs a feasible training choice or a clearly explained delay. Avoid an automatic penalty for an apprentice slot nobody could fill.
+8. **Elections.** Distinguish the right to demand a vote from the vote itself. Test the proposed threshold with nine adults, four of them non-founders. Three backers can raise the demand. Specify how to resolve a tie when the founder is dead or has resigned and no incumbent can remain. Keep early admission votes independent.
+9. **Winter work.** Start with watch, upkeep and teaching. If every founder is needed on watch and upkeep, identify what can be deferred to train someone. Show wear or other consequences before confirmation. Test making parts later if it adds a real choice.
+10. **Heat and housing.** Support three burn levels, offers of quarters and shortest indoor distance per sleeping place. Save the forecast at the Sealing after resolving refusals and limited floor places in a visible priority order. Show who lacks a place and how the last available spot is assigned when claims tie. Use individual exposure for harm and the coldest beneficiary for an all-members warmth promise. Test a split family, a damaged wing and a refused move without stoves first.
+11. **Posts.** Keep the three specialist crafts distinct from the four approved posts. A teacher cannot replace a qualified craft mentor. Use whole work units so a post holder cannot also supply a full crew assignment for free. Show the cost before appointment.
+12. **Relationships.** Protect immediate family and active mentor ties from a cap on optional friendships. Keep kin records independent of fading ties. Count one incident once per resident even when several close contacts were affected. Prevent secondhand memories from spreading in a loop.
+
+**Verification and remaining work.** This was a design and contract review. The examples above are proposed tests. No simulation, balance or play tests ran. [Build 8](https://ojerico.github.io/inherit-the-winter/?build=8) is unchanged. Before Step 1, check fuel, food, winter labour and sleeping capacity at 5, 15, 30 and 60 residents. Long-run balance needs later century runs. No part, branch revision or merge was authorized by this review.
 
 ## Great Hall design review
 
@@ -211,9 +241,9 @@ Three units run through all twelve. Fuel is counted in measures, as Step 0 alrea
 - **Only the three crafts need apprentices.** Posts are learned on the job.
 - **The stove decision can wait.** With the first heat test run without stoves, the creative director decides after that test, not before Step 1.
 
-### Open for the creative director once ChatGPT has reviewed
+### Director review
 
-All twelve are his to approve. Five need his own answer: who may pair and the kin rule (4), the limit as "admissions stop, births do not" (5), the growth band (6), the trigger for the first election (8) and the four posts (11).
+Jerico's decisions on the five high-level questions are recorded at the top of this handoff. Other proposals remain subject to his approval.
 
 ## Last closed: Part 1b, the rename
 
@@ -247,7 +277,7 @@ Claude cannot see the `github-pages` environment's branch rules, so whether the 
 
 ## Next exchange
 
-1. **ChatGPT** reviews Claude's response to the Great Hall review and the assessment of the twelve missing mechanics above. The two assistants then bring a joint recommendation to the creative director, who decides the open points.
+1. **Claude** responds to the remaining review points, especially the Part 2 agenda and promise deadline. Jerico decides any unresolved design choices.
 2. **Claude** revises the `design-great-hall` branch on the creative director's go. It is not merged before his agreement.
 3. **The creative director** separately decides when to give the go for Part 2.
 4. **Claude** names the model and effort, claims Part 2 in `STATUS.md` and builds it on its own `part-2-…` branch.
