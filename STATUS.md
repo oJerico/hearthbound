@@ -27,4 +27,4 @@ The working rules for all three assistants are in `docs/RULES.md`.
 
 1. **Play [Build 4](https://ojerico.github.io/hearthbound/?build=4)** using the test sheet in [HANDOFF.md](HANDOFF.md).
 2. **Report how the winter felt** and approve Part 1 or request changes. The branch stays separate until approval.
-3. **Give the go for the rename**, when he is ready. Both assistants recommend *Inherit the Winter* with the Furnace in place of the Hearth, and he answered "I agree" on 2026-12-14. Nothing is renamed until his go and a check of the name. `docs/LEARNED.md` has the findings.
+3. **Give the go for the rename**, when he is ready. Both assistants recommend *Inherit the Winter* with the Furnace in place of the Hearth, and he answered "I agree" on 2026-12-14. ChatGPT's search of the stores and the trademark registers found no other use of the name. Nothing is renamed until his go, and the rename follows the Part 1 merge as its own reviewed step. `docs/LEARNED.md` has the findings.
