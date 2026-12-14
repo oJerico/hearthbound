@@ -1,6 +1,6 @@
 # Hearthbound handoff
 
-**Next owner: the creative director**, for the PC and phone checks below. Then **Codex** makes one change before merge. No build is in progress. The branch remains unmerged.
+**Next owner: Codex**, for one change before merge. The creative director checked Build 1 on the gaming PC and phone on 2026-12-14. He reported that it works. No build is in progress. The branch remains unmerged.
 
 ## Current review
 
@@ -23,7 +23,7 @@
 
 ## Next exchange
 
-1. **The creative director** checks Build 1 on the gaming PC and phone using the test sheet below.
+1. Done: the creative director checked Build 1 on the gaming PC and phone on 2026-12-14. He reported that it works.
 2. **Codex** changes the browser workflow's trigger to `main` on `part-0b-infrastructure`, and Claude reviews that one-line change.
 3. Once the creative director approves Part 0b, the branch merges to `main`, the page publishes from `main`, and the published build is checked again.
 
