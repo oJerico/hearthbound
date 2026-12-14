@@ -1,7 +1,7 @@
 name: Hearthbound browser
 on:
   push:
-    branches: [part-0b-infrastructure]
+    branches: [main]
 permissions:
   contents: read
 concurrency:
