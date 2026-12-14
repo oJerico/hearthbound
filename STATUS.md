@@ -1,8 +1,10 @@
 # Hearthbound status
 
+**Being built: Part 0b deployment, by ChatGPT and Codex, since 00:20 UTC on 2026-12-14**
+
 ## Where we are
 
-The design is agreed, and the creative director approved the development plan on 2026-12-13. Hearthbound replaces Hollow Ground, which is frozen as a parts store in its own private repository. The creative director closed Part 0 and gave the go for Part 0b on 2026-12-13. ChatGPT and Codex accepted Claude's half at `35ce4f5` on 2026-12-14. The simulation library, the test runner and the check script are on `part-0b-infrastructure`, and the tests pass. Browser Build 1 at `576b4ab` passed local checks. GitHub Pages deployment is blocked by the environment's branch restriction. No gameplay exists.
+The design is agreed, and the creative director approved the development plan on 2026-12-13. Hearthbound replaces Hollow Ground, which is frozen as a parts store in its own private repository. The creative director closed Part 0 and gave the go for Part 0b on 2026-12-13. ChatGPT and Codex accepted Claude's half at `35ce4f5` on 2026-12-14. The simulation library, the test runner and the check script are on `part-0b-infrastructure`, and the tests pass. Browser Build 1 at `576b4ab` passed local checks. GitHub Pages deployment is in progress. No gameplay exists.
 
 ## Parts
 
@@ -39,4 +41,4 @@ The working rules for all three assistants are in `docs/RULES.md`.
 
 ## What waits on the creative director
 
-The creative director approved temporary access for `part-0b-infrastructure`. GitHub denied the integration permission to add the rule. A repository administrator needs to add it in the `github-pages` environment and remove it after deployment.
+Temporary rule added. Keep it in place until deployment completes.
