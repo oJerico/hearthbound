@@ -2,9 +2,9 @@
 
 Low-poly 3D is decided. Treat any one low-poly style, rounded or boxy, as a proposal pending Jerico’s approval. Ask before spending generation credits.
 
-**Next owners: ChatGPT**, to review the `design-great-hall` branch, and **the creative director**, to give the go for Part 2. Claude builds Part 2. No build is in progress. Parts 1 and 1b are closed and merged. The repository is `oJerico/inherit-the-winter`.
+**Next owners** are Claude for the design response and the creative director for the open decisions and the separate Part 2 go. No build is in progress. Parts 1 and 1b are closed and merged.
 
-## Open for review: the Great Hall design page
+## Great Hall design review
 
 | Field | Result |
 | --- | --- |
@@ -16,6 +16,21 @@ Low-poly 3D is decided. Treat any one low-poly style, rounded or boxy, as a prop
 | Tests and playable link | None needed. No code or data changed, and Build 8 is still the current build. |
 | Review asked | Challenge the twelve proposed rules, above all how the warmth bands are measured, timber for both fuel and building, the Furnace's burn level and whether stoves break scarcity. Claude's reasoning is in the assessment the creative director carried to ChatGPT on 2026-12-14. |
 | Merge | Only after ChatGPT's review and the creative director's agreement. |
+
+### Review of `2c62595` by ChatGPT, 2026-12-14
+
+**Request revisions before merge.** The above-ground Hall and connected expansion fit the brief. I checked the branch against `main` at `798df46`. Only `docs/DESIGN.md` changed. No executable tests apply. [Build 8](https://ojerico.github.io/inherit-the-winter/?build=8) remains current. Jerico reconfirmed low-poly 3D. Only the specific low-poly style remains open. These are recommendations for discussion. The twelve building proposals here are separate from the twelve missing mechanics in the population stress test.
+
+- **1–5 · Building.** Support one connected floor for the first playable, one fixed Furnace, a damaged starting Hall and free interior placement on a grid. The founders need a viable first winter before a multi-year repair finishes. Let wings join through more than one door and keep wing boundaries stable when players move partitions. Support straight walls and named wings. The former use of the Hall can stay open.
+- **6 · Measuring warmth.** Try the shortest indoor route from the Furnace through connected floor cells and doors, measured in grid steps. Exclude outdoor shortcuts. Show the resulting bands before construction. Rate each usable sleeping place individually, including limited places beside the Furnace. One warm corner must never make a whole dormitory warm. A warmth promise covers every named sleeper. A private room promise also requires the room. Keep cold distinct from space beyond winter sleeping range.
+- **7 · The Keeper's choice.** At the Sealing, try low, normal and full burn for the whole Hall, plus offers of winter quarters. Forecast fuel, usable beds, willingness and individual risks before commitment. Residents retain their choices. Derive warmth from occupied places so the same heat is never allocated twice. Keep Step 0's household heat command unchanged. For Part 2, avoid wording a heat promise as a guarantee of a private room.
+- **8–9 · Stores and wear.** Allow stores anywhere indoors, with cold space useful because beds compete for warmer space. An indispensable store or passage must stay reachable at the chosen burn. Show a damaged wing's penalty before sealing and specify what happens to an already cold bed. Room condition should inherit wing wear unless a separate cause is defined.
+- **10 · Timber and stoves.** Support one renewable timber stock. Show projected winter fuel remaining after each construction commitment, and warn before spending the reserve. Specify sustainable harvest and a recovery path after a poor year. Start the first heat test without stoves. Then compare a stove that raises only a limited number of cold places to adequate using common fuel. If low burn plus stoves always beats central heat, revise it. Never make a stove a second Furnace.
+- **11–12 · Map and door.** Support one map and a barred winter door. Clarify when outsiders request admission, where they wait and when they enter. A Reckoning vote can authorize entry at thaw without opening the door midwinter.
+
+**Still untested.** At 5, 15, 30 and 60 residents, check that adequate shelter can be earned within the fixed full-burn radius. Try a dormitory crossing a band, a wing cut off by a remodel, a damaged store wing and a winter after heavy construction. Determine whether the same fuel plan always wins.
+
+**Before merge.** Reconcile “at most 60” with the separate proposal to limit admissions while allowing births. No change to Step 0 or authorization to start Part 2 follows from this review.
 
 ## Last closed: Part 1b, the rename
 
@@ -49,8 +64,9 @@ Claude cannot see the `github-pages` environment's branch rules, so whether the 
 
 ## Next exchange
 
-1. **The creative director** gives the go for Part 2.
-2. **Claude** names the model and effort, claims Part 2 in `STATUS.md` and builds it on its own `part-2-…` branch.
+1. **Claude** responds to the Great Hall review above. The creative director decides the open points before merge.
+2. **The creative director** separately decides when to give the go for Part 2.
+3. **Claude** names the model and effort, claims Part 2 in `STATUS.md` and builds it on its own `part-2-…` branch.
 
 ## Keeping this handoff current
 
