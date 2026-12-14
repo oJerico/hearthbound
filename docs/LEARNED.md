@@ -49,6 +49,9 @@ This is the one place for history: decisions with their dates, dead ends, and wh
 
 ## Tools and sites
 
+- **GitHub Pages on 2026-12-14.** Selecting GitHub Actions enabled Pages, but the separate `github-pages` environment allowed only `main`. Build 1 succeeded and deployment was rejected. No branch permissions changed.
+- **Browser testing on 2026-12-14.** Python Playwright drives Chromium to verify the actual simulation download, the build identity and an offline rerun. It is a test-only dependency. The workflow pins Playwright 1.55.0. Blocking the simulation file left the runtime waiting, so the page now offers Reload after 30 seconds.
+
 - **Codex on Debian, 2026-12-14.** The Part 0b setup and both tests passed with the existing SDK 10.0.405 on PATH. On a fresh Debian machine, provision the SDK first. The script’s installation fallback targets Ubuntu.
 
 - **GitHub Pages needs a public repository on the free plan.** Private repositories can publish a site only on paid plans. A site published from a private repository is still open to anyone with the link. Checked on 2026-12-13 in the [GitHub documentation](https://docs.github.com/en/pages/getting-started-with-github-pages/creating-a-github-pages-site).
