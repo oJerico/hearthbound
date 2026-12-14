@@ -1,5 +1,7 @@
 # Inherit the Winter status
 
+**Art direction remains open.** Jerico has yet to approve a visual style. The fixed 3D isometric view remains agreed.
+
 ## Where we are
 
 The design is agreed, and the creative director approved the development plan on 2026-12-13. The game is called *Inherit the Winter*. It replaces Hollow Ground, which is frozen as a parts store in its own private repository. Parts 0, 0b, 1 and 1b are closed and on `main`.

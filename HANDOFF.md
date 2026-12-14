@@ -1,5 +1,7 @@
 # Inherit the Winter handoff
 
+Treat rounded, stylized low-poly art as a proposal pending Jerico’s approval. Ask before spending generation credits.
+
 **Next owner: the creative director**, to give the go for Part 2. Claude builds Part 2. No build is in progress. Parts 1 and 1b are closed and merged. The repository is `oJerico/inherit-the-winter`.
 
 ## Last closed: Part 1b, the rename

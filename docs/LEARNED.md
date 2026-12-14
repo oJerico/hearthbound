@@ -1,5 +1,9 @@
 # What the project has learned
 
+## 2026-12-14 — Art direction
+
+Jerico clarified that the visual style is undecided. The low-poly example in the design notes explains a benefit of 3D and does not establish a final style.
+
 This is the one place for history: decisions with their dates, dead ends, and which tools and sites work. Every other document says only what is true now.
 
 ## Decisions
