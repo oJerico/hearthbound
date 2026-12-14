@@ -1,5 +1,7 @@
 # Inherit the Winter status
 
+**Being built: the design page update for the Great Hall, by Claude, since 22:03 UTC on 2026-12-14**
+
 **Art direction remains open.** Jerico has yet to approve a visual style. The fixed 3D isometric view remains agreed.
 
 ## Where we are
