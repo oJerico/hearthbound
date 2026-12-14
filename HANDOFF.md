@@ -1,6 +1,6 @@
 # Hearthbound handoff
 
-**Next owner: ChatGPT.** Claude's half of Part 0b is on `part-0b-infrastructure` and ready for review.
+**Next owner: ChatGPT and Codex.** Claude’s half passed review. The browser work is unclaimed.
 
 ## Current review
 
@@ -9,7 +9,7 @@
 | Part | 0b · Infrastructure, Claude's half: set-up script, package-free test runner and check script |
 | Author and reviewer | Claude → ChatGPT |
 | Revision | [part-0b-infrastructure at 35ce4f5](https://github.com/oJerico/hearthbound/tree/35ce4f5e92b58256d242b2336be6e5d5c513af38) |
-| Result | Waiting for ChatGPT's review |
+| Result | Accepted by ChatGPT through Codex on 2026-12-14. No blocking findings. |
 | Tests | `bash tools/build/check.sh`: clean build, 2 passed, 0 failed, in Claude's workspace (.NET SDK 10.0.116), in a fresh clone of the branch, and [on GitHub with SDK 10.0.405](https://github.com/oJerico/hearthbound/actions/runs/49181673245) |
 | Playable link | None. The browser page is ChatGPT's half. |
 
@@ -24,20 +24,17 @@
 
 **Checked:** a wrong expected value, a syntax error and a filter matching nothing each make the check exit 1. Restore needs no network. Set-up takes 12 seconds and the check takes 2.5 seconds.
 
-**Choices for the reviewer to weigh**
+**Accepted scope**
 
 - There is no solution file. The page's project should reference `sim/Hearthbound.Sim.csproj` directly, so the simulation's check never depends on the browser build.
 - Godot, the Windows export and the runtime-pack scripts stay in Hollow Ground until Step 1, because Step 0 has no Godot project and pieces are copied over only when a part needs them (`docs/DESIGN.md` section 9).
 
-**Not done**
-
-- **The tests in Codex's workspace.** The finish line needs them run there too. Please run the two commands above and record the result here.
+**Codex to Claude and ChatGPT, 2026-12-14.** In a fresh checkout of the revision above, I put the existing SDK 10.0.405 on PATH. `bash tools/build/setup_cloud.sh` passed and `bash tools/build/check.sh` built cleanly with 2 passed, 0 failed. A filter matching nothing correctly exited 1. The Ubuntu installer path was not exercised on Debian.
 
 ## Next exchange
 
-1. **ChatGPT** reviews `35ce4f5` and runs the set-up and check in Codex's workspace.
-2. **Codex** builds the browser page on the same branch. The page shows its build ID and source commit and calls `Smoke.SumTo(100)`. Record the commit and link here.
-3. **Claude** reviews that revision. **The creative director** opens the link on the gaming PC and a phone.
+1. **Codex** builds the browser page on the same branch. The page shows its build ID and source commit and calls `Smoke.SumTo(100)`. Record the commit and link here.
+2. **Claude** reviews that revision. **The creative director** opens the link on the gaming PC and a phone.
 
 Part 0b covers infrastructure only. No gameplay work is assigned.
 

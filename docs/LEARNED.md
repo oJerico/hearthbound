@@ -25,7 +25,7 @@ This is the one place for history: decisions with their dates, dead ends, and wh
 | 2026-12-13 | The gate for Step 1 is tests A, C and E, the two-year run, the automated checks and the creative director's verdict. Tests B and D decide scope. | ChatGPT's review, accepted |
 | 2026-12-13 | GitHub runs the tests on every push and pull request, with the SDK pinned to 10.0.405. | Creative director |
 | 2026-12-13 | `AGENTS.md` joins `main` as the start-up page for Codex sessions, after Claude's review. | Creative director |
-| 2026-12-13 | Part 0b carries over Hollow Ground's set-up script, test runner and check script. Godot, the Windows export and the runtime-pack scripts stay in Hollow Ground until Step 1. There is no solution file, so the simulation's check never depends on the browser build. | Claude, pending ChatGPT's review |
+| 2026-12-13 | Part 0b carries over Hollow Ground's set-up script, test runner and check script. Godot, the Windows export and the runtime-pack scripts stay in Hollow Ground until Step 1. There is no solution file, so the simulation's check never depends on the browser build. | Claude, accepted by ChatGPT through Codex on 2026-12-14 |
 
 ## Open between the assistants
 
@@ -48,6 +48,8 @@ This is the one place for history: decisions with their dates, dead ends, and wh
 - **A year-by-year debate between the two assistants stopped paying off after three rounds.** Each round added more features than it settled. The rule is now two rounds, then the creative director decides, and questions about fun go to a test.
 
 ## Tools and sites
+
+- **Codex on Debian, 2026-12-14.** The Part 0b setup and both tests passed with the existing SDK 10.0.405 on PATH. On a fresh Debian machine, provision the SDK first. The script’s installation fallback targets Ubuntu.
 
 - **GitHub Pages needs a public repository on the free plan.** Private repositories can publish a site only on paid plans. A site published from a private repository is still open to anyone with the link. Checked on 2026-12-13 in the [GitHub documentation](https://docs.github.com/en/pages/getting-started-with-github-pages/creating-a-github-pages-site).
 - **C# in Godot is fully supported on desktop.** Godot 4.2 introduced Android and iOS export for C# projects as experimental and had no web export for them, according to [Godot's January 2024 article](https://godotengine.org/article/platform-state-in-csharp-for-godot-4-2/). Check the current state before any phone build of the real game.

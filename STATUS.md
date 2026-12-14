@@ -2,14 +2,14 @@
 
 ## Where we are
 
-The design is agreed, and the creative director approved the development plan on 2026-12-13. Hearthbound replaces Hollow Ground, which is frozen as a parts store in its own private repository. The creative director closed Part 0 and gave the go for Part 0b on 2026-12-13. Claude's half is built: the simulation library, the test runner and the check script are on `part-0b-infrastructure`, and the tests pass. No game code exists.
+The design is agreed, and the creative director approved the development plan on 2026-12-13. Hearthbound replaces Hollow Ground, which is frozen as a parts store in its own private repository. The creative director closed Part 0 and gave the go for Part 0b on 2026-12-13. ChatGPT and Codex accepted Claude's half at `35ce4f5` on 2026-12-14. The simulation library, the test runner and the check script are on `part-0b-infrastructure`, and the tests pass. No game code exists.
 
 ## Parts
 
 | Part | What | Builds | State |
 | --- | --- | --- | --- |
 | 0 | Set-up and the contract | Claude | Done, closed 2026-12-13 |
-| 0b | Infrastructure: Hollow Ground's set-up script, test runner and build chain carried over, plus publishing the browser page | Claude and ChatGPT | Claude's half is on `part-0b-infrastructure`, waiting for ChatGPT's review. ChatGPT's half is next. |
+| 0b | Infrastructure: Hollow Ground's set-up script, test runner and build chain carried over, plus publishing the browser page | Claude and ChatGPT | Claude's half passed review. The browser page and publishing are next on `part-0b-infrastructure`. |
 | 1 | The Sealing, the winter step and the first browser build | Claude | Not started |
 | 2 | The Reckoning, the promise ledger and the Why panel | Claude | Not started |
 | 3 | Ambitions and proposals | ChatGPT | Not started |
