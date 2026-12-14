@@ -1,0 +1,349 @@
+using System;
+using System.Buffers;
+using System.Collections.Generic;
+using System.Text;
+using System.Text.Json;
+using Hearthbound.Sim;
+
+namespace Hearthbound.Browser;
+
+/// <summary>
+/// The page's side of the contract. It exposes exactly the commands and readouts that docs/CONTRACT.md lists, each
+/// as JSON text, and adds no rule and no line of its own. The page holds one run at a time.
+/// <para>This file has no browser code in it, so the simulation's tests compile it too and check what the page is sent.</para>
+/// </summary>
+public sealed class Bridge
+{
+    private Simulation sim = new();
+
+    // ---------------------------------------------------------------- commands
+
+    /// <summary>Starts a new run in place of the current one. If the start is rejected, the current run stays.</summary>
+    public string StartRun(string scenario, int seed)
+    {
+        var fresh = new Simulation();
+        CommandResult result = fresh.StartRun(scenario, seed);
+        if (result.Accepted) sim = fresh;
+        return Result(result);
+    }
+
+    public string SetHeat(string household, string level) => Result(sim.SetHeat(household, level));
+
+    public string AssignApprentice(string resident) => Result(sim.AssignApprentice(resident));
+
+    public string SealDoors() => Result(sim.SealDoors());
+
+    public string ResolveWinter() => Result(sim.ResolveWinter());
+
+    // ---------------------------------------------------------------- readouts
+
+    public string Scenarios() => Json(json =>
+    {
+        json.WriteStartArray();
+        foreach (ScenarioReadout one in sim.Scenarios())
+        {
+            json.WriteStartObject();
+            json.WriteString("id", one.Id);
+            json.WriteString("title", one.Title);
+            json.WriteNumber("year", one.Year);
+            json.WriteString("intro", one.Intro);
+            json.WriteEndObject();
+        }
+        json.WriteEndArray();
+    });
+
+    public string Run() => Json(json =>
+    {
+        RunReadout run = sim.Run();
+        json.WriteStartObject();
+        json.WriteBoolean("started", run.Started);
+        json.WriteString("scenario", run.Scenario);
+        json.WriteString("title", run.Title);
+        json.WriteString("intro", run.Intro);
+        json.WriteString("rulesVersion", run.RulesVersion);
+        json.WriteString("dataVersion", run.DataVersion);
+        json.WriteNumber("seed", run.Seed);
+        json.WriteNumber("year", run.Year);
+        json.WriteString("phase", run.Phase);
+        json.WriteString("phaseName", run.PhaseName);
+        json.WriteString("keeper", run.Keeper);
+        json.WriteStartArray("checksums");
+        foreach (PhaseChecksum one in run.Checksums)
+        {
+            json.WriteStartObject();
+            json.WriteNumber("year", one.Year);
+            json.WriteString("phase", one.Phase);
+            json.WriteString("checksum", one.Checksum);
+            json.WriteEndObject();
+        }
+        json.WriteEndArray();
+        json.WriteBoolean("complete", run.Complete);
+        json.WriteEndObject();
+    });
+
+    public string Settlement() => Json(json =>
+    {
+        SettlementReadout settlement = sim.Settlement();
+        json.WriteStartObject();
+        json.WriteNumber("heatBudget", settlement.HeatBudget);
+        json.WriteNumber("heatUsed", settlement.HeatUsed);
+        json.WriteNumber("heatLeft", settlement.HeatLeft);
+        json.WriteStartArray("levels");
+        foreach (HeatOption one in settlement.Levels)
+        {
+            json.WriteStartObject();
+            json.WriteString("level", one.Level);
+            json.WriteString("name", one.Name);
+            json.WriteNumber("cost", one.Cost);
+            json.WriteEndObject();
+        }
+        json.WriteEndArray();
+        json.WriteNumber("warmPlaces", settlement.WarmPlaces);
+        json.WriteNumber("warmPlacesUsed", settlement.WarmPlacesUsed);
+        json.WriteBoolean("fixed", settlement.Fixed);
+        json.WriteStartArray("allocation");
+        foreach (HouseholdHeat one in settlement.Allocation)
+        {
+            json.WriteStartObject();
+            json.WriteString("household", one.Household);
+            json.WriteString("level", one.Level);
+            json.WriteEndObject();
+        }
+        json.WriteEndArray();
+        json.WriteString("hearthEngineer", settlement.HearthEngineer);
+        json.WriteString("apprentice", settlement.Apprentice);
+        Words(json, "apprenticeCandidates", settlement.ApprenticeCandidates);
+        json.WriteString("heatLine", settlement.HeatLine);
+        json.WriteString("warmLine", settlement.WarmLine);
+        json.WriteEndObject();
+    });
+
+    public string Households() => Json(json =>
+    {
+        json.WriteStartArray();
+        foreach (HouseholdReadout one in sim.Households())
+        {
+            json.WriteStartObject();
+            json.WriteString("id", one.Id);
+            json.WriteString("name", one.Name);
+            Words(json, "members", one.Members);
+            json.WriteString("level", one.Level);
+            json.WriteString("levelName", one.LevelName);
+            json.WriteString("lastWinter", one.LastWinter);
+            json.WriteString("lastWinterName", one.LastWinterName);
+            json.WriteEndObject();
+        }
+        json.WriteEndArray();
+    });
+
+    public string Residents() => Json(json =>
+    {
+        json.WriteStartArray();
+        foreach (ResidentReadout one in sim.Residents())
+        {
+            json.WriteStartObject();
+            json.WriteString("id", one.Id);
+            json.WriteString("name", one.Name);
+            json.WriteNumber("age", one.Age);
+            json.WriteString("household", one.Household);
+            json.WriteString("post", one.Post);
+            json.WriteString("postName", one.PostName);
+            Words(json, "traits", one.Traits);
+            Words(json, "values", one.Values);
+            Words(json, "valueNames", one.ValueNames);
+            if (one.Loyalty is int loyalty) json.WriteNumber("loyalty", loyalty);
+            else json.WriteNull("loyalty");
+            json.WriteBoolean("frail", one.Frail);
+            json.WriteEndObject();
+        }
+        json.WriteEndArray();
+    });
+
+    public string Forecast() => Json(json =>
+    {
+        ForecastReadout forecast = sim.Forecast();
+        json.WriteStartObject();
+        json.WriteBoolean("stored", forecast.Stored);
+        json.WriteBoolean("complete", forecast.Complete);
+        json.WriteBoolean("shortageUnavoidable", forecast.ShortageUnavoidable);
+        json.WriteString("shortageLine", forecast.ShortageLine);
+        json.WriteStartArray("households");
+        foreach (HouseholdForecast one in forecast.Households)
+        {
+            json.WriteStartObject();
+            json.WriteString("household", one.Household);
+            json.WriteString("level", one.Level);
+            json.WriteString("outcome", one.Outcome);
+            json.WriteNumber("highestRisk", one.HighestRisk);
+            json.WriteString("line", one.Line);
+            json.WriteStartArray("members");
+            foreach (ResidentRisk member in one.Members)
+            {
+                json.WriteStartObject();
+                json.WriteString("resident", member.Resident);
+                json.WriteNumber("risk", member.Risk);
+                Causes(json, member.Causes);
+                json.WriteEndObject();
+            }
+            json.WriteEndArray();
+            Warnings(json, one.Warnings);
+            json.WriteEndObject();
+        }
+        json.WriteEndArray();
+        Warnings(json, forecast.Warnings);
+        json.WriteEndObject();
+    });
+
+    public string WinterReport() => Json(json =>
+    {
+        WinterReportReadout report = sim.WinterReport();
+        json.WriteStartObject();
+        json.WriteBoolean("resolved", report.Resolved);
+        json.WriteNumber("year", report.Year);
+        json.WriteString("line", report.Line);
+        json.WriteStartArray("harms");
+        foreach (HarmReadout harm in report.Harms)
+        {
+            json.WriteStartObject();
+            json.WriteString("event", harm.Event);
+            json.WriteString("resident", harm.Resident);
+            json.WriteString("kind", harm.Kind);
+            json.WriteString("kindName", harm.KindName);
+            json.WriteNumber("days", harm.Days);
+            json.WriteString("line", harm.Line);
+            json.WriteNumber("risk", harm.Risk);
+            json.WriteNumber("draw", harm.Draw);
+            json.WriteString("riskLine", harm.RiskLine);
+            Causes(json, harm.Causes);
+            json.WriteStartArray("decisionLinks");
+            foreach (DecisionLink link in harm.DecisionLinks)
+            {
+                json.WriteStartObject();
+                json.WriteString("kind", link.Kind);
+                json.WriteString("household", link.Household);
+                json.WriteString("level", link.Level);
+                json.WriteString("line", link.Line);
+                json.WriteEndObject();
+            }
+            json.WriteEndArray();
+            json.WriteString("avoidability", harm.Avoidability);
+            json.WriteString("avoidabilityLine", harm.AvoidabilityLine);
+            Warnings(json, harm.Warnings);
+            json.WriteEndObject();
+        }
+        json.WriteEndArray();
+        Words(json, "unharmed", report.Unharmed);
+        json.WriteEndObject();
+    });
+
+    /// <summary>The replay record, as its fields and as the one text that <see cref="Replay"/> reads back.</summary>
+    public string RunRecord() => Json(json =>
+    {
+        RunRecord record = sim.RunRecord();
+        json.WriteStartObject();
+        json.WriteString("scenario", record.Scenario);
+        json.WriteString("rulesVersion", record.RulesVersion);
+        json.WriteString("dataVersion", record.DataVersion);
+        json.WriteNumber("seed", record.Seed);
+        json.WriteStartArray("commands");
+        foreach (LoggedCommand command in record.Commands)
+        {
+            json.WriteStartObject();
+            json.WriteString("name", command.Name);
+            Words(json, "arguments", command.Arguments);
+            json.WriteEndObject();
+        }
+        json.WriteEndArray();
+        json.WriteStartArray("checksums");
+        foreach (PhaseChecksum one in record.Checksums)
+        {
+            json.WriteStartObject();
+            json.WriteNumber("year", one.Year);
+            json.WriteString("phase", one.Phase);
+            json.WriteString("checksum", one.Checksum);
+            json.WriteEndObject();
+        }
+        json.WriteEndArray();
+        json.WriteString("text", record.ToText());
+        json.WriteEndObject();
+    });
+
+    /// <summary>Replays a record's text on a fresh simulation. The current run is not touched.</summary>
+    public string Replay(string recordText) => Json(json =>
+    {
+        ReplayResult replay = Simulation.Replay(recordText);
+        json.WriteStartObject();
+        json.WriteBoolean("accepted", replay.Accepted);
+        json.WriteString("reason", replay.Reason);
+        json.WriteBoolean("matches", replay.Matches);
+        json.WriteString("line", replay.Line);
+        json.WriteStartArray("phases");
+        foreach (ReplayPhase phase in replay.Phases)
+        {
+            json.WriteStartObject();
+            json.WriteNumber("year", phase.Year);
+            json.WriteString("phase", phase.Phase);
+            json.WriteString("phaseName", phase.PhaseName);
+            json.WriteString("recorded", phase.Recorded);
+            json.WriteString("replayed", phase.Replayed);
+            json.WriteBoolean("matches", phase.Matches);
+            json.WriteEndObject();
+        }
+        json.WriteEndArray();
+        json.WriteEndObject();
+    });
+
+    // ----------------------------------------------------------------- helpers
+
+    private static string Result(CommandResult result) => Json(json =>
+    {
+        json.WriteStartObject();
+        json.WriteBoolean("accepted", result.Accepted);
+        json.WriteString("reason", result.Reason);
+        json.WriteString("line", result.Line);
+        json.WriteEndObject();
+    });
+
+    private static void Words(Utf8JsonWriter json, string name, IReadOnlyList<string> words)
+    {
+        json.WriteStartArray(name);
+        foreach (string word in words) json.WriteStringValue(word);
+        json.WriteEndArray();
+    }
+
+    private static void Causes(Utf8JsonWriter json, IReadOnlyList<CauseReadout> causes)
+    {
+        json.WriteStartArray("causes");
+        foreach (CauseReadout cause in causes)
+        {
+            json.WriteStartObject();
+            json.WriteString("kind", cause.Kind);
+            json.WriteString("name", cause.Name);
+            json.WriteNumber("points", cause.Points);
+            json.WriteEndObject();
+        }
+        json.WriteEndArray();
+    }
+
+    private static void Warnings(Utf8JsonWriter json, IReadOnlyList<WarningReadout> warnings)
+    {
+        json.WriteStartArray("warnings");
+        foreach (WarningReadout warning in warnings)
+        {
+            json.WriteStartObject();
+            json.WriteString("kind", warning.Kind);
+            json.WriteString("household", warning.Household);
+            json.WriteString("resident", warning.Resident);
+            json.WriteString("line", warning.Line);
+            json.WriteEndObject();
+        }
+        json.WriteEndArray();
+    }
+
+    private static string Json(Action<Utf8JsonWriter> write)
+    {
+        var buffer = new ArrayBufferWriter<byte>();
+        using (var json = new Utf8JsonWriter(buffer)) write(json);
+        return Encoding.UTF8.GetString(buffer.WrittenSpan);
+    }
+}

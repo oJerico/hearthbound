@@ -251,12 +251,14 @@ public sealed class Simulation
             PhaseChecksum? theirs = at < record.Checksums.Count ? record.Checksums[at] : null;
             PhaseChecksum? ours = at < replayed.Count ? replayed[at] : null;
             bool matches = theirs is not null && ours is not null && theirs == ours;
-            var phase = new ReplayPhase((theirs ?? ours)!.Year, (theirs ?? ours)!.Phase, theirs?.Checksum ?? "", ours?.Checksum ?? "", matches);
+            string id = (theirs ?? ours)!.Phase;
+            string name = text.Has("phase." + id) ? Templates.Sentence(text.Fill("phase." + id)) : id;
+            var phase = new ReplayPhase((theirs ?? ours)!.Year, id, name, theirs?.Checksum ?? "", ours?.Checksum ?? "", matches);
             phases.Add(phase);
             if (!matches) firstDifference ??= phase;
         }
         string line = firstDifference is ReplayPhase differs
-            ? text.Line("replay.differs", ("phase", text.Fill("phase." + differs.Phase)), ("year", Digits.Of(differs.Year)))
+            ? text.Line("replay.differs", ("phase", differs.PhaseName), ("year", Digits.Of(differs.Year)))
             : text.Line(phases.Count == 0 ? "replay.nothing" : "replay.matches");
         return new ReplayResult(true, "", firstDifference is null, line, phases);
     }

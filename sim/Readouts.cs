@@ -82,7 +82,7 @@ public sealed record WinterReportReadout(
 public sealed record LoggedCommand(string Name, IReadOnlyList<string> Arguments);
 
 /// <summary>One phase of a replay: the checksum the record holds beside the one the replay reached.</summary>
-public sealed record ReplayPhase(int Year, string Phase, string Recorded, string Replayed, bool Matches);
+public sealed record ReplayPhase(int Year, string Phase, string PhaseName, string Recorded, string Replayed, bool Matches);
 
 /// <summary>
 /// The result of replaying a record on a fresh simulation. A record this build cannot run is refused with a reason.

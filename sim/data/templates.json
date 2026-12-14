@@ -68,7 +68,7 @@
 
   "replay.matches": "The replay matches the original after every phase.",
   "replay.nothing": "The record has no finished phase to compare yet.",
-  "replay.differs": "The replay differs from the original after {phase} of year {year}.",
+  "replay.differs": "The replay differs from the original after year {year}, {phase}.",
 
   "reject.no-run": "No run has started.",
   "reject.run-already-started": "This run has already started.",

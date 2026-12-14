@@ -1,12 +1,29 @@
 using System.Runtime.InteropServices.JavaScript;
-using Hearthbound.Sim;
+using Hearthbound.Browser;
 
+/// <summary>
+/// What the page can call: exactly the commands and readouts in docs/CONTRACT.md, each answering with JSON text.
+/// The work is in Bridge.cs, which the simulation's tests also compile.
+/// </summary>
 public static partial class Program
 {
+    private static readonly Bridge bridge = new();
+
     public static void Main() { }
 
-    // The simulation returns a long. Preserve its full range as a JavaScript BigInt.
-    [JSExport]
-    [return: JSMarshalAs<JSType.BigInt>]
-    public static long SumTo(int last) => Smoke.SumTo(last);
+    [JSExport] public static string StartRun(string scenario, int seed) => bridge.StartRun(scenario, seed);
+    [JSExport] public static string SetHeat(string household, string level) => bridge.SetHeat(household, level);
+    [JSExport] public static string AssignApprentice(string resident) => bridge.AssignApprentice(resident);
+    [JSExport] public static string SealDoors() => bridge.SealDoors();
+    [JSExport] public static string ResolveWinter() => bridge.ResolveWinter();
+
+    [JSExport] public static string Scenarios() => bridge.Scenarios();
+    [JSExport] public static string Run() => bridge.Run();
+    [JSExport] public static string Settlement() => bridge.Settlement();
+    [JSExport] public static string Households() => bridge.Households();
+    [JSExport] public static string Residents() => bridge.Residents();
+    [JSExport] public static string Forecast() => bridge.Forecast();
+    [JSExport] public static string WinterReport() => bridge.WinterReport();
+    [JSExport] public static string RunRecord() => bridge.RunRecord();
+    [JSExport] public static string Replay(string recordText) => bridge.Replay(recordText);
 }
