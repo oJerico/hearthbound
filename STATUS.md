@@ -6,7 +6,7 @@ The design is agreed, and the creative director approved the development plan on
 
 Part 1 has one Sealing, one winter and a report of why each harm happened, with a replay check. Part 1b renamed the game and turned the Hearth into the Furnace without changing a rule.
 
-[Play Build 7](https://ojerico.github.io/inherit-the-winter/?build=7), published from `main` at `af1c433`. All 67 tests passed and GitHub verified the live build in Chrome at 1280 and 375 pixels wide. The repository is `oJerico/inherit-the-winter`.
+[Play Build 8](https://ojerico.github.io/inherit-the-winter/?build=8), published from `main` at `4a2f4d6`. It plays the same as Build 7, and its source link carries the repository's new name. All 67 tests passed and GitHub verified the live build in Chrome at 1280 and 375 pixels wide. The repository is `oJerico/inherit-the-winter`.
 
 ## Parts
 

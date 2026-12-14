@@ -28,6 +28,8 @@ The creative director renamed the repository to `inherit-the-winter` on 2026-12-
 
 Claude then changed the links in `STATUS.md`, `HANDOFF.md`, `docs/DESIGN.md` and `docs/LEARNED.md`, and the fallback repository name in `tools/build/browser.sh` and `tools/build/check_browser.py`. The two script lines changed directly on `main` with the creative director's approval. GitHub's own runs never use that fallback, because they set the repository name themselves.
 
+[Browser run 8](https://github.com/oJerico/inherit-the-winter/actions/runs/49362444770) built, deployed and verified `4a2f4d6` at the new address: build 8, the golden run matched at 1280 and 375 pixels wide with both harms explained, the offline rerun passed, and the blocked assembly prevented a run. The current play link is [Build 8](https://ojerico.github.io/inherit-the-winter/?build=8). No rule or screen changed from Build 7.
+
 Claude cannot see the `github-pages` environment's branch rules, so whether the `part-1b-rename` rule is gone is unconfirmed. Nothing waits on it.
 
 ## Next exchange
