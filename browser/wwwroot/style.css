@@ -1,0 +1,51 @@
+* { box-sizing: border-box }
+body {
+  margin: 0; background: #09151e; color: #f7efd9;
+  font: 16px/1.5 system-ui, sans-serif;
+  min-height: 100vh; min-height: 100svh;
+  display: grid; place-items: center; padding: 5vw;
+}
+main { width: min(100%, 880px); min-width: 0 }
+header {
+  background: linear-gradient(95deg, #091721f5, #0917219c 43%, transparent 76%), url('./winter.svg') center / cover;
+  padding: 54px 6%; min-height: 330px;
+  border-radius: 16px 16px 0 0;
+}
+p, h1, h2 { margin: 0 }
+.label, h2 { font-size: 12px; letter-spacing: .16em; font-weight: 650; text-transform: uppercase }
+.label { color: #ffc27c; display: flex; align-items: center; gap: 10px }
+h1 { font: normal clamp(40px, 8vw, 78px)/1.1 Georgia, serif; letter-spacing: -.045em; margin: 26px 0 10px }
+.motto { font: italic 20px/1.4 Georgia, serif; color: #e5e4d9 }
+section { background: #112330; border-radius: 0 0 16px 16px; padding: 0 6% }
+.check, footer { display: flex; align-items: center; justify-content: space-between; gap: 1em; flex-wrap: wrap }
+.check { padding: 36px 0 }
+h2, footer { color: #acbfca }
+.equation { display: flex; align-items: baseline; gap: .55em; font-size: clamp(18px, 4vw, 25px); margin-top: 8px }
+.equation span { color: #91a5b2 }
+strong { font: 500 1.6em monospace; color: #ffc27c }
+.action { display: grid; justify-items: center; gap: 12px }
+#status { font-weight: 500; font-size: 15px }
+[data-state=passed] { color: #97e1c1 }
+[data-state=passed]::before { content: '✓ '; font-weight: bold }
+[data-state=failed] { color: #ffb297 }
+button {
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+  background: #ffbf79; border: 0; border-radius: 7px; color: #261b14;
+  padding: 12px 26px; font: 650 16px/1.4 system-ui; cursor: pointer;
+}
+button:hover { background: #ffda9e }
+button:disabled { opacity: .5; cursor: wait }
+footer { border-top: 1px solid #304452; padding: 20px 0; font-size: 14px }
+b, a { margin-left: .4em; font: 15px monospace; color: #f7efd9; text-underline-offset: 4px }
+@media (max-width: 670px) {
+  header {
+    padding-top: 24px; min-height: 300px;
+    background: linear-gradient(#071521ec, #09172191 42%, transparent 70%), url('./winter.svg') 83% center / cover;
+  }
+  h1 { margin: 14px 0 6px; font-size: clamp(35px, 11vw, 56px) }
+  .motto { font-size: clamp(14px, 3.9vw, 18px) }
+  .check { display: grid; justify-content: stretch; padding: 24px 0; text-align: center }
+  .equation { justify-content: center }
+  .action { justify-items: stretch }
+  .label { font-size: 10px }
+}

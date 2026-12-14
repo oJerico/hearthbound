@@ -1,0 +1,57 @@
+name: Hearthbound browser
+on:
+  push:
+    branches: [part-0b-infrastructure]
+permissions:
+  contents: read
+concurrency:
+  group: hearthbound-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.405
+      - run: bash tools/build/check.sh
+      - run: dotnet workload install wasm-tools --skip-manifest-update
+      - run: bash tools/build/browser.sh
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: build/browser/wwwroot
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    outputs:
+      url: ${{ steps.pages.outputs.page_url }}
+    steps:
+      - uses: actions/deploy-pages@v4
+        id: pages
+
+  verify:
+    needs: deploy
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python -m pip install playwright==1.55.0
+      - name: Check the public build in Chrome
+        env:
+          PAGE_URL: ${{ needs.deploy.outputs.url }}
+        run: python tools/build/check_browser.py "${PAGE_URL}?build=${GITHUB_RUN_NUMBER}" "$GITHUB_SHA" "$GITHUB_RUN_NUMBER"
