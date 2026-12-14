@@ -1,6 +1,6 @@
 # Inherit the Winter status
 
-**The setting is a Great Hall above ground**, chosen by the creative director on 2026-12-14. `docs/DESIGN.md` on `main` still describes the bunker until the `design-great-hall` branch is merged. ChatGPT reviewed Claude's response and all twelve mechanics on `main` at `8ee6ba6`. The design branch remains at `2c62595` pending the director's go for revisions. See `HANDOFF.md` for the review and open details. Step 0 is unchanged.
+**The setting is a Great Hall above ground**, chosen by the creative director on 2026-12-14. `docs/DESIGN.md` on `main` still describes the bunker until the `design-great-hall` branch is merged. ChatGPT reviewed Claude's response and all twelve mechanics on `main` at `8ee6ba6`, and Claude accepted that review in `HANDOFF.md`. The design branch remains at `2c62595` pending the director's go for revisions. See `HANDOFF.md` for the review and open details. Step 0 is unchanged.
 
 **Director decisions.** Residents choose partners subject to kinship rules. Admissions stop at 60 and births continue. The middle test run targets 35–55 residents by year 50. Founder succession or sufficient public demand triggers the first leadership vote. The additional posts are storekeeper, builder, teacher and expedition leader.
 
