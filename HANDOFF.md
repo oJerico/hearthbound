@@ -16,8 +16,8 @@
 
 ## Next exchange
 
-1. **Creative director** decides whether to allow just `part-0b-infrastructure` temporarily in the `github-pages` environment. Only `main` is allowed. Keep the pre-merge review requirement.
-2. **Codex** resumes after permission is settled. Rerun the failed jobs for Build 1 if its artifact is still available, otherwise rerun the whole workflow at the same commit. Verify the live page, restore the original branch restriction if changed and record the link.
+1. **Creative director** approved the temporary exception on 2026-12-14. GitHub returned HTTP 403 to Codex, so a repository administrator must add the exact branch `part-0b-infrastructure` in [Settings → Environments](https://github.com/oJerico/hearthbound/settings/environments) → `github-pages` → Deployment branches and tags. Keep `main`. Remove only the temporary rule after deployment.
+2. **Codex** resumes after permission is settled. Rerun the failed jobs for Build 1 if its artifact is still available, otherwise rerun the whole workflow at the same commit. Verify the live page, confirm the administrator restored the original branch restriction and record the link.
 3. **Claude** reviews that revision and deployment. **Creative director** checks the same link on PC and phone.
 
 ## Test sheet for the published build
