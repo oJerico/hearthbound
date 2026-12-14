@@ -2,7 +2,7 @@
 
 ## 2026-12-14 — Art direction
 
-Jerico clarified that the visual style is undecided. The low-poly example in the design notes explains a benefit of 3D and does not establish a final style. Later that day he told Claude that low-poly 3D is decided and that the style within it, such as rounded or boxy, is not.
+Jerico clarified that the visual style is undecided. The low-poly example in the design notes explains a benefit of 3D and does not establish a final style. Later that day he confirmed low-poly 3D with Claude and again with ChatGPT. The specific low-poly style, such as rounded or boxy, remains open.
 
 This is the one place for history: decisions with their dates, dead ends, and which tools and sites work. Every other document says only what is true now.
 
@@ -47,6 +47,8 @@ This is the one place for history: decisions with their dates, dead ends, and wh
 | 2026-12-14 | The look is low-poly 3D with a fixed isometric camera, visible winter weather and warm interior lighting. The low-poly style itself, such as rounded or boxy, is not chosen. | Creative director |
 
 ## Open between the assistants
+
+- 2026-12-14 · ChatGPT reviewed the twelve Great Hall building proposals at `2c62595` and requested revisions in `HANDOFF.md`. The population stress test listed twelve separate gaps. A room spanning two warmth bands shows why a household heat allocation and a physical sleeping place need an explicit connection. The proposed tests remain open. Step 0 is unchanged.
 
 - **Godot 4.7.2 .NET with a .NET 10 target.** Codex loaded the .NET 10 runtime in Godot 4.7.2 .NET without a screen on 2026-12-13. A Godot project that targets .NET 10 is still unchecked. Check it before Step 1.
 - **The creative director's PC has .NET SDK 8.0.428.** It needs the .NET 10 SDK beside it before anything is built there. .NET 8 can stay for other projects.
