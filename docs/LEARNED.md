@@ -45,10 +45,11 @@ This is the one place for history: decisions with their dates, dead ends, and wh
 | 2026-12-14 | The repository is `oJerico/inherit-the-winter`, renamed from `hearthbound`. The play link is `https://ojerico.github.io/inherit-the-winter/`. | Creative director |
 | 2026-12-14 | The setting is a Great Hall above ground with a central Furnace, in place of the bunker. The settlement grows over the generations through building and connected expansions. Step 0 does not change, and the physical settlement design is agreed before anything is built. | Creative director |
 | 2026-12-14 | The look is low-poly 3D with a fixed isometric camera, visible winter weather and warm interior lighting. The low-poly style itself, such as rounded or boxy, is not chosen. | Creative director |
+| 2026-12-14 | Residents choose partners subject to kinship rules. Admissions stop at 60 while births continue. Aim for 35–55 residents by year 50 in the middle test run. Founder succession or sufficient public demand triggers the first election. The four new posts are storekeeper, builder, teacher and expedition leader. Exact tuning remains open. | Creative director |
 
 ## Open between the assistants
 
-- 2026-12-14 · ChatGPT reviewed the twelve Great Hall building proposals at `2c62595` and requested revisions in `HANDOFF.md`. The population stress test listed twelve separate gaps. A room spanning two warmth bands shows why a household heat allocation and a physical sleeping place need an explicit connection. The proposed tests remain open. Step 0 is unchanged.
+- 2026-12-14 · The review of `2c62595` and Claude's reply at `8ee6ba6` resolved the storage question. Indoor access suffices even when a room is too cold for sleeping. Review of the separate twelve mechanics found two details for Part 2. The Reckoning follows winter, so heat promises need an explicit future winter. The agenda already needs grievance backers before Part 3 adds proposals. See `HANDOFF.md` for suggested tests.
 
 - **Godot 4.7.2 .NET with a .NET 10 target.** Codex loaded the .NET 10 runtime in Godot 4.7.2 .NET without a screen on 2026-12-13. A Godot project that targets .NET 10 is still unchecked. Check it before Step 1.
 - **The creative director's PC has .NET SDK 8.0.428.** It needs the .NET 10 SDK beside it before anything is built there. .NET 8 can stay for other projects.
