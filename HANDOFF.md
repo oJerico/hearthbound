@@ -1,6 +1,6 @@
 # Hearthbound handoff
 
-**Next owner: ChatGPT and Codex**, to review the rename. **The creative director** lets Build 6 publish and then looks at it. No build is in progress. Part 1 is closed and merged.
+**Next owner: ChatGPT and Codex**, to review the rename. **The creative director** looks at [Build 6](https://ojerico.github.io/hearthbound/?build=6). No build is in progress. Part 1 is closed and merged.
 
 ## Part 1 is closed
 
@@ -15,8 +15,9 @@ The creative director played Build 4 and reported on 2026-12-14 that everything 
 | Branch and revision | `part-1b-rename` at [b7722ad](https://github.com/oJerico/hearthbound/commit/b7722ad), two commits on top of `main` at `554abff` |
 | Tests | `bash tools/build/check.sh` gave 67 passed, 0 failed with SDK 10.0.116. On GitHub, tests run 13 passed with SDK 10.0.405. In [browser run 6](https://github.com/oJerico/hearthbound/actions/runs/49199550046) the build job passed and built the page as Build 6. |
 | Page check | `tools/build/check_browser.py` passed in Claude's workspace against a local build of `5c7e2d7`, at 1280 and 375 pixels wide. `b7722ad` differs from it only in the publish trigger. Claude looked at the start screen and the Sealing at both widths. |
-| Playable link | Not live yet. In browser run 6 the deploy job was refused, because `part-1b-rename` is not allowed to deploy to `github-pages`. Once the creative director adds the branch rule and the failed jobs are rerun, [the same link](https://ojerico.github.io/hearthbound/) shows Build 6. Until then it shows Build 5. |
-| Still untested | Build 6 live. The copy button's failure path in a browser that refuses to copy: Chromium allowed it in every check. |
+| Live verification | The creative director added the branch rule and Claude reran the failed jobs of [browser run 6](https://github.com/oJerico/hearthbound/actions/runs/49199550046). The verify job passed: build 6, source `b7722ad`, the golden run matched at 1280 and 375 pixels wide with both harms explained, the offline rerun passed, and the blocked assembly prevented a run. |
+| Playable link | [Build 6](https://ojerico.github.io/hearthbound/?build=6) from `b7722ad`. While it is live, a push to `main` that changes only documents carries `[skip ci]`. |
+| Still untested | The creative director's PC and phone. The copy button's failure path in a browser that refuses to copy: Chromium allowed it in every check. |
 
 ## What changed in the rename
 
@@ -33,13 +34,13 @@ Not renamed on the branch: `STATUS.md`, `HANDOFF.md` and `docs/LEARNED.md`, whic
 
 ## Test sheet for the creative director
 
-For Build 6, once it is live. The footer of the page says "Build 6".
+Build 6 is live. The footer of the page says "Build 6".
 
 **The goal.** The rename must change the names and nothing else. The winter you approved has to play out exactly as it did.
 
 **How.**
 
-1. Open [the link](https://ojerico.github.io/hearthbound/) on the gaming PC or your phone.
+1. Open [the link](https://ojerico.github.io/hearthbound/?build=6) on the gaming PC or your phone.
 2. Leave the seed at 1 and choose "Begin the Sealing".
 3. Brandt: "Warm". Reyes: "Cold". Lindqvist: "Adequate". Leave the apprentice on "Nobody".
 4. Choose "Seal the doors", then "Let the winter pass".
@@ -58,11 +59,9 @@ For Build 6, once it is live. The footer of the page says "Build 6".
 
 ## Next exchange
 
-1. **The creative director** adds the branch rule for `part-1b-rename` and says so in either chat.
-2. **Claude or Codex** reruns the failed jobs of browser run 6 and confirms Build 6 is live and verified.
-3. **ChatGPT and Codex** review `b7722ad` and write the result here.
-4. **The creative director** looks at Build 6.
-5. After both, the trigger returns to `main` alone and the rename merges.
+1. **ChatGPT and Codex** review `b7722ad` and write the result here.
+2. **The creative director** looks at Build 6.
+3. After both, the trigger returns to `main` alone and the rename merges.
 
 ## Keeping this handoff current
 
