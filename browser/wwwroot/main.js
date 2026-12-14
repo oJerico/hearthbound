@@ -1,43 +1,360 @@
+// The Step 0 screen. It is a thin client: it sends the commands and shows the readouts that docs/CONTRACT.md lists.
+// Every sentence about the settlement comes from the simulation as a finished line. This file writes only labels.
+
+const screen = document.querySelector('#screen');
 const status = document.querySelector('#status');
-const answer = document.querySelector('#answer');
-const button = document.querySelector('button');
 const revision = new URL(import.meta.url).searchParams.get('v');
-let checks = 0;
+const LARGEST_SEED = 2147483647;
+
+let sim;                 // the C# exports, once the runtime has loaded
+let seedText = '1';      // what the seed box holds on the start screen
+let refusal = null;      // the last rejected command: { where, line }
+let copied = false;
+const unfolded = { people: false, record: false };   // which fold-out panels are open
+
+// ---------------------------------------------------------------- loading
 
 function failed(error) {
-    status.textContent = 'Check failed. Reload to retry.';
+    status.textContent = 'The simulation did not load. Reload to try again.';
     status.dataset.state = 'failed';
-    button.querySelector('span').textContent = 'Reload';
-    button.onclick = () => location.reload();
-    button.disabled = false;
+    screen.replaceChildren(el('section', { class: 'panel' },
+        el('p', { class: 'refusal', text: 'The simulation did not load.' }),
+        el('button', { class: 'primary', id: 'reload', text: 'Reload', onclick: () => location.reload() })));
     console.error(error);
 }
 
 try {
     const { dotnet } = await import('./_framework/dotnet.js?v=' + revision);
-    // A missing assembly can leave the runtime waiting indefinitely.
+    // A missing file can leave the runtime waiting for ever, so give it half a minute.
     let timer;
     const timeout = new Promise((_, reject) => {
-        timer = setTimeout(() => reject(new Error('Runtime load timed out')), 30000);
+        timer = setTimeout(() => reject(new Error('The runtime took too long to load')), 30000);
     });
-    const runtime = await Promise.race([dotnet.create(), timeout])
-        .finally(() => clearTimeout(timer));
+    const runtime = await Promise.race([dotnet.create(), timeout]).finally(() => clearTimeout(timer));
     const { Program } = await runtime.getAssemblyExports(runtime.getConfig().mainAssemblyName);
-    function check() {
-        try {
-            const total = Program.SumTo(100);
-            answer.textContent = total.toString();
-            if (total !== 5050n) throw new Error('Unexpected sum');
-            checks++;
-            status.textContent = checks === 1 ? 'Check passed' : checks + ' checks passed';
-            status.dataset.state = 'passed';
-        } catch (error) {
-            failed(error);
-        }
-    }
-    button.disabled = false;
-    button.onclick = check;
-    check();
+    sim = Program;
+    const run = read('Run');
+    document.querySelector('#versions').textContent = 'Rules ' + run.rulesVersion + ' · Data ' + run.dataVersion;
+    status.textContent = 'The simulation is running in this page.';
+    status.dataset.state = 'ready';
+    render();
 } catch (error) {
     failed(error);
+}
+
+// ---------------------------------------------------------------- talking to the simulation
+
+function read(readout, ...args) {
+    return JSON.parse(sim[readout](...args));
+}
+
+// Sends a command. A rejection is kept, with the simulation's own line, to show beside what was tapped.
+function send(where, command, ...args) {
+    const result = JSON.parse(sim[command](...args));
+    refusal = result.accepted ? null : { where, line: result.line };
+    copied = false;
+    render();
+    return result.accepted;
+}
+
+// ---------------------------------------------------------------- building the page
+
+function el(tag, props = {}, ...children) {
+    const node = document.createElement(tag);
+    for (const [name, value] of Object.entries(props)) {
+        if (value === undefined || value === null || value === false) continue;
+        if (name === 'text') node.textContent = value;
+        else if (name === 'class') node.className = value;
+        else if (name.startsWith('on')) node.addEventListener(name.slice(2), value);
+        else node.setAttribute(name, value === true ? '' : value);
+    }
+    for (const child of children.flat()) {
+        if (child !== null && child !== undefined && child !== false) node.append(child);
+    }
+    return node;
+}
+
+function refusalFor(where) {
+    return refusal && refusal.where === where ? el('p', { class: 'refusal', role: 'alert', text: refusal.line }) : null;
+}
+
+function render() {
+    // Keep the keyboard where it was: every control carries a key, and the same control is found again afterwards.
+    const key = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.key : null;
+    const run = read('Run');
+    document.body.dataset.phase = run.phase;
+    if (!run.started) {
+        screen.replaceChildren(...startScreen());
+    } else {
+        const view = {
+            run,
+            settlement: read('Settlement'),
+            households: read('Households'),
+            residents: read('Residents'),
+            forecast: read('Forecast'),
+            report: read('WinterReport'),
+            record: read('RunRecord'),
+        };
+        view.person = id => view.residents.find(resident => resident.id === id);
+        view.home = id => view.households.find(household => household.id === id);
+        screen.replaceChildren(...runScreen(view));
+    }
+    if (key) {
+        const same = screen.querySelector('[data-key="' + key + '"]');
+        if (same) same.focus({ preventScroll: true });
+    }
+}
+
+// ---------------------------------------------------------------- the start screen
+
+function startScreen() {
+    const scenario = read('Scenarios')[0];
+    return [el('section', { class: 'panel start' },
+        el('p', { class: 'eyebrow', text: 'Year ' + scenario.year }),
+        el('h2', { text: scenario.title }),
+        el('p', { class: 'lead', text: scenario.intro }),
+        el('form', { class: 'begin', onsubmit: event => { event.preventDefault(); begin(scenario.id); } },
+            el('label', { for: 'seed', text: 'Seed' }),
+            el('input', {
+                id: 'seed', 'data-key': 'seed', inputmode: 'numeric', autocomplete: 'off', value: seedText,
+                oninput: event => { seedText = event.target.value; },
+            }),
+            el('button', { class: 'primary', id: 'begin', 'data-key': 'begin', type: 'submit', text: 'Begin the Sealing' })),
+        el('p', { class: 'hint', text: 'The seed fixes the winter\'s luck. The same seed and the same choices always give the same winter.' }),
+        refusalFor('start'))];
+}
+
+function begin(scenario, seed = seedText.trim()) {
+    if (!/^\d{1,10}$/.test(seed) || Number(seed) > LARGEST_SEED) {
+        refusal = { where: 'start', line: 'The seed must be a whole number from 0 to ' + LARGEST_SEED + '.' };
+        render();
+        return;
+    }
+    seedText = String(Number(seed));
+    if (send('start', 'StartRun', scenario, Number(seed))) window.scrollTo(0, 0);
+}
+
+// ---------------------------------------------------------------- a run
+
+function runScreen(view) {
+    const { run } = view;
+    const parts = [
+        el('section', { class: 'where' },
+            el('ol', { class: 'steps', 'aria-label': 'The year so far' },
+                step('The Sealing', run.phase === 'sealing', run.phase !== 'sealing'),
+                step('Winter', run.phase === 'winter', run.phase === 'reckoning'),
+                step('The Reckoning', run.phase === 'reckoning', false)),
+            el('p', { class: 'eyebrow', text: 'Year ' + run.year + ' · ' + run.phaseName }),
+            el('h2', { text: run.title }),
+            run.phase === 'sealing' ? el('p', { class: 'lead', text: run.intro }) : null),
+    ];
+    if (run.phase === 'sealing') parts.push(...sealing(view));
+    else if (run.phase === 'winter') parts.push(...sealed(view));
+    else parts.push(...afterWinter(view));
+    parts.push(people(view), record(view));
+    return parts;
+}
+
+function step(name, current, done) {
+    return el('li', { class: current ? 'current' : done ? 'done' : '', 'aria-current': current ? 'step' : null, text: name });
+}
+
+// ---------------------------------------------------------------- the Sealing
+
+function sealing(view) {
+    const { settlement, forecast } = view;
+    return [
+        heatPanel(view),
+        el('section', { class: 'households' }, view.households.map(household => householdCard(view, household, true))),
+        el('section', { class: 'panel hearth' },
+            el('h3', { text: 'The Hearth' }),
+            el('p', { class: 'fact' }, el('span', { class: 'key', text: 'Hearth engineer' }), view.person(settlement.hearthEngineer).name),
+            el('p', { class: 'fact' }, el('span', { class: 'key', text: 'Apprentice' }),
+                settlement.apprentice ? view.person(settlement.apprentice).name : 'Nobody'),
+            el('div', { class: 'choices', role: 'group', 'aria-label': 'Who trains under the Hearth engineer' },
+                apprenticeButton(settlement, 'none', 'Nobody'),
+                settlement.apprenticeCandidates.map(id => apprenticeButton(settlement, id, view.person(id).name + ', ' + view.person(id).age))),
+            refusalFor('apprentice'),
+            warnings(forecast.warnings)),
+        el('section', { class: 'panel act' },
+            refusalFor('seal'),
+            el('button', { class: 'primary', id: 'seal', 'data-key': 'seal', text: 'Seal the doors', onclick: () => {
+                if (send('seal', 'SealDoors')) window.scrollTo(0, 0);
+            } })),
+    ];
+}
+
+function heatPanel(view) {
+    const { settlement, forecast } = view;
+    const pips = [];
+    for (let at = 0; at < settlement.heatBudget; at++) pips.push(el('i', { class: at < settlement.heatUsed ? 'spent' : '' }));
+    return el('section', { class: 'panel heat' },
+        el('h3', { text: 'Heat' }),
+        el('div', { class: 'pips', 'aria-hidden': 'true' }, pips),
+        el('p', { class: 'line', id: 'heat-line', text: settlement.heatLine }),
+        el('p', { class: 'line', text: settlement.warmLine }),
+        el('p', { class: 'line shortage', text: forecast.shortageLine }));
+}
+
+function apprenticeButton(settlement, id, name) {
+    const chosen = (settlement.apprentice || 'none') === id;
+    return el('button', {
+        class: 'choice', 'data-apprentice': id, 'data-key': 'apprentice-' + id, 'aria-pressed': String(chosen), text: name,
+        onclick: () => send('apprentice', 'AssignApprentice', id),
+    });
+}
+
+function householdCard(view, household, open) {
+    const { settlement } = view;
+    const forecast = view.forecast.households.find(one => one.household === household.id);
+    return el('article', { class: 'household outcome-' + forecast.outcome, 'data-household-card': household.id },
+        el('header', {},
+            el('h3', { text: household.name }),
+            el('p', { class: 'fact' }, el('span', { class: 'key', text: 'Last winter' }), el('span', { class: 'level-name', text: household.lastWinterName }))),
+        open
+            ? el('div', { class: 'levels', role: 'group', 'aria-label': 'Heat for ' + household.name },
+                settlement.levels.map(option => el('button', {
+                    class: 'level', 'data-household': household.id, 'data-level': option.level,
+                    'data-key': household.id + '-' + option.level, 'aria-pressed': String(household.level === option.level),
+                    onclick: () => send(household.id, 'SetHeat', household.id, option.level),
+                }, el('b', { text: option.name }), el('small', { text: option.cost + (option.cost === 1 ? ' measure' : ' measures') }))))
+            : el('p', { class: 'fact fixed' }, el('span', { class: 'key', text: 'This winter' }), el('b', { class: 'badge level-' + household.level, text: household.levelName })),
+        refusalFor(household.id),
+        el('p', { class: 'line outlook', text: forecast.line }),
+        el('ul', { class: 'members' }, household.members.map(id => member(view, view.person(id), forecast))),
+        warnings(forecast.warnings));
+}
+
+function member(view, person, forecast) {
+    const risk = forecast.members.find(one => one.resident === person.id);
+    const apprentice = view.settlement.apprentice === person.id;
+    return el('li', {},
+        el('span', { class: 'who' },
+            el('b', { text: person.name }), ', ' + person.age,
+            person.postName && person.post !== 'apprentice' ? el('em', { class: 'tag', text: person.postName }) : null,
+            apprentice ? el('em', { class: 'tag', text: 'Apprentice' }) : null,
+            person.frail ? el('em', { class: 'tag frail', text: 'Frail' }) : null),
+        risk ? el('span', { class: 'risk' + (risk.risk === 0 ? ' none' : '') },
+            el('span', { class: 'meter', 'aria-hidden': 'true' }, el('i', { style: 'width:' + risk.risk + '%' })),
+            el('b', { text: risk.risk === 0 ? 'No risk' : 'Risk ' + risk.risk + ' in 100' }),
+            risk.causes.length ? el('small', { text: risk.causes.map(cause => cause.name + ' ' + cause.points).join(' · ') }) : null) : null);
+}
+
+function warnings(list) {
+    return list.length ? el('ul', { class: 'warnings' }, list.map(warning => el('li', { text: warning.line }))) : null;
+}
+
+// ---------------------------------------------------------------- the doors are sealed
+
+function sealed(view) {
+    return [
+        el('section', { class: 'panel act' },
+            el('p', { class: 'lead', text: 'The doors are sealed. The allocation below is fixed, and this is the forecast as it stood when they closed.' }),
+            refusalFor('winter'),
+            el('button', { class: 'primary', id: 'winter', 'data-key': 'winter', text: 'Let the winter pass', onclick: () => {
+                if (send('winter', 'ResolveWinter')) window.scrollTo(0, 0);
+            } })),
+        heatPanel(view),
+        el('section', { class: 'households' }, view.households.map(household => householdCard(view, household, false))),
+        hearthFacts(view),
+    ];
+}
+
+function hearthFacts(view) {
+    const { settlement, forecast } = view;
+    return el('section', { class: 'panel hearth' },
+        el('h3', { text: 'The Hearth' }),
+        el('p', { class: 'fact' }, el('span', { class: 'key', text: 'Hearth engineer' }), view.person(settlement.hearthEngineer).name),
+        el('p', { class: 'fact' }, el('span', { class: 'key', text: 'Apprentice' }), settlement.apprentice ? view.person(settlement.apprentice).name : 'Nobody'),
+        warnings(forecast.warnings));
+}
+
+// ---------------------------------------------------------------- after the winter
+
+function afterWinter(view) {
+    const { report, run } = view;
+    const replay = read('Replay', view.record.text);
+    return [
+        el('section', { class: 'panel report' },
+            el('h3', { text: 'The winter of year ' + report.year }),
+            el('p', { class: 'lead', id: 'report-line', text: report.line }),
+            report.unharmed.length && report.harms.length
+                ? el('p', { class: 'fact' }, el('span', { class: 'key', text: 'Unharmed' }), report.unharmed.map(id => view.person(id).name).join(', '))
+                : null),
+        el('section', { class: 'harms' }, report.harms.map(harm => harmCard(view, harm))),
+        el('section', { class: 'panel act' },
+            el('p', { class: 'line', text: 'The Reckoning, where the residents answer for this winter, is built in Part 2. This run ends here.' }),
+            el('div', { class: 'again' },
+                el('button', { class: 'primary', id: 'again', 'data-key': 'again', text: 'Same winter, choose again', onclick: () => begin(run.scenario, String(run.seed)) }),
+                el('button', { class: 'choice', id: 'new-winter', 'data-key': 'new-winter', text: 'A different winter', onclick: () => begin(run.scenario, String(Math.floor(Math.random() * 1000000))) })),
+            el('p', { class: 'hint', text: 'Same winter keeps seed ' + run.seed + ', so the luck is the same and only your choices change.' })),
+        el('section', { class: 'panel replay', id: 'replay', 'data-matches': String(replay.accepted && replay.matches) },
+            el('h3', { text: 'Replay check' }),
+            el('p', { class: 'line ' + (replay.accepted && replay.matches ? 'good' : 'refusal'), text: replay.line }),
+            el('ul', { class: 'checks' }, replay.phases.map(phase => el('li', { class: phase.matches ? 'same' : 'differs' },
+                el('b', { text: 'After year ' + phase.year + ', ' + phase.phaseName }),
+                el('span', {}, el('span', { class: 'key', text: 'This run' }), el('code', { text: phase.recorded || 'none' })),
+                el('span', {}, el('span', { class: 'key', text: 'The replay' }), el('code', { text: phase.replayed || 'none' })))))),
+        el('h3', { class: 'divider', text: 'What you sealed, and what the forecast said' }),
+        heatPanel(view),
+        el('section', { class: 'households' }, view.households.map(household => householdCard(view, household, false))),
+        hearthFacts(view),
+    ];
+}
+
+function harmCard(view, harm) {
+    const person = view.person(harm.resident);
+    return el('article', { class: 'harm avoid-' + harm.avoidability, 'data-harm': harm.resident },
+        el('header', {},
+            el('h3', { text: person.name }),
+            el('p', { class: 'fact', text: person.age + ' · ' + view.home(person.household).name })),
+        el('p', { class: 'lead', text: harm.line }),
+        el('h4', { text: 'Why it happened' }),
+        el('table', { class: 'causes' },
+            el('tbody', {},
+                harm.causes.map(cause => el('tr', {}, el('td', { text: cause.name }), el('td', { text: '+' + cause.points }))),
+                el('tr', { class: 'sum' }, el('td', { text: 'Risk' }), el('td', { text: harm.risk + ' in 100' })),
+                el('tr', {}, el('td', { text: 'The draw' }), el('td', { text: String(harm.draw) })))),
+        el('p', { class: 'line', text: harm.riskLine }),
+        el('h4', { text: 'Your decisions behind it' }),
+        harm.decisionLinks.length
+            ? el('ul', { class: 'links' }, harm.decisionLinks.map(link => el('li', { text: link.line })))
+            : el('p', { class: 'line quiet', text: 'None.' }),
+        el('h4', { text: 'Could it have been avoided?' }),
+        el('p', { class: 'line verdict', 'data-avoidability': harm.avoidability, text: harm.avoidabilityLine }),
+        harm.warnings.length ? el('h4', { text: 'What the forecast warned' }) : null,
+        warnings(harm.warnings));
+}
+
+// ---------------------------------------------------------------- the people and the record
+
+function people(view) {
+    return el('details', { class: 'panel people', open: unfolded.people, ontoggle: event => { unfolded.people = event.target.open; } },
+        el('summary', { 'data-key': 'people', text: 'The people (' + view.residents.length + ')' }),
+        el('ul', {}, view.residents.map(person => el('li', {},
+            el('p', {}, el('b', { text: person.name }), ', ' + person.age + ' · ' + view.home(person.household).name,
+                person.postName ? el('em', { class: 'tag', text: person.postName }) : null,
+                person.frail ? el('em', { class: 'tag frail', text: 'Frail' }) : null),
+            el('p', { class: 'fact' }, el('span', { class: 'key', text: 'Traits' }), person.traits.join(', ')),
+            el('p', { class: 'fact' }, el('span', { class: 'key', text: 'Values' }), person.valueNames.length ? person.valueNames.join(', ') : 'None yet'),
+            person.loyalty === null ? null
+                : el('p', { class: 'fact' }, el('span', { class: 'key', text: 'Loyalty to the Keeper' }), person.loyalty + ' of 100')))));
+}
+
+function record(view) {
+    return el('details', { class: 'panel record', open: unfolded.record, ontoggle: event => { unfolded.record = event.target.open; } },
+        el('summary', { 'data-key': 'record-summary', text: 'Run record' }),
+        el('p', { class: 'hint', text: 'Everything needed to replay this run exactly. Send it with a report and the same winter can be run again.' }),
+        el('textarea', { id: 'record', 'data-key': 'record', readonly: true, rows: String(view.record.text.split('\n').length), spellcheck: 'false', text: view.record.text }),
+        el('button', { class: 'choice', id: 'copy', 'data-key': 'copy', text: copied ? 'Copied' : 'Copy the record', onclick: async () => {
+            const box = document.querySelector('#record');
+            try {
+                await navigator.clipboard.writeText(box.value);
+            } catch {
+                box.select();
+                document.execCommand('copy');
+            }
+            copied = true;
+            document.querySelector('#copy').textContent = 'Copied';
+        } }));
 }

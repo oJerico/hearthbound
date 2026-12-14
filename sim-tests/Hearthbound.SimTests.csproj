@@ -11,5 +11,7 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../sim/Hearthbound.Sim.csproj" />
+    <!-- The page's bridge is plain C# with no browser code in it, so the tests compile it and check what the page is sent. -->
+    <Compile Include="../browser/Bridge.cs" Link="Bridge.cs" />
   </ItemGroup>
 </Project>

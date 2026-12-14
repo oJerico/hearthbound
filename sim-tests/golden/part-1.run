@@ -1,0 +1,13 @@
+hearthbound-run 1
+scenario bad-winter
+rules 1
+data 43a97711436cdf2f
+seed 1
+command SetHeat h1 warm
+command SetHeat h2 cold
+command SetHeat h3 adequate
+command AssignApprentice none
+command SealDoors
+command ResolveWinter
+checksum 9 sealing 00db9997bfcace16
+checksum 9 winter 37ecf798d1b93d85

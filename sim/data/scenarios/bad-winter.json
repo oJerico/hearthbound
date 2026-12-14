@@ -1,0 +1,29 @@
+{
+  "id": "bad-winter",
+  "title": "The bad winter",
+  "intro": "The autumn salvage came back thin. There is fuel for five measures of heat, and keeping all three households at adequate heat would take six.",
+  "year": 9,
+  "heat": {
+    "budget": 5,
+    "cost": { "cold": 0, "adequate": 2, "warm": 3 },
+    "warmPlaces": 1
+  },
+  "keeper": "r1",
+  "hearthEngineer": "r4",
+  "apprentice": "",
+  "households": [
+    { "id": "h1", "name": "Brandt", "lastWinter": "adequate" },
+    { "id": "h2", "name": "Reyes", "lastWinter": "adequate" },
+    { "id": "h3", "name": "Lindqvist", "lastWinter": "adequate" }
+  ],
+  "residents": [
+    { "id": "r1", "name": "Ilse Brandt", "age": 41, "household": "h1", "traits": ["steady", "guarded", "dutiful"], "values": ["fairness", "safety"] },
+    { "id": "r2", "name": "Anton Brandt", "age": 70, "household": "h1", "traits": ["proud", "stubborn", "warm"], "values": ["tradition", "loyalty"], "loyalty": 78 },
+    { "id": "r3", "name": "Mila Brandt", "age": 11, "household": "h1", "traits": ["curious", "bold", "quick"], "values": [], "loyalty": 70 },
+    { "id": "r4", "name": "Tomas Reyes", "age": 54, "household": "h2", "traits": ["exacting", "blunt", "patient"], "values": ["merit", "safety"], "loyalty": 55 },
+    { "id": "r5", "name": "Carmen Reyes", "age": 50, "household": "h2", "traits": ["shrewd", "outspoken", "generous"], "values": ["fairness", "merit"], "loyalty": 48 },
+    { "id": "r6", "name": "Nico Reyes", "age": 17, "household": "h2", "traits": ["eager", "restless", "proud"], "values": ["merit", "freedom"], "loyalty": 62 },
+    { "id": "r7", "name": "Hanna Lindqvist", "age": 29, "household": "h3", "traits": ["gentle", "anxious", "stubborn"], "values": ["safety", "loyalty"], "loyalty": 66 },
+    { "id": "r8", "name": "Elias Lindqvist", "age": 3, "household": "h3", "traits": ["placid", "clinging", "bright"], "values": [], "loyalty": 50 }
+  ]
+}

@@ -1,10 +1,54 @@
-"""Check a Pages deployment or local preview using Playwright and system Chromium."""
+"""Check a Pages deployment or a local preview using Playwright and system Chromium.
+
+Plays the golden run from sim-tests/golden/part-1.run in the page, tap by tap, and checks that the
+page's own run record is the same text. The native tests replay the same file, so a pass here means
+the browser build and the native build agree to the checksum after every phase.
+"""
 import os
+import pathlib
 import shutil
 import sys
 from playwright.sync_api import sync_playwright, expect
 
 url, revision, build = sys.argv[1:]
+root = pathlib.Path(__file__).resolve().parents[2]
+golden = (root / "sim-tests/golden/part-1.run").read_text(encoding="utf-8").replace("\r", "").strip()
+lines = [line.split() for line in golden.split("\n")]
+seed = next(words[1] for words in lines if words[0] == "seed")
+commands = [words[1:] for words in lines if words[0] == "command"]
+AVOIDABILITY = {"unavoidable", "forced", "shifted", "avoidable"}
+
+
+def fits(page, where):
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), f"The page scrolls sideways: {where}"
+
+
+def tap(page, name, args):
+    if name == "SetHeat":
+        page.locator(f'[data-household="{args[0]}"][data-level="{args[1]}"]').click()
+    elif name == "AssignApprentice":
+        page.locator(f'[data-apprentice="{args[0]}"]').click()
+    elif name == "SealDoors":
+        page.locator("#seal").click()
+    elif name == "ResolveWinter":
+        page.locator("#winter").click()
+    else:
+        raise AssertionError(f"The golden run holds a command this check cannot tap: {name}")
+
+
+def read_report(page):
+    """The winter report must explain every harm it lists, and the replay must match."""
+    expect(page.locator("body")).to_have_attribute("data-phase", "reckoning")
+    expect(page.locator("#report-line")).not_to_be_empty()
+    expect(page.locator("#replay")).to_have_attribute("data-matches", "true")
+    harms = page.locator("[data-harm]")
+    for at in range(harms.count()):
+        harm = harms.nth(at)
+        assert harm.locator("table.causes tr").count() >= 3, "A harm does not list its causes"
+        assert harm.locator("[data-avoidability]").get_attribute("data-avoidability") in AVOIDABILITY
+    return harms.count()
+
+
 with sync_playwright() as playwright:
     browser = playwright.chromium.launch(
         executable_path=shutil.which("chromium") or shutil.which("google-chrome")
@@ -21,24 +65,47 @@ with sync_playwright() as playwright:
             "href", "https://github.com/oJerico/hearthbound/commit/" + revision)
         expect(page.locator("#source")).to_have_text(revision[:7])
         expect(page.locator("#build")).to_have_text(build)
-        expect(page.locator("#status")).to_have_text("Check passed", timeout=60000)
-        expect(page.locator("#answer")).to_have_text("5050")
+        expect(page.locator("#status")).to_have_attribute("data-state", "ready", timeout=60000)
         assert assemblies, "Simulation assembly did not load"
-        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        fits(page, "start")
+
+        # The golden run, tapped in the page.
+        page.locator("#seed").fill(seed)
+        page.locator("#begin").click()
+        expect(page.locator("body")).to_have_attribute("data-phase", "sealing")
+        fits(page, "the Sealing")
+        for name, *args in commands:
+            tap(page, name, args)
+            fits(page, "after " + name)
+        harms = read_report(page)
+        record = page.locator("#record").input_value().replace("\r", "").strip()
+        assert record == golden, "The page's run record differs from the golden run:\n" + record
         if os.getenv("SCREENSHOTS"):
             page.screenshot(path=f"build/browser-{width}.png", full_page=True)
+
+        # The same winter again with the network off: a refused command, then a full winter.
         page.context.set_offline(True)
-        page.get_by_role("button", name="Run again").click()
-        expect(page.locator("#status")).to_have_text("2 checks passed")
-        expect(page.locator("#answer")).to_have_text("5050")
-        print(f"{width}px: build {build}, {revision[:7]}, 5050 and offline rerun passed")
+        page.locator("#again").click()
+        expect(page.locator("body")).to_have_attribute("data-phase", "sealing")
+        page.locator('[data-household="h1"][data-level="warm"]').click()
+        page.locator('[data-household="h2"][data-level="warm"]').click()
+        expect(page.locator('[data-household-card="h2"] [role="alert"]')).not_to_be_empty()
+        expect(page.locator('[data-household="h2"][data-level="warm"]')).to_have_attribute("aria-pressed", "false")
+        fits(page, "a refused command")
+        page.locator('[data-household="h2"][data-level="cold"]').click()
+        page.locator('[data-household="h3"][data-level="adequate"]').click()
+        page.locator("#seal").click()
+        page.locator("#winter").click()
+        read_report(page)
+        print(f"{width}px: build {build}, {revision[:7]}, golden run matched with {harms} harms explained, "
+              "offline rerun passed")
         page.close()
 
-    # A static result or a JS fallback must not pass with the C# library missing.
+    # A static page or a JS fallback must not pass with the C# library missing.
     page = browser.new_page()
     page.route("**/_framework/Hearthbound.Sim.*", lambda route: route.abort())
     page.goto(url)
     expect(page.locator("#status")).to_have_attribute("data-state", "failed", timeout=60000)
-    expect(page.locator("#answer")).not_to_have_text("5050")
-    print("Missing assembly correctly prevented success")
+    expect(page.locator("#begin")).to_have_count(0)
+    print("Missing assembly correctly prevented a run")
     browser.close()

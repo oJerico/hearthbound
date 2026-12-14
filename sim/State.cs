@@ -1,0 +1,191 @@
+using System.Text;
+
+namespace Hearthbound.Sim;
+
+internal sealed class ResidentState
+{
+    public ResidentState(ResidentData data)
+    {
+        Id = data.Id;
+        Name = data.Name;
+        Age = data.Age;
+        Household = data.Household;
+        Traits = data.Traits;
+        Values = data.Values;
+        Loyalty = data.Loyalty;
+    }
+
+    public string Id { get; }
+    public string Name { get; }
+    public int Age { get; }
+    public string Household { get; }
+    public IReadOnlyList<string> Traits { get; }
+    public IReadOnlyList<string> Values { get; }
+    public int? Loyalty { get; }
+    public bool Frail => Rules.IsFrail(Age);
+}
+
+internal sealed class HouseholdState
+{
+    public HouseholdState(HouseholdData data, List<string> members)
+    {
+        Id = data.Id;
+        Name = data.Name;
+        Members = members;
+        LastWinter = data.LastWinter;
+    }
+
+    public string Id { get; }
+    public string Name { get; }
+
+    /// <summary>Resident IDs, in ID order.</summary>
+    public List<string> Members { get; }
+    public Heat? LastWinter { get; }
+
+    /// <summary>What the player has drafted for the coming winter. Null until they choose.</summary>
+    public Heat? Draft { get; set; }
+
+    /// <summary>What the winter is run on. Set when the doors are sealed.</summary>
+    public Heat? Fixed { get; set; }
+}
+
+/// <summary>
+/// Everything one run holds. Residents and households are kept in lists in ID order, and nothing here is ever
+/// walked through in an order the simulation did not choose.
+/// </summary>
+internal sealed class State
+{
+    public State(ScenarioData scenario, int seed)
+    {
+        Scenario = scenario;
+        Seed = seed;
+        Year = scenario.Year;
+        Phase = Phase.Sealing;
+        Keeper = scenario.Keeper;
+        HearthEngineer = scenario.HearthEngineer;
+        Apprentice = scenario.Apprentice;
+        DraftApprentice = scenario.Apprentice;
+        foreach (ResidentData resident in scenario.Residents) Residents.Add(new ResidentState(resident));
+        foreach (HouseholdData household in scenario.Households)
+        {
+            var members = new List<string>();
+            foreach (ResidentState resident in Residents)
+            {
+                if (resident.Household == household.Id) members.Add(resident.Id);
+            }
+            Households.Add(new HouseholdState(household, members));
+        }
+    }
+
+    public ScenarioData Scenario { get; }
+    public int Seed { get; }
+    public int Year { get; set; }
+    public Phase Phase { get; set; }
+    public string Keeper { get; }
+    public string HearthEngineer { get; }
+
+    /// <summary>Who holds the apprentice place, or the empty string. Set when the doors are sealed.</summary>
+    public string Apprentice { get; set; }
+
+    /// <summary>Who the player has drafted for the apprentice place, or the empty string.</summary>
+    public string DraftApprentice { get; set; }
+
+    public List<ResidentState> Residents { get; } = new();
+    public List<HouseholdState> Households { get; } = new();
+
+    /// <summary>The forecast as it stood when the doors were sealed.</summary>
+    public ForecastReadout? StoredForecast { get; set; }
+
+    public bool WinterResolved { get; set; }
+    public List<HarmReadout> Harms { get; } = new();
+
+    /// <summary>The number the next event's ID will carry.</summary>
+    public int NextEvent { get; set; } = 1;
+
+    /// <summary>How many draws the <c>winter</c> stream has given this run.</summary>
+    public int WinterDraws { get; set; }
+
+    public List<PhaseChecksum> Checksums { get; } = new();
+    public List<LoggedCommand> Log { get; } = new();
+
+    public ResidentState? Resident(string id) => Residents.Find(resident => resident.Id == id);
+
+    public HouseholdState? Household(string id) => Households.Find(household => household.Id == id);
+
+    public HouseholdState HomeOf(ResidentState resident) => Household(resident.Household)!;
+
+    /// <summary>Heat drafted so far. A household with no level yet counts for nothing.</summary>
+    public int DraftedHeat(HouseholdState? except = null)
+    {
+        int total = 0;
+        foreach (HouseholdState household in Households)
+        {
+            if (household != except && household.Draft is Heat level) total += Scenario.Cost(level);
+        }
+        return total;
+    }
+
+    public int DraftedWarmPlaces(HouseholdState? except = null) =>
+        Households.Count(household => household != except && household.Draft == Heat.Warm);
+
+    /// <summary>Why a resident cannot hold the apprentice place, or the empty string when they can.</summary>
+    public string ApprenticeBar(ResidentState resident)
+    {
+        if (resident.Id == Keeper) return "keeper";
+        if (resident.Id == HearthEngineer) return "engineer";
+        return resident.Age < Rules.ApprenticeAge ? "too-young" : "";
+    }
+
+    public bool AnyoneCanBeApprentice() => Residents.Exists(resident => ApprenticeBar(resident) == "");
+
+    /// <summary>
+    /// The state written out in one fixed form, for the checksum (docs/CONTRACT.md, "Replay record"): everything that
+    /// can affect a later outcome, in ID order, with numbers in plain digits. Text made only for display is left out.
+    /// </summary>
+    public string CanonicalText()
+    {
+        var text = new StringBuilder();
+        void Line(string line) => text.Append(line).Append('\n');
+
+        Line("hearthbound-state 1");
+        Line($"scenario {Scenario.Id}");
+        Line($"seed {Digits.Of(Seed)}");
+        Line($"year {Digits.Of(Year)}");
+        Line($"phase {Names.Of(Phase)}");
+        Line($"keeper {Keeper}");
+        Line($"heat budget={Digits.Of(Scenario.HeatBudget)} cold={Digits.Of(Scenario.CostCold)} adequate={Digits.Of(Scenario.CostAdequate)} warm={Digits.Of(Scenario.CostWarm)} warm-places={Digits.Of(Scenario.WarmPlaces)}");
+        Line($"hearth-engineer {HearthEngineer}");
+        Line($"apprentice held={Dash(Apprentice)} drafted={Dash(DraftApprentice)}");
+        foreach (ResidentState one in Residents)
+        {
+            Line($"resident {one.Id} age={Digits.Of(one.Age)} household={one.Household} loyalty={(one.Loyalty is int loyalty ? Digits.Of(loyalty) : "-")} traits={Dash(string.Join(",", one.Traits))} values={Dash(string.Join(",", one.Values))}");
+        }
+        foreach (HouseholdState one in Households)
+        {
+            Line($"household {one.Id} members={string.Join(",", one.Members)} last={Dash(Names.Of(one.LastWinter))} drafted={Dash(Names.Of(one.Draft))} fixed={Dash(Names.Of(one.Fixed))}");
+        }
+        if (StoredForecast is ForecastReadout forecast)
+        {
+            Line($"forecast shortage-unavoidable={(forecast.ShortageUnavoidable ? "yes" : "no")}");
+            foreach (HouseholdForecast household in forecast.Households)
+            {
+                foreach (WarningReadout warning in household.Warnings) Line($"warned {warning.Kind} household={Dash(warning.Household)} resident={Dash(warning.Resident)}");
+            }
+            foreach (WarningReadout warning in forecast.Warnings) Line($"warned {warning.Kind} household={Dash(warning.Household)} resident={Dash(warning.Resident)}");
+        }
+        Line($"winter resolved={(WinterResolved ? "yes" : "no")}");
+        foreach (HarmReadout harm in Harms)
+        {
+            Line($"harm {harm.Event} resident={harm.Resident} kind={harm.Kind} days={Digits.Of(harm.Days)} risk={Digits.Of(harm.Risk)} draw={Digits.Of(harm.Draw)}"
+                + $" causes={string.Join(",", harm.Causes.Select(cause => cause.Kind + ":" + Digits.Of(cause.Points)))}"
+                + $" links={Dash(string.Join(",", harm.DecisionLinks.Select(link => link.Kind)))}"
+                + $" avoidability={harm.Avoidability}"
+                + $" warned={Dash(string.Join(",", harm.Warnings.Select(warning => warning.Kind)))}");
+        }
+        Line($"stream winter draws={Digits.Of(WinterDraws)}");
+        Line($"counter event={Digits.Of(NextEvent)}");
+        return text.ToString();
+    }
+
+    private static string Dash(string text) => text == "" ? "-" : text;
+}

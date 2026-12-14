@@ -1,0 +1,150 @@
+using Hearthbound.Sim;
+
+namespace Hearthbound.SimTests;
+
+/// <summary>The data files: the starting states and the templates, and the checks every one of them must pass.</summary>
+public static class DataTests
+{
+    public static void TheBadWinterIsTheStepZeroSettlement()
+    {
+        Simulation sim = Play.Start();
+        IReadOnlyList<ResidentReadout> residents = sim.Residents();
+        Check.Same(8, residents.Count, "eight residents");
+        Check.Same(3, sim.Households().Count, "three households");
+        Check.Same("r1", residents.Single(resident => resident.Post == "keeper").Id, "one resident is the Keeper");
+        Check.Same("r4", residents.Single(resident => resident.Post == "hearth-engineer").Id, "one post, Hearth engineer");
+        Check.Same("Keeper", residents[0].PostName, "the Keeper's post has its name");
+        Check.That(residents[0].Loyalty is null, "the Keeper has no loyalty to the Keeper");
+        Check.That(residents.Skip(1).All(resident => resident.Loyalty is >= 0 and <= 100), "everyone else has a loyalty from 0 to 100");
+        Check.That(residents.All(resident => resident.Traits.Count == 3), "three traits each");
+        Check.That(residents.All(resident => resident.Values.Count <= 2 && resident.Values.Count == resident.ValueNames.Count), "at most two values each, with their names");
+        Check.Same("Fairness,Safety", string.Join(",", residents[0].ValueNames), "values have display names");
+        Check.Same("r2,r8", string.Join(",", residents.Where(resident => resident.Frail).Select(resident => resident.Id)), "the old man and the small child are frail");
+        Check.That(sim.Settlement().WarmPlaces < sim.Households().Count, "warm places are fewer than households");
+        Check.Same("The Brandt household", sim.Households()[0].Name, "a household's name");
+    }
+
+    public static void TheDataVersionIgnoresWindowsLineEndings()
+    {
+        List<(string Name, string Text)> files = GameData.BuiltInFiles();
+        string plain = GameData.FromFiles(files).Version;
+        string windows = GameData.FromFiles(files.Select(file => (file.Name, file.Text.Replace("\r", "").Replace("\n", "\r\n"))).ToList()).Version;
+        Check.Same(plain, windows, "the data version");
+        Check.Same(plain, new Simulation().Run().DataVersion, "the Run readout shows the built-in data version");
+        Check.Same(16, plain.Length, "sixteen characters");
+    }
+
+    public static void TheDataVersionChangesWithAnyDataFile()
+    {
+        List<(string Name, string Text)> files = GameData.BuiltInFiles();
+        string before = GameData.FromFiles(files).Version;
+        var edited = files.Select(file => (file.Name, file.Name.EndsWith("bad-winter.json") ? file.Text.Replace("\"budget\": 5", "\"budget\": 4") : file.Text)).ToList();
+        Check.That(before != GameData.FromFiles(edited).Version, "a changed starting state changes the data version");
+        edited = files.Select(file => (file.Name, file.Name.EndsWith("templates.json") ? file.Text.Replace("Heat is short.", "Heat is scarce.") : file.Text)).ToList();
+        Check.That(before != GameData.FromFiles(edited).Version, "a changed template changes the data version");
+    }
+
+    public static void TheDataFilesDoNotDependOnTheOrderTheyAreReadIn()
+    {
+        List<(string Name, string Text)> files = GameData.BuiltInFiles();
+        var reversed = Enumerable.Reverse(files).ToList();
+        Check.Same(GameData.FromFiles(files).Version, GameData.FromFiles(reversed).Version, "the data version");
+    }
+
+    public static void AStartingStateThatBreaksARuleIsRefusedByName()
+    {
+        Refused(town => town.WarmPlaces = 3, "warm places must be fewer than households");
+        Refused(town => town.Keeper = "r9", "the Keeper, r9, is not a resident");
+        Refused(town => town.Engineer = "r1", "the Keeper cannot also be the Hearth engineer");
+        Refused(town => town.Apprentice = "r1", "the apprentice, r1, cannot hold the place");
+        Refused(town => town.Apprentice = "r6", "the apprentice, r6, cannot hold the place");
+        Refused(town => { town.Adequate = 4; town.Warm = 3; }, "cold must cost no more than adequate");
+        Refused(town => { town.Cold = 2; town.Adequate = 2; town.Budget = 5; }, "the heat budget cannot keep every household even at cold");
+        Refused(town => town.Year = 0, "year must be a whole number from 1 to 1000");
+    }
+
+    public static void ABrokenDataFileIsRefusedByName()
+    {
+        string good = BaseTown().ScenarioText();
+        RefusedText(good.Replace("\"age\": 30", "\"age\": 30.5"), "age must be a whole number");
+        RefusedText(good.Replace("\"age\": 30", "\"age\": -1"), "age must be a whole number from 0 to 120");
+        RefusedText(good.Replace("[\"a\", \"b\", \"c\"]", "[\"a\", \"b\"]"), "needs exactly three traits");
+        RefusedText(good.Replace("[\"fairness\"]", "[\"greed\"]"), "greed is not one of the six values");
+        RefusedText(good.Replace("[\"fairness\"]", "[\"fairness\", \"merit\", \"safety\"]"), "has more than two values");
+        RefusedText(good.Replace("\"household\": \"h2\"", "\"household\": \"h7\""), "lives in h7, which is not a household");
+        RefusedText(good.Replace("\"id\": \"r3\"", "\"id\": \"r1\""), "resident r1 appears twice");
+        RefusedText(good.Replace("\"id\": \"r3\"", "\"id\": \"x3\""), "resident ID x3 must be r and a number");
+        RefusedText(good.Replace("\"id\": \"r3\"", "\"id\": \"r03\""), "resident ID r03 must be r and a number");
+        RefusedText(good.Replace("\"lastWinter\": \"adequate\"", "\"lastWinter\": \"tepid\""), "tepid is not a heat level");
+        RefusedText(good.Replace("\"id\": \"town\"", "\"id\": \"village\""), "the file name and the ID village must match");
+        RefusedText(good.Replace("\"loyalty\": 50", "\"loyalty\": 101"), "loyalty must be a whole number from 0 to 100");
+        RefusedText(good.Replace("\"budget\": 6", "\"budget\": \"six\""), "budget is missing or of the wrong kind");
+        RefusedText(good[..(good.Length / 2)], "it is not valid JSON");
+
+        // A household nobody lives in.
+        string empty = good.Replace("\"household\": \"h3\"", "\"household\": \"h2\"");
+        RefusedText(empty, "household h3 has no members");
+    }
+
+    public static void ATemplateThatAsksForAFactItIsNotGivenIsRefused()
+    {
+        List<(string Name, string Text)> files = GameData.BuiltInFiles();
+        var edited = files.Select(file => (file.Name, file.Name.EndsWith("templates.json")
+            ? file.Text.Replace("\"reject.no-warm-place\": \"Every warm place", "\"reject.no-warm-place\": \"{nothing} Every warm place") : file.Text)).ToList();
+        var town = new Simulation(GameData.FromFiles(edited));
+        Play.Accepted(town.StartRun(Play.BadWinter, 1), "StartRun");
+        Play.Accepted(town.SetHeat("h1", "cold"), "SetHeat");
+        Check.That(Throws(() => town.SetHeat("h9", "cold")) is null, "a template with all its facts still works");
+        // The bad winter has one warm place and too little heat to reach this line, so use a town with heat to spare.
+        var spare = new Town { Budget = 9, WarmPlaces = 1 };
+        spare.Household(40, 30);
+        spare.Household(30);
+        spare.Household(30);
+        var files2 = edited.Where(file => file.Name.EndsWith("templates.json")).ToList();
+        files2.Add(("data/scenarios/town.json", spare.ScenarioText()));
+        var sim = new Simulation(GameData.FromFiles(files2));
+        Play.Accepted(sim.StartRun("town", 1), "StartRun");
+        Play.Accepted(sim.SetHeat("h1", "warm"), "SetHeat");
+        string? problem = Throws(() => sim.SetHeat("h2", "warm"));
+        Check.That(problem is not null && problem.Contains("asks for {nothing}"), "the mistake is named: " + problem);
+    }
+
+    private static Town BaseTown()
+    {
+        var town = new Town { Budget = 6 };
+        town.Household(40, 30);
+        town.Household(30, 33);
+        town.Household(25, 5);
+        return town;
+    }
+
+    private static void Refused(Action<Town> mistake, string expected)
+    {
+        Town town = BaseTown();
+        mistake(town);
+        RefusedText(town.ScenarioText(), expected);
+    }
+
+    private static void RefusedText(string scenario, string expected)
+    {
+        var files = GameData.BuiltInFiles().Where(file => file.Name == "data/templates.json").ToList();
+        files.Add(("data/scenarios/town.json", scenario));
+        string? problem = Throws(() => GameData.FromFiles(files));
+        Check.That(problem is not null, $"data that should be refused ({expected}) was accepted");
+        Check.That(problem!.StartsWith("data/scenarios/town.json: ", StringComparison.Ordinal), "the message names the file: " + problem);
+        Check.That(problem.Contains(expected), $"the message should say \"{expected}\", and says: {problem}");
+    }
+
+    private static string? Throws(Action action)
+    {
+        try
+        {
+            action();
+            return null;
+        }
+        catch (InvalidDataException problem)
+        {
+            return problem.Message;
+        }
+    }
+}
