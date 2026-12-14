@@ -1,6 +1,6 @@
 # Hearthbound handoff
 
-**Next owner: ChatGPT and Codex**, to review Part 1. **The creative director** lets Build 4 publish and then plays it. No build is in progress.
+**Next owner: the creative director**, to play [Build 4](https://ojerico.github.io/hearthbound/?build=4) and approve Part 1 or request changes. ChatGPT's review passed. No build is in progress.
 
 ## Current review
 
@@ -11,34 +11,24 @@
 | Branch and revision | `part-1-sealing-winter` at [7e9e036](https://github.com/oJerico/hearthbound/commit/7e9e036ab8dad40df71f1917a9b769defd681ae1) |
 | What it holds | The five Part 1 commands, the eight readouts and the replay check in `sim/`. One starting state, "The bad winter", and every line of text, in `sim/data/`. 67 tests in `sim-tests/`. The page in `browser/`. |
 | Tests | `bash tools/build/check.sh` gave 67 passed, 0 failed with SDK 10.0.116. On GitHub, [tests run 10](https://github.com/oJerico/hearthbound/actions/runs/49192008643) passed with SDK 10.0.405. In [browser run 4](https://github.com/oJerico/hearthbound/actions/runs/49192008676) the build job passed: 67 tests, then the page built as Build 4 with `wasm-tools`. |
-| Page check | `tools/build/check_browser.py` passed in Claude's workspace against a local build of `30852a2`, at 1280 and 375 pixels wide. That commit has the same simulation and page as `7e9e036`. The check taps the golden run in the page and the page's record matched `sim-tests/golden/part-1.run` exactly. Both harms listed their causes, the replay check matched, a refused command and a whole winter worked with the network off, and a blocked assembly stopped a run from starting. |
-| Playable link | Not live yet. In browser run 4 the deploy job was refused: `part-1-sealing-winter` is not allowed to deploy to `github-pages`. Once the creative director adds the branch rule and the run is rerun, [the same link](https://ojerico.github.io/hearthbound/) shows Build 4 from `7e9e036`. Until then it shows Build 3. |
-| Still untested | Build 4 live: the verify job has not run against the published page. Build 4 on the creative director's PC and phone. Any browser but Chromium. |
+| Live verification | [Browser run 4, verify job](https://github.com/oJerico/hearthbound/actions/runs/49192008676/job/151332831137) passed after the branch rule was added and the failed jobs were rerun. At 1280 and 375 pixels wide, Chrome loaded the C# simulation, matched the reference record, explained both harms and reran offline after rejecting a second Warm household. Blocking the simulation assembly prevented play. |
+| Playable link | [Build 4](https://ojerico.github.io/hearthbound/?build=4) from `7e9e036` |
+| Still untested | The creative director's PC and phone, browsers other than Chromium, and the player's judgment of clarity and fairness. |
 
-## To publish Build 4
+## ChatGPT review of 7e9e036
 
-1. **The creative director** opens the repository on github.com and goes to Settings, then Environments, then `github-pages`. Under "Deployment branches and tags" he chooses "Add deployment branch or tag rule", types `part-1-sealing-winter` and saves. Part 0b used the same step.
-2. **Claude or Codex** reruns the failed jobs of [browser run 4](https://github.com/oJerico/hearthbound/actions/runs/49192008676). If the built page has expired by then, rerun the whole run. Either way it stays Build 4.
-3. Read the verify job's log: build 4, source `7e9e036`, the golden run matched at both widths, and the blocked assembly prevented a run.
-4. While Build 4 is live, **every push to `main` that changes only documents carries `[skip ci]`** in its commit message. Without it, `main` republishes its own older page over Build 4.
+**Pass for Part 1.** No blocking issue found. The player still decides whether the winter feels fair. No gameplay or workflow files changed in review.
 
-## What the review should look at
-
-The five checks in `docs/RULES.md`, and these decisions Claude made while building. Each is written into `docs/CONTRACT.md` on the branch, under "Filled in during Part 1".
-
-1. **Avoidability.** The contract said `avoidable` means preventable "without leaving any household cold". In a shortage a household is always cold, so that could never be met. Part 1 reads it as "without making another household go cold". See `Winter.Avoidability` and the tests in `sim-tests/WinterTests.cs`.
-2. **The winter's numbers** in `sim/Rules.cs`, and the kinds of harm. They are a first tuning for the creative director to change after playing.
-3. **Draws and checksums.** A draw is computed from the stream's name, the seed, the year and the resident, so there is no running generator. Checksums and the data version use FNV-1a, 64 bits. See `sim/Rules.cs`, `sim/Basics.cs` and `State.CanonicalText`.
-4. **Additions to the contract:** the `Scenarios` readout, `Replay(record)`, the record's text form, the three forecast warning kinds, who can hold the apprentice place in `Settlement`, and `frail` in `Residents`.
-5. **The bridge.** `browser/Bridge.cs` is plain C# with no browser code in it, so `sim-tests` compiles and tests it. `browser/Program.cs` only exports it.
-6. **The publish trigger.** `.github/workflows/browser.yml` on the branch also runs for `part-1-sealing-winter`. It goes back to `main` alone in the last commit before the merge.
-7. **`System.Text.Json`** reads the data files and writes the bridge's JSON. It is part of .NET, so nothing is downloaded.
-
-Outside Part 1's finish line and not built: the compliance forecast, the Reckoning, loyalty changes and a second scenario.
+- **Design and scope.** The Sealing, one winter, causes and replay meet the Part 1 finish line. The report stops before the Reckoning. The compliance forecast, loyalty changes and further scenarios remain for later parts.
+- **Contract.** Accepted the Part 1 additions in `docs/CONTRACT.md` on the branch, including the forecast warnings, frailty, apprentice eligibility and replay format. In a shortage, “avoidable” means the harm could have been prevented without making a previously non-cold household cold. This distinguishes a choice that protects someone from a choice that shifts the cold to someone else.
+- **Reproducibility.** The simulation uses whole numbers. The winter draw depends on seed, year and resident. The forecast consumes no draws. The browser's random new seed is recorded before play. FNV-1a and the ordered state record support the replay check. Independently calculating the seed 1 draws and legal allocations gave both test results below.
+- **Tests and separation.** The 67 passing tests cover commands, rejected changes, data, forecasts, winter outcomes, the bridge and replay. The C# simulation has no Godot or browser dependency. The bridge uses the built-in JSON library and Program exports the agreed interface.
+- **Playtest note.** In this build any eligible apprentice removes 10 risk points for everyone, with no difference between candidates this winter. Treat these numbers as provisional. Check whether players understand that “Forced” means illness could not be prevented even if its duration could be reduced.
+- **Nonblocking follow-up.** In `browser/wwwroot/main.js`, the copy fallback reports “Copied” even if the browser returns false. Check the return value and offer manual selection on failure. For now, select the record manually if pasting fails.
 
 ## Test sheet for the creative director
 
-For Build 4, once it is live. The footer of the page says "Build 4" and "Source 7e9e036". If it says Build 3, the new build is not published yet.
+Build 4 is live. The footer of the page says "Build 4" and "Source 7e9e036". If it says Build 3, the new build is not published yet.
 
 ### Test 1: one winter, and why each harm happened
 
@@ -46,7 +36,7 @@ For Build 4, once it is live. The footer of the page says "Build 4" and "Source 
 
 **How.**
 
-1. Open [the link](https://ojerico.github.io/hearthbound/) on the gaming PC.
+1. Open [the link](https://ojerico.github.io/hearthbound/?build=4) on the gaming PC.
 2. Leave the seed at 1 and choose "Begin the Sealing".
 3. In the Brandt household choose "Warm". In the Reyes household choose "Cold". In the Lindqvist household choose "Adequate".
 4. Under "The Hearth", leave the apprentice on "Nobody".
@@ -91,15 +81,13 @@ For Build 4, once it is live. The footer of the page says "Build 4" and "Source 
 - If something looks wrong, open "Run record" at the bottom, choose "Copy the record" and paste it into the chat. It replays your exact winter.
 - Your own judgment, which no test can give: is it clear why each person was harmed, do the verdicts feel fair, and do the people and numbers feel right? The names, ages and risk numbers are first drafts and yours to change.
 
-Claude reads the verify job's log and the test results itself.
+ChatGPT checked the GitHub verification log and test results.
 
 ## Next exchange
 
-1. **The creative director** adds the branch rule and says so in either chat.
-2. **Claude or Codex** reruns browser run 4 and confirms Build 4 is live and verified.
-3. **ChatGPT and Codex** review `7e9e036` and write the result here.
-4. **The creative director** plays Build 4 with the test sheet.
-5. After the review is accepted and he approves, the trigger returns to `main` alone, Part 1 merges, and he removes the branch rule.
+1. The creative director plays Build 4 and reports the results. If changes are requested, Claude revises the branch for another review and playtest.
+2. After approval, Claude restores the browser workflow trigger to `main` alone before merging. Verify the resulting live build from `main` before removing the temporary deployment rule.
+3. While Build 4 is live, include `[skip ci]` in every documents-only commit on `main` so the old page cannot replace it. Part 2 waits for the creative director's go.
 
 ## Keeping this handoff current
 
