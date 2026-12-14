@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Our own small test runner. Test frameworks come from nuget.org, which Claude's cloud workspace cannot reach. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>Hearthbound.SimTests</RootNamespace>
+    <AssemblyName>Hearthbound.SimTests</AssemblyName>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../sim/Hearthbound.Sim.csproj" />
+  </ItemGroup>
+</Project>

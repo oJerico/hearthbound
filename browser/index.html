@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hearthbound · Browser check</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./style.css?v=REVISION">
+</head>
+<body>
+  <main>
+    <header>
+      <p class="label"><svg width="20" height="24" viewBox="0 0 20 24" aria-hidden="true"><path fill="currentColor" d="M8 0Q20 9 18 17Q17 22 12 24Q16 19 9 12Q10 16 6 19L8 24Q-3 20 4 8L5 13Q10 9 8 0"/></svg>Part 0b &nbsp; / &nbsp; Browser check</p>
+      <h1>Hearthbound</h1>
+      <p class="motto">Five survivors. One fire. A hundred winters.</p>
+    </header>
+    <section aria-label="Simulation check">
+      <div class="check">
+        <div>
+          <h2>C# simulation</h2>
+          <p class="equation"><code>SumTo(100)</code> <span>=</span> <strong id="answer">…</strong></p>
+        </div>
+        <div class="action">
+          <p role="status" id="status">Loading WebAssembly…</p>
+          <button disabled type="button">
+            <svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M17 9a7 7 0 1 0-1 5M17 3v6h-6"/></svg>
+            <span>Run again</span>
+          </button>
+        </div>
+      </div>
+      <noscript>Enable JavaScript to run this check.</noscript>
+      <footer>
+        <span>Build <b id="build">BUILD_NUMBER</b></span>
+        <span>Source <a id="source" href="https://github.com/oJerico/hearthbound/commit/REVISION">SHORT_SHA</a></span>
+      </footer>
+    </section>
+  </main>
+  <script type="module" src="./main.js?v=REVISION"></script>
+</body>
+</html>

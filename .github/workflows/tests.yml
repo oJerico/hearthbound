@@ -1,0 +1,21 @@
+# Runs the simulation's tests on GitHub for every push and pull request, with the .NET SDK pinned (docs/DESIGN.md
+# section 9). It runs the same script the assistants run, so a pass here means a pass everywhere.
+name: tests
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.405
+      - run: bash tools/build/check.sh
