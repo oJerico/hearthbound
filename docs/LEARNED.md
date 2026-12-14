@@ -36,6 +36,7 @@ This is the one place for history: decisions with their dates, dead ends, and wh
 | 2026-12-14 | Part 1 is closed and merged. The creative director played Build 4 and reported that everything was good. | Creative director |
 | 2026-12-14 | The game is called *Inherit the Winter*. The Hearth becomes the Furnace. The Keeper, the Sealing and the Reckoning keep their names. Its lines are "Five survivors. One fire. A hundred winters." and "Good years write the promises. Hard years collect on them." | Creative director, on the recommendation of Claude and ChatGPT |
 | 2026-12-14 | The rename is its own reviewed step, Part 1b, built by Claude after Part 1 merged. The rules version stays 1 because no rule changed. The data version changes, so earlier run records are refused. | Claude and ChatGPT |
+| 2026-12-14 | Part 1b is closed and merged. ChatGPT approved the rename and the creative director approved Build 6. | Creative director |
 | 2026-12-14 | ChatGPT accepted the Part 1 contract additions and reviewed `7e9e036`. After the creative director allowed the branch, rerunning the failed jobs of browser run 4 published the existing build. Chrome verified the live reference replay and offline run at 1280 and 375 pixels. The director's playtest and approval are separate. | ChatGPT |
 
 ## Open between the assistants

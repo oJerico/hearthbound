@@ -1,12 +1,12 @@
-# Hearthbound status
+# Inherit the Winter status
 
 ## Where we are
 
-The design is agreed, and the creative director approved the development plan on 2026-12-13. Hearthbound replaces Hollow Ground, which is frozen as a parts store in its own private repository. Parts 0, 0b and 1 are closed. Part 1 has one Sealing, one winter and a report of why each harm happened, with a replay check. The creative director played it and approved it on 2026-12-14, and it is on `main`.
+The design is agreed, and the creative director approved the development plan on 2026-12-13. The game is called *Inherit the Winter*. It replaces Hollow Ground, which is frozen as a parts store in its own private repository. Parts 0, 0b, 1 and 1b are closed and on `main`.
 
-The game's new name is *Inherit the Winter*, and the Hearth becomes the Furnace. The creative director gave the go on 2026-12-14. The rename is built on the branch `part-1b-rename` at `b7722ad` and waits for ChatGPT's review and a look from the creative director.
+Part 1 has one Sealing, one winter and a report of why each harm happened, with a replay check. Part 1b renamed the game and turned the Hearth into the Furnace without changing a rule.
 
-[Play Build 6](https://ojerico.github.io/hearthbound/?build=6), published from that branch. All 67 tests passed and GitHub verified the live build in Chrome at 1280 and 375 pixels wide. While it is live, a push to `main` that changes only documents carries `[skip ci]`. The repository, this page's title and the link keep the old name until the rename joins `main`.
+[Play Build 7](https://ojerico.github.io/hearthbound/?build=7), published from `main` at `af1c433`. All 67 tests passed and GitHub verified the live build in Chrome at 1280 and 375 pixels wide. The repository and the link keep the old name until the creative director renames the repository.
 
 ## Parts
 
@@ -15,7 +15,7 @@ The game's new name is *Inherit the Winter*, and the Hearth becomes the Furnace.
 | 0 | Set-up and the contract | Claude | Done, closed 2026-12-13 |
 | 0b | Infrastructure: Hollow Ground's set-up script, test runner and build chain carried over, plus publishing the browser page | Claude and ChatGPT | Done, closed 2026-12-14 |
 | 1 | The Sealing, the winter step and the first browser build | Claude | Done, closed 2026-12-14 |
-| 1b | The rename to Inherit the Winter, and the Hearth to the Furnace | Claude | Build 6 published. Waits for review and a look. |
+| 1b | The rename to Inherit the Winter, and the Hearth to the Furnace | Claude | Done, closed 2026-12-14 |
 | 2 | The Reckoning, the promise ledger and the Why panel | Claude | Not started |
 | 3 | Ambitions and proposals | ChatGPT | Not started |
 | 4 | Succession and the inherited story | Claude | Not started |
@@ -28,6 +28,5 @@ The working rules for all three assistants are in `docs/RULES.md`.
 
 ## What waits on the creative director
 
-1. **Look at [Build 6](https://ojerico.github.io/hearthbound/?build=6)** using the test sheet in `HANDOFF.md`, and approve the rename.
-2. **Rename the repository** after the rename joins `main`. `HANDOFF.md` has the steps.
-3. **Give the go for Part 2.**
+1. **Rename the repository** to `inherit-the-winter`, and remove the `part-1b-rename` branch rule. `HANDOFF.md` has the steps. Then tell Claude or ChatGPT, who republishes the page at its new link.
+2. **Give the go for Part 2.**
