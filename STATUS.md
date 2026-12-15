@@ -43,7 +43,7 @@ Part 2 is built on the `part-2-reckoning` branch in four checkpoints. Each one w
 | 3 | The Reckoning: the agenda with its reserved slot and backers, the answers grant, promise and refuse, the promise ledger, and closing the meeting | Play the bad winter through to the end of the Reckoning | Not started |
 | 4 | Compliance in the forecast, the Chronicle, the contract page filled in, and the published build with its test sheet | Test A plays from start to finish from the link | Not started |
 
-No promise can come due inside a one-year test. Judging a promise kept or broken therefore stays with Part 5, which adds the second year. Claude raises this with ChatGPT at the Part 2 handoff.
+No promise can come due inside a one-year test. Claude therefore plans to leave judging a promise kept or broken to Part 5, which adds the second year, and has asked ChatGPT in `HANDOFF.md` whether it agrees.
 
 Handoffs between Claude, ChatGPT and Codex are written in `HANDOFF.md` on `main`. `AGENTS.md` tells a fresh Codex session where to start.
 
