@@ -55,6 +55,30 @@ internal static class TemplateCatalogue
         ("report.summary", new[] { "harmed", "residents" }),
         ("report.summary.one", new[] { "harmed", "residents" }),
 
+        ("level.kept.cold", None), ("level.kept.adequate", None), ("level.kept.warm", None),
+        ("level.expected.cold", None), ("level.expected.adequate", None),
+
+        ("source.standing", None), ("source.memory", None), ("source.comparison", None), ("source.expectation", None), ("source.limit", None),
+
+        ("why.summary.down", new[] { "name", "total", "change", "before", "year" }),
+        ("why.summary.up", new[] { "name", "total", "change", "before", "year" }),
+        ("why.summary.level", new[] { "name", "total", "change", "before", "year" }),
+        ("why.keeper", new[] { "name" }),
+        ("why.standing", new[] { "name", "year", "loyalty" }),
+        ("why.comparison.best-treated", new[] { "household", "kept", "other", "otherKept", "year" }),
+        ("why.comparison.keepers-own", new[] { "household", "kept", "other", "otherKept", "year" }),
+        ("why.expectation", new[] { "household", "kept", "expected", "year" }),
+        ("why.limit", new[] { "least", "most" }),
+
+        ("memory.own-harm.avoidable", new[] { "name", "victim", "harm", "days", "year" }),
+        ("memory.own-harm.shifted", new[] { "name", "victim", "harm", "days", "year" }),
+        ("memory.own-harm.forced", new[] { "name", "victim", "harm", "days", "year" }),
+        ("memory.own-harm.unavoidable", new[] { "name", "victim", "harm", "days", "year" }),
+        ("memory.kin-harm.avoidable", new[] { "name", "victim", "harm", "days", "year" }),
+        ("memory.kin-harm.shifted", new[] { "name", "victim", "harm", "days", "year" }),
+        ("memory.kin-harm.forced", new[] { "name", "victim", "harm", "days", "year" }),
+        ("memory.kin-harm.unavoidable", new[] { "name", "victim", "harm", "days", "year" }),
+
         ("replay.matches", None), ("replay.nothing", None),
         ("replay.differs", new[] { "phase", "year" }),
 

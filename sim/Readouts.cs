@@ -37,7 +37,7 @@ public sealed record HouseholdReadout(
     string Id, string Name, IReadOnlyList<string> Members,
     string Level, string LevelName, string LastWinter, string LastWinterName);
 
-/// <summary>The Keeper has no loyalty to the Keeper, so theirs is null.</summary>
+/// <summary>Loyalty is the resident's loyalty to the Keeper now. The Keeper has none, so theirs is null.</summary>
 public sealed record ResidentReadout(
     string Id, string Name, int Age, string Household, string Post, string PostName,
     IReadOnlyList<string> Traits, IReadOnlyList<string> Values, IReadOnlyList<string> ValueNames,
@@ -77,6 +77,34 @@ public sealed record HarmReadout(
 
 public sealed record WinterReportReadout(
     bool Resolved, int Year, string Line, IReadOnlyList<HarmReadout> Harms, IReadOnlyList<string> Unharmed);
+
+/// <summary>
+/// One part of a resident's loyalty. <see cref="Source"/> is <c>standing</c> for where they stood when the run began,
+/// <c>memory</c>, <c>comparison</c>, <c>expectation</c>, or <c>limit</c> when the sum fell outside 0 to 100.
+/// <see cref="Kind"/> says which memory type or which comparison. <see cref="Event"/> is the event behind it and
+/// <see cref="Memory"/> the memory, where there is one.
+/// </summary>
+public sealed record ContributionReadout(
+    string Source, string SourceName, string Kind, string Event, int Year, string Memory, int Amount, string Line);
+
+/// <summary>
+/// Why a resident's loyalty stands where it does. The amounts of <see cref="Contributions"/> always add up to
+/// <see cref="Total"/>. <see cref="Moved"/> is how far the total is from <see cref="Standing"/>, where the resident
+/// stood when the run began. <see cref="Found"/> is false for a resident nobody knows, and
+/// <see cref="HasLoyalty"/> is false for the Keeper, who has no loyalty to the Keeper.
+/// </summary>
+public sealed record WhyReadout(
+    bool Found, string Resident, bool HasLoyalty, int Standing, int Total, int Moved, string Line,
+    IReadOnlyList<ContributionReadout> Contributions);
+
+/// <summary>
+/// One memory a resident holds. <see cref="Victim"/> is whom the event befell. <see cref="About"/> is the person the
+/// memory is held against, and is empty when the resident blames nobody. <see cref="Loyalty"/> is what the memory
+/// adds to the resident's loyalty now: nothing once it is made right.
+/// </summary>
+public sealed record MemoryReadout(
+    string Id, string Resident, int Year, string Event, string Type, string Victim, string About,
+    int Strength, bool Secondhand, bool MadeRight, int Loyalty, string Line);
 
 /// <summary>One accepted command, as the replay record keeps it.</summary>
 public sealed record LoggedCommand(string Name, IReadOnlyList<string> Arguments);

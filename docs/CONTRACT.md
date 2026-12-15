@@ -23,8 +23,8 @@ Every client uses the simulation only through what this page lists: commands tha
 | `SetHeat(household, level)` | Sealing | Drafts a household's winter heat: cold, adequate or warm. The check releases that household's current draft first, so a warm household can be changed. Setting the level it already has is accepted and changes nothing. | The heat budget would be exceeded, or no warm place is left | 1 |
 | `AssignApprentice(resident or none)` | Sealing | Drafts who trains under the Furnace engineer | The resident cannot hold the place: they are under 14, or they are the Keeper or the Furnace engineer | 1 |
 | `Appoint(post, resident)` | Sealing | Drafts who holds a post | The resident cannot hold the post | 3 |
-| `SealDoors()` | Sealing | Fixes the allocations, stores a copy of the forecast and moves to Winter | A household has no heat level | 1 |
-| `ResolveWinter()` | Winter | Runs the winter in one step, records every harm with its causes, settles the due promises that winter or the Sealing can fulfil, builds the agenda and moves to the Reckoning | Never | 1 |
+| `SealDoors()` | Sealing | Fixes the allocations, records the Sealing as an event, stores a copy of the forecast and moves to Winter | A household has no heat level | 1 |
+| `ResolveWinter()` | Winter | Runs the winter in one step, records every harm with its causes, records the memories and loyalty changes the winter leaves, settles the due promises that winter or the Sealing can fulfil, builds the agenda and moves to the Reckoning | Never | 1 |
 | `AnswerItem(item, answer)` | Reckoning | Grants, promises or refuses an agenda item. A promise goes into the ledger. | The item is already answered, or the grant is impossible | 2 |
 | `TableProposal(kind, target)` | Reckoning | Puts the Keeper's own proposal on the agenda | No slot is free | 3 |
 | `MakePromise(to, kind, target)` | Reckoning | Makes a promise outside an agenda answer, such as matching a challenger's offer | The promise is not the Keeper's to make: a person's consent, or the result of a vote | 3 |
@@ -47,8 +47,8 @@ Every command is also rejected in the wrong phase, and when it names a household
 | `WinterReport` | A summary line, every harm with its cause record, and the residents who came through unharmed | 1 |
 | `Ledger` | Every promise record, a summary of which promises came due and whether each was kept or broken, and the promises still pending in this meeting. None of these takes an agenda slot. | 2 |
 | `Agenda` | Up to three items, each with speaker, backers, demand, the facts behind it, its finished line and why it has its slot. Also the eligible demands that got no slot, and thanks and milestones. | 2, proposals and thanks in 3 |
-| `Why(resident)` | The loyalty total and every contribution with its amount and source. The contributions always add up to the total. When the sum falls outside 0 to 100, a line named `limit` carries the difference. | 2 |
-| `Memories(resident)` | Each memory: year, event, who it is about, strength, whether it is secondhand and whether it was made right | 2 |
+| `Why(resident)` | The loyalty total, where the resident stood when the run began, how far the total has moved since, and every contribution with its amount, its source and its finished line. The contributions always add up to the total. When the sum falls outside 0 to 100, a line named `limit` carries the difference. The Keeper has no loyalty, and a resident nobody knows is answered as not found. | 2 |
+| `Memories(resident)` | Each memory: year, event, type, whom the event befell, who it is held against, strength, whether it is secondhand, whether it was made right, what it adds to loyalty now and its finished line | 2 |
 | `Dials(resident)` | Affection, Trust and Respect toward each other resident | 2 |
 | `VoteResult` | Each voter's choice with reasons and amounts, and the outcome | 3 for admission, 4 for leadership |
 | `Succession` | Old Keeper, new Keeper, the mandate, and which promises moved with the office | 4 |
@@ -83,9 +83,27 @@ Avoidability is worked out by replaying the winter under every other allowed all
 
 A grievance can only come from a harm with at least one decision link. A `shifted` harm gives a grievance about who bore it, not about the cold itself. A `forced` harm gives none about the choice. An empty apprentice place counts as a decision link only if the stored forecast warned about it.
 
+### Memory
+
+A memory records its ID, the resident who holds it, its type, the year, the event behind it, whom the event befell, who it is held against, its strength from 0 to 100, whether it is secondhand and whether it was made right. One resident holds one memory of one event.
+
+Each harm gives a memory to the resident it befell, of type `own-harm`, and to every other member of their household, of type `kin-harm`. The second half of the type is the harm's avoidability, so a type reads `own-harm.shifted`. An `avoidable` or `shifted` harm is held against the Keeper. A `forced` or `unavoidable` harm is remembered and held against nobody. The Keeper holds no memories.
+
+The memory types live in `sim/data/memories.json`, each with the loyalty it carries at full strength. A memory adds its type's loyalty in proportion to its strength, with any part of a point dropped, and adds nothing once it is made right. The file is checked when the data is read, as the templates are: a missing type, a type the simulation never forms or a number that is not whole is refused before any run starts.
+
 ### Loyalty change
 
 Each change records the resident, the amount, the source and the event behind it. The sources are a memory, a promise kept or broken, a comparison with another household's allocation, a gap from expectation, and a demand granted or refused. One event changes one resident's loyalty once, however many demands cite it.
+
+Loyalty is never stored. It is where the resident stood when the run began, with every memory they hold and every recorded change added on, kept within 0 to 100. `Why` lists those same parts, so the parts cannot disagree with the total. Where the resident stood is a part named `standing`.
+
+`ResolveWinter` records what the winter leaves behind as soon as it has run, so it can be read before the Reckoning: the memories of each harm, and for every resident but the Keeper up to three changes. All three cite the Sealing, which is an event with its own ID and takes the first event ID of the year.
+
+- `best-treated`, a comparison. A resident loses 3 points for each heat level their household had below the best-treated household. Of households with the same heat, one that is not the Keeper's is named, then the lowest ID.
+- `keepers-own`, a comparison. A resident loses 3 points for each level below the Keeper's own household and gains 3 for each level above it.
+- `expectation`. A resident loses 2 points for each level below what their household expected and gains 2 for each level above. A household expects the heat it had last winter, and never more than adequate. A household with no winter behind it expects nothing.
+
+"Once" is counted for each kind. A resident holds one memory of an event and one change of each kind for an event, and a second is refused. A change of nothing is not recorded. The numbers live in `sim/Rules.cs` and are a first tuning.
 
 ### Promise
 
@@ -153,6 +171,13 @@ Part 1 builds five commands, eight readouts and the replay check.
 - Readouts: `Scenarios`, `Run`, `Settlement`, `Households`, `Residents`, `Forecast` with warnings only, `WinterReport`, `RunRecord`
 - The replay check: `Replay(record)`
 
+## What Part 2 adds
+
+This list grows as Part 2 is built. Checkpoint 2 adds two readouts and no command.
+
+- Readouts: `Why(resident)` and `Memories(resident)`. `Residents` now shows each resident's loyalty as it stands, not as it started.
+- `SealDoors` records the Sealing as an event. `ResolveWinter` records memories and loyalty changes.
+
 ## Filled in during Part 1
 
 Each of these was open or unstated in the agreed contract. Claude settled it while building Part 1, and the Part 1 review confirms or changes it.
@@ -169,6 +194,27 @@ Each of these was open or unstated in the agreed contract. Claude settled it whi
 | "Without leaving any household cold" means without making another household go cold. In a shortage a household is always cold, so the first wording could never be met. | Harm |
 | The record's text form, the replay check, and that `StartRun` is not in the command list | Replay record |
 | The hashing algorithm and how a draw is computed | Replay record |
+
+## Filled in during Part 2
+
+Each of these was open or unstated in the agreed contract. Claude settled it while building Part 2, and the Part 2 review confirms or changes it.
+
+| What | Where it is written |
+| --- | --- |
+| Loyalty is worked out from its parts and never stored, and where a resident stood at the start is a part named `standing` | Loyalty change |
+| The winter's memories and loyalty changes are recorded by `ResolveWinter`. `CloseReckoning` applies what the Reckoning itself changes. | Commands, Loyalty change |
+| The Sealing is an event with an ID, so the comparisons it causes have an event to cite | Loyalty change |
+| A harm is remembered by the resident it befell and by their household, and the Keeper holds no memories | Memory |
+| A forced or unavoidable harm is remembered and costs no loyalty | Memory |
+| The eight memory types, their first weights and the check on their file | Memory |
+| The two comparisons and the expectation, at 3, 3 and 2 points for each heat level | Loyalty change |
+| "One event changes one resident's loyalty once" is counted for each kind of change | Loyalty change |
+| `Memories` gives both whom the event befell and who the memory is held against | Readouts |
+
+Two questions are left for the Part 2 review.
+
+- Do a year's comparisons and expectation keep counting in later years, or fade? Step 0 has two years, so Part 5 needs the answer.
+- `Dials(resident)` is marked Part 2 in the readout table and is in none of Part 2's four checkpoints.
 
 ## Settled in review
 

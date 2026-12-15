@@ -26,7 +26,29 @@ internal sealed record ScenarioData(
 }
 
 /// <summary>
-/// The data files the simulation runs on: the text templates and the starting states. They live in
+/// The kinds of memory a resident can hold, read from <c>data/memories.json</c>. Each has the loyalty it carries at
+/// full strength: below zero it is held against the Keeper, above zero it is held in the Keeper's favour, and at
+/// zero the resident remembers the event and blames nobody.
+/// </summary>
+internal sealed class MemoryTypes
+{
+    private readonly List<(string Id, int Loyalty)> types;
+
+    public MemoryTypes(List<(string Id, int Loyalty)> types) => this.types = types;
+
+    /// <summary>The loyalty a memory of this type carries at full strength.</summary>
+    public int Loyalty(string type)
+    {
+        foreach ((string id, int loyalty) in types)
+        {
+            if (id == type) return loyalty;
+        }
+        throw new InvalidDataException($"data/memories.json has no memory type called {type}.");
+    }
+}
+
+/// <summary>
+/// The data files the simulation runs on: the text templates, the memory types and the starting states. They live in
 /// <c>sim/data/</c> and are built into the library, so the browser page, the tests and the game read one copy.
 /// </summary>
 internal sealed class GameData
@@ -35,6 +57,7 @@ internal sealed class GameData
     public static readonly string[] Values = { "fairness", "loyalty", "safety", "freedom", "tradition", "merit" };
 
     private const string TemplatesFile = "data/templates.json";
+    private const string MemoriesFile = "data/memories.json";
     private const string ScenarioFolder = "data/scenarios/";
 
     private static GameData? builtIn;
@@ -43,10 +66,11 @@ internal sealed class GameData
     /// <see cref="FromFiles"/> is the way in, and it checks everything first. The tests also build data by hand here,
     /// to show what a run does when its templates are missing.
     /// </summary>
-    internal GameData(string version, Templates templates, IReadOnlyList<ScenarioData> scenarios)
+    internal GameData(string version, Templates templates, MemoryTypes memories, IReadOnlyList<ScenarioData> scenarios)
     {
         Version = version;
         Templates = templates;
+        Memories = memories;
         Scenarios = scenarios;
     }
 
@@ -54,6 +78,8 @@ internal sealed class GameData
     public string Version { get; }
 
     public Templates Templates { get; }
+
+    public MemoryTypes Memories { get; }
 
     /// <summary>Every starting state, in the order of their IDs.</summary>
     public IReadOnlyList<ScenarioData> Scenarios { get; }
@@ -93,6 +119,7 @@ internal sealed class GameData
         ordered.Sort((left, right) => string.CompareOrdinal(left.Name, right.Name));
 
         Templates? templates = null;
+        MemoryTypes? memories = null;
         var scenarios = new List<ScenarioData>();
         var fingerprint = new System.Text.StringBuilder();
         foreach ((string name, string raw) in ordered)
@@ -104,6 +131,10 @@ internal sealed class GameData
             {
                 templates = ReadTemplates(name, text);
             }
+            else if (name == MemoriesFile)
+            {
+                memories = ReadMemoryTypes(name, text);
+            }
             else if (name.StartsWith(ScenarioFolder, StringComparison.Ordinal))
             {
                 ScenarioData scenario = ReadScenario(name, text);
@@ -112,12 +143,13 @@ internal sealed class GameData
             }
             else
             {
-                throw Wrong(name, "it is neither the templates file nor a starting state");
+                throw Wrong(name, "it is not the templates file, the memory types file or a starting state");
             }
         }
         if (templates is null) throw new InvalidDataException($"{TemplatesFile} is missing.");
+        if (memories is null) throw new InvalidDataException($"{MemoriesFile} is missing.");
         scenarios.Sort((left, right) => string.CompareOrdinal(left.Id, right.Id));
-        return new GameData(Fnv1a64.Hex(fingerprint.ToString()), templates, scenarios);
+        return new GameData(Fnv1a64.Hex(fingerprint.ToString()), templates, memories, scenarios);
     }
 
     private static Templates ReadTemplates(string file, string text)
@@ -135,6 +167,33 @@ internal sealed class GameData
         // it is given, so no line can fail in the middle of play.
         if (TemplateCatalogue.Mistake(inFileOrder) is string mistake) throw Wrong(file, mistake);
         return new Templates(byKey);
+    }
+
+    /// <summary>
+    /// Checked before any run can start, as the templates are: every memory type the simulation asks for is here
+    /// with a whole number, and the file holds no type the simulation never asks for.
+    /// </summary>
+    private static MemoryTypes ReadMemoryTypes(string file, string text)
+    {
+        using JsonDocument document = Parse(file, text);
+        var types = new List<(string Id, int Loyalty)>();
+        foreach (JsonProperty one in document.RootElement.EnumerateObject())
+        {
+            if (types.Exists(other => other.Id == one.Name)) throw Wrong(file, $"{one.Name} appears twice");
+            if (!Bonds.MemoryTypeIds.Contains(one.Name)) throw Wrong(file, $"{one.Name} is not a memory type the simulation asks for");
+            if (one.Value.ValueKind != JsonValueKind.Object) throw Wrong(file, $"{one.Name} must be an object with a loyalty");
+            if (!one.Value.TryGetProperty("loyalty", out JsonElement loyalty) || loyalty.ValueKind != JsonValueKind.Number
+                || !loyalty.TryGetInt32(out int points) || points < -Rules.MostLoyalty || points > Rules.MostLoyalty)
+            {
+                throw Wrong(file, $"{one.Name}: loyalty must be a whole number from -{Rules.MostLoyalty} to {Rules.MostLoyalty}");
+            }
+            types.Add((one.Name, points));
+        }
+        foreach (string id in Bonds.MemoryTypeIds)
+        {
+            if (!types.Exists(one => one.Id == id)) throw Wrong(file, $"the memory type {id} is missing");
+        }
+        return new MemoryTypes(types);
     }
 
     private static ScenarioData ReadScenario(string file, string text)

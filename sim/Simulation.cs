@@ -80,7 +80,7 @@ public sealed class Simulation
         return Accept("AssignApprentice", chosen.Id);
     }
 
-    /// <summary>Fixes the allocations, stores a copy of the forecast and moves to Winter.</summary>
+    /// <summary>Fixes the allocations, records the Sealing as an event, stores a copy of the forecast and moves to Winter.</summary>
     public CommandResult SealDoors()
     {
         if (WrongPhase(Phase.Sealing) is CommandResult wrong) return wrong;
@@ -91,15 +91,20 @@ public sealed class Simulation
 
         foreach (HouseholdState household in run.Households) household.Fixed = household.Draft;
         run.Apprentice = run.DraftApprentice;
+        run.Sealings.Add(new SealingFact("e" + Digits.Of(run.NextEvent++), run.Year));
         run.StoredForecast = Winter.Forecast(run);
         return Finish(Phase.Sealing, Phase.Winter, "SealDoors");
     }
 
-    /// <summary>Runs the winter in one step, records every harm with its causes and moves to the Reckoning.</summary>
+    /// <summary>
+    /// Runs the winter in one step and records every harm with its causes. Then it records what the winter leaves
+    /// behind, the memories and the changes to loyalty, and moves to the Reckoning.
+    /// </summary>
     public CommandResult ResolveWinter()
     {
         if (WrongPhase(Phase.Winter) is CommandResult wrong) return wrong;
-        Winter.Resolve(state!);
+        State run = state!;
+        Bonds.AfterWinter(run, Winter.Resolve(run), data.Memories);
         return Finish(Phase.Winter, Phase.Reckoning, "ResolveWinter");
     }
 
@@ -162,8 +167,27 @@ public sealed class Simulation
             return new ResidentReadout(
                 resident.Id, resident.Name, resident.Age, resident.Household, post, post == "" ? "" : text.Fill("post." + post),
                 resident.Traits.ToList(), resident.Values.ToList(), resident.Values.Select(value => text.Fill("value." + value)).ToList(),
-                resident.Loyalty, resident.Frail);
+                Bonds.Loyalty(run, resident), resident.Frail);
         }).ToList();
+    }
+
+    /// <summary>
+    /// Why a resident's loyalty to the Keeper stands where it does: the total and every part of it, each with its
+    /// amount, its source and a finished line. The amounts always add up to the total.
+    /// </summary>
+    public WhyReadout Why(string resident)
+    {
+        if (state is not State run) return NoWhy(resident, "no-run");
+        return run.Resident(resident ?? "") is ResidentState found
+            ? Describe.Why(run, text, found)
+            : NoWhy(resident, "unknown-resident", ("resident", resident ?? ""));
+    }
+
+    /// <summary>Every memory a resident holds, in the order they formed. Empty for the Keeper and for a resident nobody knows.</summary>
+    public IReadOnlyList<MemoryReadout> Memories(string resident)
+    {
+        if (state is not State run || run.Resident(resident ?? "") is not ResidentState found) return Array.Empty<MemoryReadout>();
+        return Describe.Memories(run, text, found);
     }
 
     /// <summary>The forecast for the current draft, or the stored copy once the doors are sealed.</summary>
@@ -287,6 +311,9 @@ public sealed class Simulation
 
     private CommandResult Reject(string reason, params (string Name, string Value)[] values) =>
         new(false, reason, text.Line("reject." + reason, values));
+
+    private WhyReadout NoWhy(string? resident, string reason, params (string Name, string Value)[] values) =>
+        new(false, resident ?? "", false, 0, 0, 0, text.Line("reject." + reason, values), Array.Empty<ContributionReadout>());
 
     private static ReplayResult Refuse(Templates text, string reason, params (string Name, string Value)[] values) =>
         new(false, reason, false, text.Line("reject." + reason, values), Array.Empty<ReplayPhase>());

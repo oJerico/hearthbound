@@ -12,7 +12,7 @@ internal sealed class ResidentState
         Household = data.Household;
         Traits = data.Traits;
         Values = data.Values;
-        Loyalty = data.Loyalty;
+        StartingLoyalty = data.Loyalty;
     }
 
     public string Id { get; }
@@ -21,7 +21,12 @@ internal sealed class ResidentState
     public string Household { get; }
     public IReadOnlyList<string> Traits { get; }
     public IReadOnlyList<string> Values { get; }
-    public int? Loyalty { get; }
+
+    /// <summary>
+    /// Where the resident stood when the run began. Null for the scenario's Keeper, who has no loyalty to the Keeper.
+    /// Loyalty now is this with everything since added on, which <see cref="Bonds.Loyalty"/> works out.
+    /// </summary>
+    public int? StartingLoyalty { get; }
     public bool Frail => Rules.IsFrail(Age);
 }
 
@@ -99,8 +104,20 @@ internal sealed class State
     public bool WinterResolved { get; set; }
     public List<HarmFact> Harms { get; } = new();
 
+    /// <summary>One for each Sealing the run has closed, in order.</summary>
+    public List<SealingFact> Sealings { get; } = new();
+
+    /// <summary>Every memory any resident holds, in the order they formed. Only <see cref="Bonds"/> adds to it.</summary>
+    public List<MemoryFact> Memories { get; } = new();
+
+    /// <summary>Every change to loyalty that is not a memory, in the order they were recorded. Only <see cref="Bonds"/> adds to it.</summary>
+    public List<LoyaltyFact> LoyaltyChanges { get; } = new();
+
     /// <summary>The number the next event's ID will carry.</summary>
     public int NextEvent { get; set; } = 1;
+
+    /// <summary>The number the next memory's ID will carry.</summary>
+    public int NextMemory { get; set; } = 1;
 
     /// <summary>How many draws the <c>winter</c> stream has given this run.</summary>
     public int WinterDraws { get; set; }
@@ -113,6 +130,8 @@ internal sealed class State
     public HouseholdState? Household(string id) => Households.Find(household => household.Id == id);
 
     public HouseholdState HomeOf(ResidentState resident) => Household(resident.Household)!;
+
+    public HarmFact? Harm(string @event) => Harms.Find(harm => harm.Event == @event);
 
     /// <summary>Heat drafted so far. A household with no level yet counts for nothing.</summary>
     public int DraftedHeat(HouseholdState? except = null)
@@ -158,7 +177,7 @@ internal sealed class State
         Line($"apprentice held={Dash(Apprentice)} drafted={Dash(DraftApprentice)}");
         foreach (ResidentState one in Residents)
         {
-            Line($"resident {one.Id} age={Digits.Of(one.Age)} household={one.Household} loyalty={(one.Loyalty is int loyalty ? Digits.Of(loyalty) : "-")} traits={Dash(string.Join(",", one.Traits))} values={Dash(string.Join(",", one.Values))}");
+            Line($"resident {one.Id} age={Digits.Of(one.Age)} household={one.Household} standing={Whole(one.StartingLoyalty)} loyalty={Whole(Bonds.Loyalty(this, one))} traits={Dash(string.Join(",", one.Traits))} values={Dash(string.Join(",", one.Values))}");
         }
         foreach (HouseholdState one in Households)
         {
@@ -182,10 +201,28 @@ internal sealed class State
                 + $" avoidability={harm.Avoidability}"
                 + $" warned={Dash(string.Join(",", harm.Warnings.Select(warning => warning.Kind)))}");
         }
+        foreach (SealingFact sealing in Sealings) Line($"sealing {sealing.Event} year={Digits.Of(sealing.Year)}");
+        foreach (MemoryFact memory in Memories)
+        {
+            Line($"memory {memory.Id} holder={memory.Holder} type={memory.Type} year={Digits.Of(memory.Year)} event={memory.Event}"
+                + $" victim={memory.Victim} about={Dash(memory.About)} weight={Digits.Of(memory.Weight)} strength={Digits.Of(memory.Strength)}"
+                + $" secondhand={YesNo(memory.Secondhand)} made-right={YesNo(memory.MadeRight)}");
+        }
+        foreach (LoyaltyFact change in LoyaltyChanges)
+        {
+            Line($"loyalty-change resident={change.Resident} source={change.Source} kind={change.Kind} event={change.Event}"
+                + $" year={Digits.Of(change.Year)} amount={Digits.Of(change.Amount)} household={change.Household} level={Names.Of(change.Level)}"
+                + $" other={Dash(change.Other)} other-level={Names.Of(change.OtherLevel)}");
+        }
         Line($"stream winter draws={Digits.Of(WinterDraws)}");
         Line($"counter event={Digits.Of(NextEvent)}");
+        Line($"counter memory={Digits.Of(NextMemory)}");
         return text.ToString();
     }
 
     private static string Dash(string text) => text == "" ? "-" : text;
+
+    private static string Whole(int? number) => number is int value ? Digits.Of(value) : "-";
+
+    private static string YesNo(bool yes) => yes ? "yes" : "no";
 }

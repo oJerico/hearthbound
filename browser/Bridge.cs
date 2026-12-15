@@ -236,6 +236,60 @@ public sealed class Bridge
         json.WriteEndObject();
     });
 
+    /// <summary>Why one resident's loyalty stands where it does. The amounts add up to the total.</summary>
+    public string Why(string resident) => Json(json =>
+    {
+        WhyReadout why = sim.Why(resident);
+        json.WriteStartObject();
+        json.WriteBoolean("found", why.Found);
+        json.WriteString("resident", why.Resident);
+        json.WriteBoolean("hasLoyalty", why.HasLoyalty);
+        json.WriteNumber("standing", why.Standing);
+        json.WriteNumber("total", why.Total);
+        json.WriteNumber("moved", why.Moved);
+        json.WriteString("line", why.Line);
+        json.WriteStartArray("contributions");
+        foreach (ContributionReadout one in why.Contributions)
+        {
+            json.WriteStartObject();
+            json.WriteString("source", one.Source);
+            json.WriteString("sourceName", one.SourceName);
+            json.WriteString("kind", one.Kind);
+            json.WriteString("event", one.Event);
+            json.WriteNumber("year", one.Year);
+            json.WriteString("memory", one.Memory);
+            json.WriteNumber("amount", one.Amount);
+            json.WriteString("line", one.Line);
+            json.WriteEndObject();
+        }
+        json.WriteEndArray();
+        json.WriteEndObject();
+    });
+
+    /// <summary>Every memory one resident holds.</summary>
+    public string Memories(string resident) => Json(json =>
+    {
+        json.WriteStartArray();
+        foreach (MemoryReadout one in sim.Memories(resident))
+        {
+            json.WriteStartObject();
+            json.WriteString("id", one.Id);
+            json.WriteString("resident", one.Resident);
+            json.WriteNumber("year", one.Year);
+            json.WriteString("event", one.Event);
+            json.WriteString("type", one.Type);
+            json.WriteString("victim", one.Victim);
+            json.WriteString("about", one.About);
+            json.WriteNumber("strength", one.Strength);
+            json.WriteBoolean("secondhand", one.Secondhand);
+            json.WriteBoolean("madeRight", one.MadeRight);
+            json.WriteNumber("loyalty", one.Loyalty);
+            json.WriteString("line", one.Line);
+            json.WriteEndObject();
+        }
+        json.WriteEndArray();
+    });
+
     /// <summary>The replay record, as its fields and as the one text that <see cref="Replay"/> reads back.</summary>
     public string RunRecord() => Json(json =>
     {

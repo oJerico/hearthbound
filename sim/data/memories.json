@@ -1,0 +1,11 @@
+{
+  "own-harm.avoidable": { "loyalty": -12 },
+  "own-harm.shifted": { "loyalty": -6 },
+  "own-harm.forced": { "loyalty": 0 },
+  "own-harm.unavoidable": { "loyalty": 0 },
+
+  "kin-harm.avoidable": { "loyalty": -6 },
+  "kin-harm.shifted": { "loyalty": -3 },
+  "kin-harm.forced": { "loyalty": 0 },
+  "kin-harm.unavoidable": { "loyalty": 0 }
+}

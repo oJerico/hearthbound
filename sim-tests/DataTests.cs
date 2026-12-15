@@ -43,6 +43,8 @@ public static class DataTests
         Check.That(before != GameData.FromFiles(edited).Version, "a changed starting state changes the data version");
         edited = files.Select(file => (file.Name, file.Name.EndsWith("templates.json") ? file.Text.Replace("Heat is short.", "Heat is scarce.") : file.Text)).ToList();
         Check.That(before != GameData.FromFiles(edited).Version, "a changed template changes the data version");
+        edited = files.Select(file => (file.Name, file.Name.EndsWith("memories.json") ? file.Text.Replace("-12", "-11") : file.Text)).ToList();
+        Check.That(before != GameData.FromFiles(edited).Version, "a changed memory type changes the data version");
     }
 
     public static void TheDataFilesDoNotDependOnTheOrderTheyAreReadIn()
@@ -170,7 +172,7 @@ public static class DataTests
 
     private static void RefusedText(string scenario, string expected)
     {
-        var files = GameData.BuiltInFiles().Where(file => file.Name == "data/templates.json").ToList();
+        List<(string Name, string Text)> files = Play.FilesWithoutScenarios();
         files.Add(("data/scenarios/town.json", scenario));
         string? problem = Throws(() => GameData.FromFiles(files));
         Check.That(problem is not null, $"data that should be refused ({expected}) was accepted");

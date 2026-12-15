@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Reflection;
 using System.Text;
+using System.Text.RegularExpressions;
 using InheritTheWinter.Sim;
 
 namespace InheritTheWinter.SimTests;
@@ -79,7 +80,12 @@ internal static class Play
     /// which steps depend on the wording. It skips the check that <see cref="GameData.FromFiles"/> makes.
     /// </summary>
     public static GameData DataWithoutTemplates() =>
-        new(GameData.BuiltIn.Version, new Templates(new Dictionary<string, string>(StringComparer.Ordinal)), GameData.BuiltIn.Scenarios);
+        new(GameData.BuiltIn.Version, new Templates(new Dictionary<string, string>(StringComparer.Ordinal)),
+            GameData.BuiltIn.Memories, GameData.BuiltIn.Scenarios);
+
+    /// <summary>The built-in data files without the starting states, for a test that brings its own.</summary>
+    public static List<(string Name, string Text)> FilesWithoutScenarios() =>
+        GameData.BuiltInFiles().Where(file => !file.Name.StartsWith("data/scenarios/", StringComparison.Ordinal)).ToList();
 
     /// <summary>Every readout, written out field by field.</summary>
     public static string Readouts(Simulation sim)
@@ -92,6 +98,12 @@ internal static class Play
         Dump(text, "Residents", sim.Residents());
         Dump(text, "Forecast", sim.Forecast());
         Dump(text, "WinterReport", sim.WinterReport());
+        // One Why and one list of memories for each resident, and one for a resident nobody knows.
+        foreach (string resident in sim.Residents().Select(one => one.Id).Append("r0"))
+        {
+            Dump(text, $"Why({resident})", sim.Why(resident));
+            Dump(text, $"Memories({resident})", sim.Memories(resident));
+        }
         Dump(text, "RunRecord", sim.RunRecord());
         return text.ToString();
     }
@@ -158,18 +170,24 @@ internal sealed class Town
     public string Engineer = "r2";
     public string Apprentice = "";
 
+    /// <summary>The loyalty the residents added next will start with.</summary>
+    public int Loyalty = 50;
+
+    /// <summary>The heat the households added next had last winter. The empty string means they have no winter behind them.</summary>
+    public string LastWinter = "adequate";
+
     /// <summary>Adds a household with one member for each age given. Returns the new members' IDs.</summary>
     public string[] Household(params int[] ages)
     {
         string id = "h" + (households.Count + 1);
-        households.Add($"{{ \"id\": \"{id}\", \"name\": \"House{households.Count + 1}\", \"lastWinter\": \"adequate\" }}");
+        households.Add($"{{ \"id\": \"{id}\", \"name\": \"House{households.Count + 1}\", \"lastWinter\": \"{LastWinter}\" }}");
         var ids = new List<string>();
         foreach (int age in ages)
         {
             string resident = "r" + ++residentCount;
             ids.Add(resident);
             residents.Add($"{{ \"id\": \"{resident}\", \"name\": \"Person{residentCount}\", \"age\": {age}, \"household\": \"{id}\", "
-                + "\"traits\": [\"a\", \"b\", \"c\"], \"values\": [\"fairness\"], \"loyalty\": 50 }");
+                + "\"traits\": [\"a\", \"b\", \"c\"], \"values\": [\"fairness\"], \"loyalty\": " + Loyalty + " }");
         }
         return ids.ToArray();
     }
@@ -177,7 +195,7 @@ internal sealed class Town
     public string ScenarioText(string id = "town")
     {
         // The Keeper has no loyalty to the Keeper, so that field is taken off their line.
-        var people = residents.Select(line => line.Contains($"\"id\": \"{Keeper}\"") ? line.Replace(", \"loyalty\": 50", "") : line);
+        var people = residents.Select(line => line.Contains($"\"id\": \"{Keeper}\"") ? Regex.Replace(line, ", \"loyalty\": [0-9]+", "") : line);
         return "{ \"id\": \"" + id + "\", \"title\": \"A test town\", \"intro\": \"A town for one test.\", \"year\": " + Year + ",\n"
             + "  \"heat\": { \"budget\": " + Budget + ", \"cost\": { \"cold\": " + Cold + ", \"adequate\": " + Adequate + ", \"warm\": " + Warm + " }, \"warmPlaces\": " + WarmPlaces + " },\n"
             + "  \"keeper\": \"" + Keeper + "\", \"furnaceEngineer\": \"" + Engineer + "\", \"apprentice\": \"" + Apprentice + "\",\n"
@@ -187,7 +205,7 @@ internal sealed class Town
 
     public GameData Data()
     {
-        var files = GameData.BuiltInFiles().Where(file => file.Name == "data/templates.json").ToList();
+        List<(string Name, string Text)> files = Play.FilesWithoutScenarios();
         files.Add(("data/scenarios/town.json", ScenarioText()));
         return GameData.FromFiles(files);
     }

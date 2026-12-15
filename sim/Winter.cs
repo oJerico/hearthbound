@@ -18,6 +18,12 @@ internal static class Winter
     public const string HeatLevelLink = "heat-level";
     public const string EmptyApprenticePlaceLink = "empty-apprentice-place";
 
+    // The four kinds of harm, by what the player could have done about it (docs/CONTRACT.md, "Harm").
+    public const string Avoidable = "avoidable";
+    public const string Shifted = "shifted";
+    public const string Forced = "forced";
+    public const string Unavoidable = "unavoidable";
+
     private static readonly WarningFact[] NoWarnings = Array.Empty<WarningFact>();
     private static readonly string[] Nobody = Array.Empty<string>();
 
@@ -86,10 +92,11 @@ internal static class Winter
 
     /// <summary>
     /// Runs the winter in one step. Every resident gets one draw from the <c>winter</c> stream, whatever the
-    /// allocation, and is harmed when the draw is at or below their risk.
+    /// allocation, and is harmed when the draw is at or below their risk. Returns the harms it recorded, in resident order.
     /// </summary>
-    public static void Resolve(State state)
+    public static List<HarmFact> Resolve(State state)
     {
+        var recorded = new List<HarmFact>();
         ForecastFact forecast = state.StoredForecast!;
         bool placeFilled = state.Apprentice != "";
         bool warnedAboutPlace = forecast.Warnings.Any(warning => warning.Kind == NoApprentice);
@@ -125,10 +132,13 @@ internal static class Winter
             string kind = HarmKind(causes);
             int days = Rules.HarmDays(risk, draw);
             string avoidability = Avoidability(state, resident, draw, links.Count > 0, allowed);
-            state.Harms.Add(new HarmFact(
-                "e" + Digits.Of(state.NextEvent++), resident.Id, kind, days, risk, draw, causes, links, avoidability, warnings));
+            var harm = new HarmFact(
+                "e" + Digits.Of(state.NextEvent++), resident.Id, kind, days, risk, draw, causes, links, avoidability, warnings);
+            state.Harms.Add(harm);
+            recorded.Add(harm);
         }
         state.WinterResolved = true;
+        return recorded;
     }
 
     /// <summary>The harm follows the cause that added the most. Of equal causes, heat comes first, then the Furnace, then frailty.</summary>
@@ -147,16 +157,16 @@ internal static class Winter
     private static string Avoidability(
         State state, ResidentState resident, int draw, bool anyDecisionLink, List<(Heat[] Levels, bool PlaceFilled)> allowed)
     {
-        if (!anyDecisionLink) return "unavoidable";
+        if (!anyDecisionLink) return Unavoidable;
         int home = state.Households.IndexOf(state.HomeOf(resident));
         bool preventable = false;
         foreach ((Heat[] levels, bool placeFilled) in allowed)
         {
             if (draw <= Rules.Risk(resident.Frail, levels[home], placeFilled)) continue;
             preventable = true;
-            if (LeavesNoOtherHouseholdCold(state, levels)) return "avoidable";
+            if (LeavesNoOtherHouseholdCold(state, levels)) return Avoidable;
         }
-        return preventable ? "shifted" : "forced";
+        return preventable ? Shifted : Forced;
     }
 
     /// <summary>True when every household that would be cold under these levels was cold in the sealed allocation too.</summary>

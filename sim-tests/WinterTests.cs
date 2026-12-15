@@ -42,7 +42,8 @@ public static class WinterTests
             Play.Accepted(sim.ResolveWinter(), "ResolveWinter");
             WinterReportReadout report = sim.WinterReport();
 
-            int next = 1;
+            // The Sealing took e1, so the winter's first harm is e2.
+            int next = 2;
             foreach (ResidentRisk member in forecast.Households.SelectMany(household => household.Members).OrderBy(member => int.Parse(member.Resident[1..])))
             {
                 int draw = Draws.Winter(seed, 9, member.Resident);

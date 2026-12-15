@@ -57,7 +57,39 @@ public static class BridgeTests
 
         using JsonDocument people = JsonDocument.Parse(bridge.Residents());
         Check.Same(JsonValueKind.Null, people.RootElement[0].GetProperty("loyalty").ValueKind, "the Keeper's loyalty is null");
-        Check.Same(78, people.RootElement[1].GetProperty("loyalty").GetInt32(), "another resident's loyalty is a number");
+        Check.Same(sim.Residents()[1].Loyalty, people.RootElement[1].GetProperty("loyalty").GetInt32(), "another resident's loyalty is the simulation's number");
+
+        // Why and Memories, for everyone and for nobody: the page is sent the simulation's own numbers and lines.
+        foreach (string resident in sim.Residents().Select(one => one.Id).Append("r0"))
+        {
+            WhyReadout expectedWhy = sim.Why(resident);
+            using JsonDocument why = JsonDocument.Parse(bridge.Why(resident));
+            Check.Same(expectedWhy.Found, why.RootElement.GetProperty("found").GetBoolean(), $"{resident}: found");
+            Check.Same(expectedWhy.HasLoyalty, why.RootElement.GetProperty("hasLoyalty").GetBoolean(), $"{resident}: whether there is a loyalty");
+            Check.Same($"{expectedWhy.Resident},{expectedWhy.Standing},{expectedWhy.Total},{expectedWhy.Moved},{expectedWhy.Line}",
+                $"{why.RootElement.GetProperty("resident").GetString()},{why.RootElement.GetProperty("standing").GetInt32()},{why.RootElement.GetProperty("total").GetInt32()},"
+                + $"{why.RootElement.GetProperty("moved").GetInt32()},{why.RootElement.GetProperty("line").GetString()}", $"{resident}: the Why's own fields");
+            Check.Same(string.Join("|", expectedWhy.Contributions.Select(one => $"{one.Source},{one.SourceName},{one.Kind},{one.Event},{one.Year},{one.Memory},{one.Amount},{one.Line}")),
+                string.Join("|", why.RootElement.GetProperty("contributions").EnumerateArray().Select(one =>
+                    $"{one.GetProperty("source").GetString()},{one.GetProperty("sourceName").GetString()},{one.GetProperty("kind").GetString()},{one.GetProperty("event").GetString()},"
+                    + $"{one.GetProperty("year").GetInt32()},{one.GetProperty("memory").GetString()},{one.GetProperty("amount").GetInt32()},{one.GetProperty("line").GetString()}")),
+                $"{resident}: every contribution");
+            if (expectedWhy.HasLoyalty)
+            {
+                Check.Same(why.RootElement.GetProperty("total").GetInt32(), why.RootElement.GetProperty("contributions").EnumerateArray().Sum(one => one.GetProperty("amount").GetInt32()),
+                    $"{resident}: what the page is sent adds up");
+            }
+
+            using JsonDocument memories = JsonDocument.Parse(bridge.Memories(resident));
+            Check.Same(string.Join("|", sim.Memories(resident).Select(one =>
+                    $"{one.Id},{one.Resident},{one.Year},{one.Event},{one.Type},{one.Victim},{one.About},{one.Strength},{one.Secondhand},{one.MadeRight},{one.Loyalty},{one.Line}")),
+                string.Join("|", memories.RootElement.EnumerateArray().Select(one =>
+                    $"{one.GetProperty("id").GetString()},{one.GetProperty("resident").GetString()},{one.GetProperty("year").GetInt32()},{one.GetProperty("event").GetString()},"
+                    + $"{one.GetProperty("type").GetString()},{one.GetProperty("victim").GetString()},{one.GetProperty("about").GetString()},{one.GetProperty("strength").GetInt32()},"
+                    + $"{one.GetProperty("secondhand").GetBoolean()},{one.GetProperty("madeRight").GetBoolean()},{one.GetProperty("loyalty").GetInt32()},{one.GetProperty("line").GetString()}")),
+                $"{resident}: every memory");
+        }
+        Check.That(sim.Residents().Sum(resident => sim.Memories(resident.Id).Count) > 0, "the winter compared here left memories to compare");
 
         using JsonDocument replay = JsonDocument.Parse(bridge.Replay(text));
         Check.That(replay.RootElement.GetProperty("matches").GetBoolean(), "the bridge's replay of its own record matches");
@@ -93,6 +125,8 @@ public static class BridgeTests
         {
             ("Scenarios", bridge.Scenarios), ("Run", bridge.Run), ("Settlement", bridge.Settlement), ("Households", bridge.Households),
             ("Residents", bridge.Residents), ("Forecast", bridge.Forecast), ("WinterReport", bridge.WinterReport), ("RunRecord", bridge.RunRecord),
+            ("Why of a resident", () => bridge.Why("r5")), ("Why of the Keeper", () => bridge.Why("r1")), ("Why of nobody", () => bridge.Why("r0")),
+            ("Memories of a resident", () => bridge.Memories("r5")), ("Memories of nobody", () => bridge.Memories("r0")),
         };
         foreach ((string name, Func<string> read) in readouts)
         {

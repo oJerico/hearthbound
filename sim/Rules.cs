@@ -1,13 +1,13 @@
 namespace InheritTheWinter.Sim;
 
 /// <summary>
-/// The numbers behind the winter. Every one is a whole number. Change any of them and <see cref="Version"/>
-/// goes up, because an old run record would no longer replay to the same result.
+/// The numbers behind the winter and behind loyalty. Every one is a whole number. Change any of them and
+/// <see cref="Version"/> goes up, because an old run record would no longer replay to the same result.
 /// </summary>
 internal static class Rules
 {
     /// <summary>Goes up with every change that can alter an outcome.</summary>
-    public const string Version = "1";
+    public const string Version = "2";
 
     /// <summary>A resident this young or younger is frail.</summary>
     public const int FrailChildAge = 5;
@@ -60,6 +60,44 @@ internal static class Rules
         HeatPoints(level, frail) + FrailtyRisk(frail) + FurnaceFaultRisk(apprenticePlaceFilled);
 
     public static int HarmDays(int risk, int draw) => HarmBaseDays + (risk - draw);
+
+    // ------------------------------------------------------------------ loyalty
+
+    /// <summary>Loyalty runs from this.</summary>
+    public const int LeastLoyalty = 0;
+
+    /// <summary>Loyalty runs to this.</summary>
+    public const int MostLoyalty = 100;
+
+    /// <summary>The strength of a memory just formed at first hand. A memory's loyalty is counted in hundredths of this.</summary>
+    public const int FullStrength = 100;
+
+    /// <summary>Loyalty lost for each heat level a household had below the best-treated household.</summary>
+    public const int BestTreatedPoints = 3;
+
+    /// <summary>Loyalty lost for each heat level a household had below the Keeper's own, and gained for each level above it.</summary>
+    public const int KeepersOwnPoints = 3;
+
+    /// <summary>
+    /// Loyalty lost for each heat level below what a household expected, and gained for each level above it.
+    /// It is the smallest of the three, because unfairness counts more than discomfort (docs/DESIGN.md section 3).
+    /// </summary>
+    public const int ExpectationPoints = 2;
+
+    /// <summary>Expectations stop rising here: nobody comes to expect a warm place.</summary>
+    public const Heat MostExpected = Heat.Adequate;
+
+    /// <summary>What a household expects after the winter it last had.</summary>
+    public static Heat Expected(Heat lastWinter) => lastWinter > MostExpected ? MostExpected : lastWinter;
+
+    /// <summary>How many levels one heat level stands above another. Below zero means it stands below.</summary>
+    public static int LevelsAbove(Heat level, Heat other) => (int)level - (int)other;
+
+    /// <summary>
+    /// What a memory adds to its holder's loyalty now: its type's loyalty in proportion to its strength, with any
+    /// part of a point dropped. A memory that was made right stays and adds nothing.
+    /// </summary>
+    public static int MemoryLoyalty(int weight, int strength, bool madeRight) => madeRight ? 0 : weight * strength / FullStrength;
 }
 
 /// <summary>

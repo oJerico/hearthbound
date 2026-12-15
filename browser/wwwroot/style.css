@@ -129,6 +129,26 @@ code { font: 13px monospace; color: var(--text) }
 .divider { margin-top: 12px; color: var(--soft) }
 .level-name { text-transform: capitalize }
 
+/* Loyalty after the winter: one fold for each resident, with the sum behind their loyalty inside */
+.loyalty { display: grid; gap: 8px }
+.why { border-top: 1px solid var(--rule); padding-top: 8px }
+.why summary { display: grid; grid-template-columns: .8em minmax(0, 1fr) 4.9em 4.4em; align-items: baseline; gap: 0 10px; list-style: none; font-size: 18px; min-height: 38px }
+.why summary::-webkit-details-marker { display: none }
+.why summary::before { content: '▸'; color: var(--muted); font: 14px system-ui }
+.why[open] summary::before { content: '▾' }
+.why summary b { font-weight: normal }
+.why summary span { font: 15px/1.5 system-ui, sans-serif; color: var(--soft); font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap }
+.why summary .moved { font-weight: 650; color: var(--muted) }
+.why.move-down .moved { color: var(--bad) }
+.why.move-up .moved { color: var(--good) }
+.why > .line { margin: 6px 0 8px }
+.sums { width: 100%; max-width: 75ch }
+.sums td { padding-top: 6px; padding-bottom: 6px; border-top: 1px solid #30445280 }
+.sums td b { display: block; font-size: 12px; letter-spacing: .12em; font-weight: 650; text-transform: uppercase; color: var(--muted) }
+.sums td span { display: block }
+.sums td small { display: block; font-size: 13px; color: var(--muted) }
+.sums td:last-child { font-size: 17px; color: var(--text); padding-left: 14px }
+
 /* The people and the record */
 summary { cursor: pointer; font: normal 19px/1.3 Georgia, serif; padding: 2px 0 }
 .people ul { display: grid; gap: 14px 28px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); margin-top: 14px }
@@ -149,4 +169,5 @@ footer { width: min(100% - 2 * max(16px, 4vw), 1120px); margin: 8px auto 0; padd
   .label { font-size: 10px }
   .act .primary, .again > button, .begin .primary { width: 100% }
   .act, .again { justify-items: stretch; width: 100% }
+  .why summary { font-size: 17px; gap: 0 8px }
 }

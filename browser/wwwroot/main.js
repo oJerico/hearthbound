@@ -10,7 +10,7 @@ let sim;                 // the C# exports, once the runtime has loaded
 let seedText = '1';      // what the seed box holds on the start screen
 let refusal = null;      // the last rejected command: { where, line }
 let copied = false;
-const unfolded = { people: false, record: false };   // which fold-out panels are open
+const unfolded = { people: false, record: false, why: {} };   // which fold-out panels are open
 
 // ---------------------------------------------------------------- loading
 
@@ -131,7 +131,10 @@ function begin(scenario, seed = seedText.trim()) {
         return;
     }
     seedText = String(Number(seed));
-    if (send('start', 'StartRun', scenario, Number(seed))) window.scrollTo(0, 0);
+    if (send('start', 'StartRun', scenario, Number(seed))) {
+        unfolded.why = {};
+        window.scrollTo(0, 0);
+    }
 }
 
 // ---------------------------------------------------------------- a run
@@ -282,8 +285,9 @@ function afterWinter(view) {
                 ? el('p', { class: 'fact' }, el('span', { class: 'key', text: 'Unharmed' }), report.unharmed.map(id => view.person(id).name).join(', '))
                 : null),
         el('section', { class: 'harms' }, report.harms.map(harm => harmCard(view, harm))),
+        loyalty(view),
         el('section', { class: 'panel act' },
-            el('p', { class: 'line', text: 'The Reckoning, where the residents answer for this winter, is built in Part 2. This run ends here.' }),
+            el('p', { class: 'line', text: 'The Reckoning, where the residents answer for this winter, is not built yet. This run ends here.' }),
             el('div', { class: 'again' },
                 el('button', { class: 'primary', id: 'again', 'data-key': 'again', text: 'Same winter, choose again', onclick: () => begin(run.scenario, String(run.seed)) }),
                 el('button', { class: 'choice', id: 'new-winter', 'data-key': 'new-winter', text: 'A different winter', onclick: () => begin(run.scenario, String(Math.floor(Math.random() * 1000000))) })),
@@ -324,6 +328,59 @@ function harmCard(view, harm) {
         el('p', { class: 'line verdict', 'data-avoidability': harm.avoidability, text: harm.avoidabilityLine }),
         harm.warnings.length ? el('h4', { text: 'What the forecast warned' }) : null,
         warnings(harm.warnings));
+}
+
+// ---------------------------------------------------------------- loyalty, and why
+
+// One fold for each resident who has a loyalty to the Keeper. Inside is the simulation's own sum: every part
+// with its amount, and the total they add up to.
+function loyalty(view) {
+    return el('section', { class: 'panel loyalty', id: 'loyalty' },
+        el('h3', { text: 'Loyalty after the winter' }),
+        el('p', { class: 'hint', text: 'Open anyone to read why their loyalty to the Keeper stands where it does.' }),
+        view.residents.filter(person => person.loyalty !== null).map(person => whyFold(view, person)));
+}
+
+function whyFold(view, person) {
+    const why = read('Why', person.id);
+    const memories = read('Memories', person.id);
+    const moved = why.moved === 0 ? 'No change' : (why.moved < 0 ? 'Down ' : 'Up ') + Math.abs(why.moved);
+    return el('details', {
+        class: 'why move-' + (why.moved < 0 ? 'down' : why.moved > 0 ? 'up' : 'level'), 'data-why': person.id,
+        open: unfolded.why[person.id], ontoggle: event => { unfolded.why[person.id] = event.target.open; },
+    },
+        el('summary', { 'data-key': 'why-' + person.id },
+            el('b', { text: person.name }),
+            el('span', { class: 'total', text: why.total + ' of 100' }),
+            el('span', { class: 'moved', text: moved })),
+        el('p', { class: 'line', text: why.line }),
+        el('table', { class: 'causes sums' },
+            el('tbody', {},
+                why.contributions.map(part => el('tr', { 'data-source': part.source },
+                    el('td', {},
+                        el('b', { text: part.sourceName }),
+                        el('span', { text: part.line }),
+                        memoryFacts(view, memories.find(memory => memory.id === part.memory))),
+                    el('td', { 'data-amount': String(part.amount), text: signed(part) }))),
+                el('tr', { class: 'sum' },
+                    el('td', { text: 'Loyalty now' }),
+                    el('td', { 'data-total': String(why.total), text: String(why.total) })))));
+}
+
+// Where the resident stood is a plain number. Everything since is shown as what it added or took away.
+function signed(part) {
+    if (part.source === 'standing' || part.amount === 0) return String(part.amount);
+    return (part.amount < 0 ? '−' : '+') + Math.abs(part.amount);
+}
+
+function memoryFacts(view, memory) {
+    if (!memory) return null;
+    const facts = ['Strength ' + memory.strength + ' of 100'];
+    if (memory.about) facts.push('Held against ' + view.person(memory.about).name);
+    else facts.push('Held against nobody');
+    if (memory.secondhand) facts.push('Secondhand');
+    if (memory.madeRight) facts.push('Made right');
+    return el('small', { text: facts.join(' · ') });
 }
 
 // ---------------------------------------------------------------- the people and the record

@@ -183,7 +183,7 @@ public static class GroundRuleTests
         string shuffled = string.Join("\n", lines.Where(line => !line.Contains("\"id\": \"r") && !line.Contains("\"id\": \"h")))
             .Replace("\"households\": [", "\"households\": [\n" + string.Join(",\n", households))
             .Replace("\"residents\": [", "\"residents\": [\n" + string.Join(",\n", residents));
-        var files = GameData.BuiltInFiles().Where(file => file.Name == "data/templates.json").ToList();
+        List<(string Name, string Text)> files = Play.FilesWithoutScenarios();
         files.Add(("data/scenarios/town.json", shuffled));
         var sim = new Simulation(GameData.FromFiles(files));
         Play.Accepted(sim.StartRun("town", 1), "StartRun");
@@ -303,6 +303,10 @@ public static class GroundRuleTests
         string first = Play.Readouts(sim);
         // Again, in another order, and some of them several times.
         sim.WinterReport();
+        sim.Memories("r7");
+        sim.Why("r8");
+        sim.Why("r7");
+        sim.Why("r7");
         sim.Forecast();
         sim.Forecast();
         sim.RunRecord();

@@ -79,6 +79,76 @@ internal static class Describe
             Warnings(state, text, harm.Warnings));
     }
 
+    public static WhyReadout Why(State state, Templates text, ResidentState resident)
+    {
+        if (!Bonds.HasLoyalty(state, resident))
+        {
+            return new WhyReadout(true, resident.Id, false, 0, 0, 0, text.Line("why.keeper", ("name", resident.Name)), Array.Empty<ContributionReadout>());
+        }
+
+        int standing = resident.StartingLoyalty!.Value;
+        int total = 0;
+        var contributions = new List<ContributionReadout>();
+        foreach (Bonds.Share share in Bonds.Shares(state, resident))
+        {
+            total += share.Amount;
+            contributions.Add(new ContributionReadout(
+                share.Source, text.Fill("source." + share.Source), share.Kind, share.Event, share.Year,
+                share.Memory?.Id ?? "", share.Amount, ShareLine(state, text, resident, share)));
+        }
+
+        int moved = total - standing;
+        string line = text.Line(moved < 0 ? "why.summary.down" : moved > 0 ? "why.summary.up" : "why.summary.level",
+            ("name", resident.Name), ("total", Digits.Of(total)), ("change", Digits.Of(Math.Abs(moved))),
+            ("before", Digits.Of(standing)), ("year", Digits.Of(state.Scenario.Year)));
+        return new WhyReadout(true, resident.Id, true, standing, total, moved, line, contributions);
+    }
+
+    public static List<MemoryReadout> Memories(State state, Templates text, ResidentState resident)
+    {
+        var shown = new List<MemoryReadout>();
+        foreach (MemoryFact memory in state.Memories)
+        {
+            if (memory.Holder != resident.Id) continue;
+            shown.Add(new MemoryReadout(
+                memory.Id, memory.Holder, memory.Year, memory.Event, memory.Type, memory.Victim, memory.About,
+                memory.Strength, memory.Secondhand, memory.MadeRight,
+                Rules.MemoryLoyalty(memory.Weight, memory.Strength, memory.MadeRight), Memory(state, text, memory)));
+        }
+        return shown;
+    }
+
+    /// <summary>What a memory says. Every memory in Step 0 so far is of a harm, and says what the harm record holds.</summary>
+    private static string Memory(State state, Templates text, MemoryFact memory)
+    {
+        HarmFact harm = state.Harm(memory.Event)!;
+        return text.Line("memory." + memory.Type,
+            ("name", state.Resident(memory.Holder)!.Name), ("victim", state.Resident(memory.Victim)!.Name),
+            ("harm", text.Fill("harm.kind." + harm.Kind)), ("days", Digits.Of(harm.Days)), ("year", Digits.Of(memory.Year)));
+    }
+
+    private static string ShareLine(State state, Templates text, ResidentState resident, Bonds.Share share)
+    {
+        if (share.Memory is MemoryFact memory) return Memory(state, text, memory);
+        if (share.Change is LoyaltyFact change)
+        {
+            string household = HouseholdName(text, state.Household(change.Household)!);
+            string kept = text.Fill("level.kept." + Names.Of(change.Level));
+            string year = Digits.Of(change.Year);
+            if (change.Source == Bonds.Expectation)
+            {
+                return text.Line("why.expectation", ("household", household), ("kept", kept),
+                    ("expected", text.Fill("level.expected." + Names.Of(change.OtherLevel))), ("year", year));
+            }
+            return text.Line("why.comparison." + change.Kind, ("household", household), ("kept", kept),
+                ("other", HouseholdName(text, state.Household(change.Other)!)),
+                ("otherKept", text.Fill("level.kept." + Names.Of(change.OtherLevel))), ("year", year));
+        }
+        return share.Source == Bonds.Limit
+            ? text.Line("why.limit", ("least", Digits.Of(Rules.LeastLoyalty)), ("most", Digits.Of(Rules.MostLoyalty)))
+            : text.Line("why.standing", ("name", resident.Name), ("year", Digits.Of(share.Year)), ("loyalty", Digits.Of(share.Amount)));
+    }
+
     private static List<CauseReadout> Causes(Templates text, IReadOnlyList<CauseFact> causes)
     {
         var shown = new List<CauseReadout>(causes.Count);

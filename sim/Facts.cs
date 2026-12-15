@@ -38,3 +38,27 @@ internal sealed record HarmFact(
     string Event, string Resident, string Kind, int Days, int Risk, int Draw,
     IReadOnlyList<CauseFact> Causes, IReadOnlyList<LinkFact> Links, string Avoidability,
     IReadOnlyList<WarningFact> Warnings);
+
+/// <summary>
+/// The allocation fixed at one Sealing. It is the player's decision behind that winter's comparisons between
+/// households, so it is an event with an ID like any other.
+/// </summary>
+internal sealed record SealingFact(string Event, int Year);
+
+/// <summary>
+/// One memory one resident holds of one event. <see cref="Victim"/> is whom the event befell. <see cref="About"/>
+/// is the person it is held against, and is empty when the holder blames nobody. <see cref="Weight"/> is the loyalty
+/// its type carries at full strength, kept here so the memory still counts the same if the data is retuned later.
+/// </summary>
+internal sealed record MemoryFact(
+    string Id, string Holder, string Type, int Year, string Event, string Victim, string About,
+    int Weight, int Strength, bool Secondhand, bool MadeRight);
+
+/// <summary>
+/// A change to one resident's loyalty that is not a memory: how their household's winter compared with another
+/// household's, or with what they expected. <see cref="Other"/> is the household compared with and is empty for an
+/// expectation, where <see cref="OtherLevel"/> is the level they expected.
+/// </summary>
+internal sealed record LoyaltyFact(
+    string Resident, string Source, string Kind, string Event, int Year, int Amount,
+    string Household, Heat Level, string Other, Heat OtherLevel);

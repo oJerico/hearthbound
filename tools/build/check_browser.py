@@ -50,6 +50,28 @@ def read_report(page):
     return harms.count()
 
 
+def read_loyalty(page):
+    """Open every resident after the winter: the amounts in each Why panel must add up to the loyalty it shows."""
+    folds = page.locator("[data-why]")
+    assert folds.count() > 0, "No resident has a Why panel after the winter"
+    moved = 0
+    for at in range(folds.count()):
+        fold = folds.nth(at)
+        who = fold.get_attribute("data-why")
+        fold.locator("summary").click()
+        expect(fold.locator("table.sums")).to_be_visible()
+        amounts = [int(cell.get_attribute("data-amount")) for cell in fold.locator("[data-amount]").all()]
+        total = int(fold.locator("[data-total]").get_attribute("data-total"))
+        assert amounts and sum(amounts) == total, f"The Why panel of {who} does not add up: {amounts} against {total}"
+        assert 0 <= total <= 100, f"The loyalty of {who} is outside 0 to 100: {total}"
+        for row in fold.locator("tr[data-source]").all():
+            assert row.locator("td span").inner_text().strip().endswith("."), f"A part of {who}'s loyalty has no finished line"
+        moved += total != amounts[0]
+    assert moved > 0, "The golden winter moved nobody's loyalty"
+    fits(page, "the Why panels open")
+    return folds.count(), moved
+
+
 with sync_playwright() as playwright:
     browser = playwright.chromium.launch(
         executable_path=shutil.which("chromium") or shutil.which("google-chrome")
@@ -79,6 +101,7 @@ with sync_playwright() as playwright:
             tap(page, name, args)
             fits(page, "after " + name)
         harms = read_report(page)
+        people, moved = read_loyalty(page)
         record = page.locator("#record").input_value().replace("\r", "").strip()
         assert record == golden, "The page's run record differs from the golden run:\n" + record
         if os.getenv("SCREENSHOTS"):
@@ -98,8 +121,9 @@ with sync_playwright() as playwright:
         page.locator("#seal").click()
         page.locator("#winter").click()
         read_report(page)
+        read_loyalty(page)
         print(f"{width}px: build {build}, {revision[:7]}, golden run matched with {harms} harms explained, "
-              "offline rerun passed")
+              f"{people} Why panels added up and {moved} loyalties moved, offline rerun passed")
         page.close()
 
     # A static page or a JS fallback must not pass with the C# library missing.
