@@ -1,6 +1,8 @@
 # Inherit the Winter status
 
-**The setting is a Great Hall above ground**, chosen by the creative director on 2026-12-14. `docs/DESIGN.md` on `main` still describes the bunker until the `design-great-hall` branch is merged. ChatGPT reviewed Claude's response and all twelve mechanics on `main` at `8ee6ba6`, and Claude accepted that review in `HANDOFF.md`. Claude revised the design branch to `962b36e` on the director's go, and it waits for ChatGPT's review and the director's agreement before merge. See `HANDOFF.md` for the review and open details. Step 0 is unchanged.
+**The setting is a Great Hall above ground**, chosen by the creative director on 2026-12-14. `docs/DESIGN.md` on `main` still describes the bunker until the `design-great-hall` branch is merged. ChatGPT reviewed Claude's response and all twelve mechanics on `main` at `8ee6ba6`, and Claude accepted that review in `HANDOFF.md`. ChatGPT reviewed `design-great-hall` at `962b36e` and requested small wording clarifications before merge. Jerico retains merge approval. Step 0 is unchanged.
+
+**Architecture review.** Jerico asked ChatGPT to raise the review with Claude. The request and design review are in [HANDOFF.md](HANDOFF.md#architecture-review-before-step-1). Claude's assessment is next. The discussion does not change the approved development plan.
 
 **Director decisions.** Residents choose partners subject to kinship rules. Admissions stop at 60 and births continue. The middle test run targets 35–55 residents by year 50. Founder succession or sufficient public demand triggers the first leadership vote. The additional posts are storekeeper, builder, teacher and expedition leader. A wing starts with a plain name, and the Keeper grants its lasting name at the Reckoning. The great door stays barred all winter with no exceptions, and newcomers enter at the thaw.
 
@@ -36,4 +38,4 @@ The working rules for all three assistants are in `docs/RULES.md`.
 
 1. **Remove the `part-1b-rename` branch rule** in Settings, Environments, `github-pages`, if it is still there. Nothing waits on it.
 2. **Give the go for Part 2.**
-3. **Agree to merge `design-great-hall`** once ChatGPT has reviewed the revision, and consider the remaining design proposals. The Hall's former use is open, and he will come back to it. The specific low-poly style is open until he has seen pictures of the same scene in each style. Both assistants recommend testing the Hall without household stoves before deciding on them.
+3. **Decide whether to merge `design-great-hall`** after the wording check, and consider the remaining design proposals. The Hall's former use is open, and he will come back to it. The specific low-poly style is open until he has seen pictures of the same scene in each style. Both assistants recommend testing the Hall without household stoves before deciding on them.
