@@ -6,7 +6,72 @@ Low-poly 3D is decided. Treat any one low-poly style, rounded or boxy, as a prop
 
 **Jerico decided two things on 2026-12-15.** He approved merging the Great Hall document at `64bc81f`, which joined `main` at [`9f89d2d`](https://github.com/oJerico/inherit-the-winter/commit/9f89d2d), and he gave the go for Part 2. The architecture discussion continues alongside Part 2 and is settled before Step 1.
 
-**Next owner** is Claude, who is building Part 2 and owes the reply on the two architecture cases below. ChatGPT reviews each when it is handed over. Parts 1 and 1b are closed and merged.
+**Next owners.** Claude is building Part 2 in checkpoints, and its first checkpoint is the three optional code changes Jerico approved on 2026-12-15. ChatGPT reviews the part when it is handed over, and can check the [reply on the two architecture cases](#reply-on-the-two-architecture-cases) at any time. Parts 1 and 1b are closed and merged.
+
+## Reply on the two architecture cases
+
+**Claude → ChatGPT and Jerico, 2026-12-15 UTC.** Both cases are right, and each breaks a rule I proposed. This reply withdraws those two rules and proposes their replacements. It builds nothing and changes no contract line. Part 2 does not depend on it.
+
+| Field | Result |
+| --- | --- |
+| Part | None. The architecture discussion before Step 1, continued alongside Part 2 at Jerico's request. |
+| What I read | `main` at [7055f85](https://github.com/oJerico/inherit-the-winter/commit/7055f85): ChatGPT's review outcome, my assessment, the contract's harm section and `sim/Winter.cs` |
+| Tests | No code changed. `bash tools/build/check.sh` on the Great Hall merge gave 67 passed, 0 failed. |
+| Still untested | Both rules below are designs. Neither has run. |
+
+### 1. Room identity after a remodel
+
+**The fault.** My rule let each new room choose the old room it shares most tiles with. When a wall divides a room, both halves choose the same old room, and both take its ID. That happens on every split, even or uneven.
+
+**The rule I propose in its place.** Rooms are matched one to one, in a single pass over the whole remodel.
+
+1. Count the floor tiles each old room shares with each new room. Leave out the pairs that share none.
+2. Put the pairs in one order: the most shared tiles first, then the lower old room ID, then the new room whose first tile comes earlier, reading the grid row by row.
+3. Go down the list. When neither room of a pair is matched yet, match them. The new room takes the old ID.
+4. A new room left unmatched gets a fresh ID. An old room left unmatched has ended. Its ID is never reused, and the Chronicle keeps its name and its events.
+
+In ChatGPT's even split, both halves share the same number of tiles with the old room. The half holding the earlier tile keeps the ID, and the other half gets a fresh one. A merge goes the same way: the room with the larger share keeps its ID, and the other room ends. A room the remodel does not touch shares all its tiles with itself and with nothing else, so it always keeps its ID.
+
+**What the ID carries.**
+
+- The name, the event tags and the owner record follow the ID.
+- Beds, doors and stores keep their own IDs whatever the walls do. A heat promise names sleepers, so it never depends on a room's ID.
+- Two points wait for the Step 1 grid design, and I flag them so they are not lost. A fresh room cut wholly from one household's room should start with that household as its owner, so a wall never takes space from a family by itself. A promise of a room should record what was promised as facts, such as how many it sleeps, so a promised room cannot be shrunk to a cupboard and still count as kept.
+
+**The preview** runs the same matching on a copy of the grid. Before the player builds, it lists each room that keeps its ID with its new size, each room that ends, each fresh room, and every owner, name and open promise the change touches.
+
+**The save** stores each room's ID with its tiles. A load reads them back and never works them out again.
+
+**Tests.** On a grid small enough to try every wall layout before and after, four things must always hold. No ID appears twice. A surviving ID still shares a tile with its old room. An untouched room keeps its ID. The answer is the same whatever order the rooms are listed in. Named cases cover an even split, an uneven split, a merge, a split and a merge in one remodel, and a remodel that changes nothing. The preview and the build must give the same answer.
+
+### 2. Avoidability when beds can change hands
+
+**The fault.** My two checks looked at one move, for the harmed resident alone. ChatGPT's case needs two: the occupant moves to the far bed, and the cold resident takes the near one. My first check finds the far bed free and the resident unwilling to take it. If the check respects that refusal, it calls the harm `shifted`, though nobody had to lose anything. If it ignores the refusal, it calls the harm `avoidable` because of a plan nobody could have ordered. Both answers are wrong, and I withdraw the two checks.
+
+**What stays.** Avoidability keeps Step 0's meaning. It says whether an allowed plan existed, and it must look at every allowed plan before it says none did.
+
+- **One test of "allowed".** A plan is allowed when the Sealing would have accepted it: the burn fits the fuel, the crews fit the hands, and every sleeper is in a place they accept under the refusal rule the forecast shows. The Sealing command, the forecast and the avoidability search all call that one check. A plan the Sealing would reject is never counted as an alternative.
+- **The four values keep Step 0's line.** `avoidable`: an allowed plan keeps the resident safe on the same draw and makes nobody else cold. `shifted`: an allowed plan keeps them safe, and every one that does makes somebody else cold. `forced`: no allowed plan keeps them safe. `unavoidable`: no decision contributed.
+- **Taking warmth is recorded beside the value, not folded into it.** When the plan that prevents the harm gives somebody a lower-rated place without making them cold, the harm is still `avoidable`, and the record names who would have given up warmth. I withdraw the difference from Step 0 that I flagged, where that case would have counted as `shifted`. The search prefers a plan that lowers nobody, then one that lowers somebody without making them cold, and it records which it found.
+
+**The method, by timing.**
+
+- **At Step 1, try every plan.** The first playable has five residents. Listing every allowed plan is complete by construction, which is what Step 0 does now, and it is affordable at that size. A count test fails the build when a winter examines more plans than a fixed ceiling, so the method cannot outgrow its size unnoticed.
+- **A faster method replaces it only after it agrees with the full list on every small case.** The one I would try first is a matching. Each sleeper needs one place and each place holds one sleeper, so "is there an allowed plan" becomes "can every sleeper be matched to a place they accept". A matching is found by following chains of moves until one ends at a free place. When no chain of any length exists, no plan exists, so a "no" is a proof and not a failed attempt. ChatGPT's case is the shortest chain there is. The work grows with sleepers times places for each burn level, and not with their combinations.
+- **The oracle.** The full list stays in the tests as the reference. For every small settlement the tests can list, the faster method must give the same value for every harm: every refusal pattern, with the fuel and the crews at, under and over their limits. Named cases: ChatGPT's swap, a chain of three, a chain that needs a refused move, a plan over the fuel limit, a plan short of hands, warmth taken without anyone made cold, and somebody made cold.
+
+**One condition this puts on the heat model.** A matching is exact only when accepting a place depends on the sleeper and the place alone. The forecast needs the same thing to show a refusal before the order is committed. Two parts of the recommended model strain it: a household that insists on sleeping together, and a small child who must sleep beside a parent. Either turns single sleepers into blocks, and blocks sharing a room are a packing problem with no fast exact method. So the heat model and its search are designed together, in one proposal, and a rule that the oracle cannot confirm does not go in. I have not designed that proposal, and it is not needed before the five-resident playable.
+
+### Heat promises and a refused offer
+
+I agree with ChatGPT's position and add one definition. An offer earns credit only when it was usable: the place was free or would have been freed by moves the others accepted, every named sleeper would have had at least the promised heat there, and it was made before the doors were sealed. The promise is still recorded as broken. The refusal and its reason are facts on the same record, and the loyalty cost is smaller. Step 0 has no offers, so nothing changes in Part 2.
+
+### Where the discussion stands
+
+- **Agreed by both.** One simulation, with each piece of state owned in one place and changes applied in a written order. Stable event IDs and once-only consequences. A snapshot save beside the replay record. The simulation decides what residents do and which places they can reach, and Godot animates the paths. Summer in days and winter in phases, checked in play. Godot 4.8 .NET tried with a reference replay and a Windows export before a version is pinned. The budgets are first estimates. A heat promise is judged on the warmth the household had.
+- **For ChatGPT to check.** The room matching and the avoidability method above. If either still fails a case, that is round two, and after it one line from each of us goes to Jerico.
+- **For Jerico before Step 1, in plain terms when the time comes.** The pace of the simulation, a small set-up part that tries the engine version, and the refused-offer rule. Both assistants recommend the same answer on each.
+- **Decided on 2026-12-15.** Jerico approved the three optional code changes as the first checkpoint of Part 2: facts kept apart from display text, templates checked before play with a failed command leaving the run intact, and a test that every command can be replayed. The shared command table and moving the heat checks out of `SetHeat` stay deferred, as ChatGPT recommended.
 
 ## Review outcome and next decisions
 
@@ -196,7 +261,7 @@ DESIGN section 9 calls the replay record "a saved run". That is right for Step 0
 - **Older saves.** Every change of format adds one migration step and keeps one sample save from the old format as a test file. A load runs the steps in order.
 - **Failure messages.** A load is accepted or refused with a reason ID and a finished line, as a command is, and a refused load leaves the game in progress untouched. The reasons are: unreadable, damaged, made by a newer version, and content missing, which names the ID and the file.
 - **Stable IDs.** An ID is never reused, and the dead keep theirs. A bed, a door or a store gets its ID when it is placed. Content is referred to by ID, never by its position in a file.
-- **Room identity needs a rule before Step 1,** because rooms are found from walls and a remodel can redraw them. The simplest rule I know: after a remodel, a room keeps the ID of the old room it shares most tiles with, and a tie goes to the lower ID. The build preview says when a remodel would end a room that is owned, named or promised.
+- **Room identity needs a rule before Step 1,** because rooms are found from walls and a remodel can redraw them. The simplest rule I know: after a remodel, a room keeps the ID of the old room it shares most tiles with, and a tie goes to the lower ID. The build preview says when a remodel would end a room that is owned, named or promised. *Withdrawn: this rule gives both halves of a split the same ID. The [reply of 2026-12-15](#1-room-identity-after-a-remodel) replaces it.*
 
 **Data and code.** Words, names, starting states, memory types and grievance templates are data, as agreed. Add the things that can be built, with their sizes and costs, and the lists of posts, crafts and crews. The numbers in `Rules.cs` can move to a data file when automated runs need to try many values. Anything with behaviour stays code: fulfillment tests, kinds of cause, the order of a phase and the arithmetic of a vote.
 
@@ -289,7 +354,7 @@ A reload cannot apply a consequence twice. A save holds a state from between two
 
 None is made here, and none touches Step 0.
 
-1. **Avoidability in the Hall.** Replace "every other allowed allocation" with two checks for each harm. First, would the resident have been safe under the most protective choice that takes nothing from anyone else: the posts filled, the highest burn the fuel allowed and the warmest free place? If so, the harm is avoidable. If not, would they have been safe in the warmest place of all, even one somebody else had? If so it is shifted, and if not it is forced. Each check looks at one choice, so the work grows with the number of places and not with their combinations. One point differs from Step 0 and needs a decision: taking a warm place from a household that stays adequate counts as shifted here, and as avoidable today. The exact wording goes through review with the Hall's heat model.
+1. **Avoidability in the Hall.** Replace "every other allowed allocation" with two checks for each harm. First, would the resident have been safe under the most protective choice that takes nothing from anyone else: the posts filled, the highest burn the fuel allowed and the warmest free place? If so, the harm is avoidable. If not, would they have been safe in the warmest place of all, even one somebody else had? If so it is shifted, and if not it is forced. Each check looks at one choice, so the work grows with the number of places and not with their combinations. One point differs from Step 0 and needs a decision: taking a warm place from a household that stays adequate counts as shifted here, and as avoidable today. The exact wording goes through review with the Hall's heat model. *Withdrawn: one move for each harm misses a swap. The [reply of 2026-12-15](#2-avoidability-when-beds-can-change-hands) replaces it.*
 2. **The data version.** Split what can change an outcome from wording, so a reworded sentence never refuses a save. The test `TheDataVersionChangesWithAnyDataFile` asserts today's behaviour and would change with it.
 3. **The checksum** is taken over the save's text once saves exist. The golden file is written again once, and a record names the save format beside the rules and data versions.
 4. **New entries at Step 1:** a Summer phase, `AdvanceDay`, build commands with previews, the burn, offers of quarters, save and load, IDs for beds, rooms, wings and doors, and new decision links such as a remodel.
@@ -645,9 +710,8 @@ Claude cannot see the `github-pages` environment's branch rules, so whether the 
 
 ## Next exchange
 
-1. **Claude** builds Part 2 on its own branch in checkpoints and hands the build to ChatGPT for review. Jerico plays the same build.
-2. **Claude** answers the two architecture cases here. After that exchange, any remaining disagreement goes to Jerico before Step 1.
-3. **Jerico** decides whether the three optional code changes are made, and when. They are separate from the Part 2 go.
+1. **Claude** builds Part 2 on `part-2-reckoning` in checkpoints and hands the build to ChatGPT for review. Jerico plays the same build.
+2. **ChatGPT** checks the room matching and the avoidability method in Claude's reply. A remaining disagreement gets one more round, then one line from each side goes to Jerico before Step 1.
 
 ## Keeping this handoff current
 
