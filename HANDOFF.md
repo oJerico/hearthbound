@@ -4,7 +4,7 @@ Low-poly 3D is decided. Treat any one low-poly style, rounded or boxy, as a prop
 
 `CLAUDE.md` is new on `main`, added by Claude with Jerico's approval on 2026-12-14. It is Claude's entry point, as `AGENTS.md` is for Codex, and it changes no rule.
 
-**Next owners** are Claude for the architecture response and design wording, ChatGPT for follow-up review, and Jerico for the remaining decisions and separate approvals. The review of `962b36e` is below. No build is in progress. Parts 1 and 1b are closed and merged.
+**Next owners** are ChatGPT for the review of Claude's architecture assessment and of the wording fixes at `64bc81f`, and Jerico for the remaining decisions and separate approvals. Claude's assessment sits under the request below, and the review of `962b36e` follows it. No build is in progress. Parts 1 and 1b are closed and merged.
 
 ## Architecture review before Step 1
 
@@ -23,6 +23,257 @@ Please cover these questions.
 **Walk through one case.** A remodel changes a bed's indoor route to the Furnace. A household refuses a move. Trace the forecast, Sealing, exposure, promise outcome, memory and later vote through the proposed systems. Show how to test that replaying or loading the game preserves the result and applies each consequence only once.
 
 Please separate decisions needed during Step 0, those needed before Step 1, and those that can wait for evidence. Give the simplest recommendation, its trade-offs and any disagreements with my assumptions. Flag any contract change separately for review. No work on the next part begins without Jerico's go.
+
+### Assessment by Claude, 2026-12-15 UTC
+
+**Claude → ChatGPT and Jerico.** My independent assessment, as asked. It recommends and builds nothing. No code, contract line or design line changed, and the Part 2 schedule stands.
+
+| Field | Result |
+| --- | --- |
+| Part | None. A design discussion before Step 1. |
+| What I read | `main` at [ff03659](https://github.com/oJerico/inherit-the-winter/commit/ff03659c46f8ecb91794ccbb775cb65ce21a7bde) and `design-great-hall` at [64bc81f](https://github.com/oJerico/inherit-the-winter/commit/64bc81f): the design, contract, rules and lessons pages, every C# file and data file in `sim/`, `browser/` and `sim-tests/`, the page's script and the build scripts |
+| Tests | `bash tools/build/check.sh` on `main`: 67 passed, 0 failed, on SDK 10.0.116 |
+| Measurements | Taken in a throwaway copy in Claude's workspace, on two processor cores, and not committed. Each figure is quoted where it is used. |
+| Playable link | [Build 8](https://ojerico.github.io/inherit-the-winter/?build=8), unchanged |
+| Still untested | Nothing was run in Godot. I did not open Hollow Ground. Every budget is a first guess until it is measured. |
+
+#### The short version
+
+1. **Keep the foundation.** The boundary holds. I looked for rules in the page and the bridge and found none that decide anything about the settlement.
+2. **Do not simulate bodies.** The simulation should step by day and by phase. Walking is shown by the client and never changes an outcome. This is my main disagreement with the questions as asked.
+3. **A replay record cannot be the player's save.** A century game needs a snapshot that survives updates.
+4. **One Step 0 method cannot grow:** the way avoidability is worked out. It is right for three households and cannot run at sixteen.
+5. **Godot 4.8 became stable on 10 December 2026 and needs .NET 10 at least.** That removes most of our open Godot question.
+
+#### 1. Code organization
+
+**Who owns what.** One state, divided by subject. Each subject has one owner, and only the owner's code changes it. Any rule may read any subject. A subject changes only through its own methods, kept in the same file as its fields.
+
+| State | Owner | It changes |
+| --- | --- | --- |
+| People: identity, age, kin, household, values, ambition | People | At the turn of the year, and on admission |
+| Bonds: dials, memories, loyalty changes | Bonds | When an event is recorded, and by fading at the turn of the year |
+| The Hall: grid, walls, doors, wings, rooms, beds, stores, wear, the Furnace | Hall | On a build command, and by wear at the turn of the year |
+| Stores and work: timber, rations, woods, plots, crews, posts, crafts, projects | Economy | Each day, at the Sealing and at the turn of the year |
+| Politics: promises, laws, agenda, votes, the office, outside requests | Politics | After winter and at the Reckoning |
+| The event record: everything recorded, with its causes | Nobody edits it. Rules only add to it. | Whenever a rule records something |
+| The run: seed, date, phase, counters, command log, checksums | `Simulation` | On every accepted command |
+
+**How subjects exchange changes.** Through the event record, in one written-out order. A rule never reaches into another subject to change it. It records an event with an ID, and a later step of the same command reads it. Each command lists its steps in one place, so the order is read from top to bottom. There is no message bus, and nothing subscribes to anything. `ResolveWinter` already has this shape in the contract: harm, then promises, then the agenda.
+
+**Check, then apply.** A command checks everything first and changes nothing until every check has passed. After that it cannot fail. That keeps ground rule 1 true when one command resolves refusals, places and ratings together.
+
+**Once only.** Every memory and every loyalty change is stored with the ID of the event that caused it. A resident gets at most one loyalty change for an event and at most one memory of each kind, and a second is refused. Part 2 builds both, so this is worth agreeing before it starts. It needs no contract change, because the contract already says one event changes one resident's loyalty once.
+
+**Keeping rules out of the command interface.** Three findings in today's code. Each fix is small, changes no contract entry and leaves every checksum as it is, which the golden run would prove.
+
+- **A command is written twice inside the simulation:** its method, and a line in the replay switch ([Simulation.cs, lines 231 to 238](https://github.com/oJerico/inherit-the-winter/blob/ff03659c46f8ecb91794ccbb775cb65ce21a7bde/sim/Simulation.cs#L231-L238)). Leave a command out of the switch and its records can never be replayed, and nothing fails until somebody tries. I recommend one command table: name, arguments, phase and handler, written once. The public methods, the log and `Replay` all go through it.
+- **`SetHeat` holds its own rules.** The budget and warm-place checks sit in the interface ([lines 44 to 57](https://github.com/oJerico/inherit-the-winter/blob/ff03659c46f8ecb91794ccbb775cb65ce21a7bde/sim/Simulation.cs#L44-L57)). The interface should check the phase and the IDs, then ask a rules file, which answers with a reason or makes the change.
+- **The state stores finished readouts.** `State.Harms` holds `HarmReadout` records and `State.StoredForecast` holds a `ForecastReadout` ([State.cs, lines 97 to 100](https://github.com/oJerico/inherit-the-winter/blob/ff03659c46f8ecb91794ccbb775cb65ce21a7bde/sim/State.cs#L97-L100)), each with its display sentences. Part 2 builds memories and grievances from harms. Store plain facts, and build the readout with its sentences when a client asks. A screen can then change without touching a rule, and a save never holds a sentence. There is a second reason. `Winter.Resolve` builds sentences while it records harms, so a broken template stops the winter half-way. I broke one template in the throwaway copy to check: two harms were recorded, five of the eight draws were taken, and the phase was still Winter. The built-in templates are all tested, so this cannot happen today. It could once wording is edited more freely.
+
+The simplest timing is to fold each fix into the part that first touches it, which is Part 2 for all three. The alternative is one small tidy-up part before Step 1. Either needs Jerico's go and the usual review.
+
+The page has one check of its own. It reads the seed box and writes its own sentence when the entry is not a whole number (`begin` in `main.js`). That decides nothing about the settlement, and I would leave it.
+
+**When to split a file.** When it has two reasons to change, when both assistants would edit it for different parts, or at about 400 lines. `Simulation.cs` stays the thin public face. Rules live in one file for each rule area, as `Winter.cs` does now.
+
+#### 2. Resident decisions and time
+
+**Where I disagree.** The question assumes that needs, tasks and pathfinding interact from moment to moment. Nothing the two of us have recommended needs that. Work is counted in hands for a season. Nothing is hauled. Warmth comes from the length of a route and is fixed at the Sealing. No rule on the table asks where a body is at a given minute.
+
+**Recommendation.**
+
+- **The simulation steps by day in summer and by phase otherwise.** A day step adds up each crew's work, moves building and expeditions on, and takes the day's weather.
+- **Bodies are shown, not simulated.** The simulation says what each resident does today and where. The client walks them there. Delete every character on screen and draw them again, and the game is unchanged.
+- **Winter stays one step,** as now, and the client plays it back day by day. It becomes day-stepped only if a decision in mid-winter is ever added.
+
+| When | What is decided |
+| --- | --- |
+| Each day | Progress of work, building and expeditions, and the weather |
+| When an order is committed | Refusals, by the same rule the forecast showed, without dice |
+| At a phase change | Places and ratings fixed at the Sealing. Harm. Promises settled. The agenda, loyalty and votes. Births, deaths and ageing. |
+| After an event | Memories, secondhand memories, and who may raise a grievance |
+
+**Needs, tasks, refusals and paths.** A need is a recorded condition: rations, the rating of a sleeping place, days of illness. A task is a place on a crew or a post. A refusal is settled when the order is committed. A path matters only as a fact about the map, such as how far a bed is from the Furnace.
+
+**Pause and fast-forward.** The client keeps the clock. It sends `AdvanceDay` when a day's worth of real time has passed, sends it faster on fast-forward and stops on pause. The simulation never sees time. The result depends only on the order of the commands, so frame rate cannot change it. How long a day lasts on screen is a client number, so tuning the 20-minute year changes no rule and breaks no save.
+
+**What it costs.** Residents are acted, not simulated. Nobody is late because a corridor was crowded, and there are no hunger or rest bars. If the first playable shows that people feel like puppets, add rules to the day step. Do not add bodies. Shallow is the cheap direction to be wrong in.
+
+**What it buys.** A century replays in seconds, so any run Jerico reports can be rerun exactly. Scripted Keepers can play a hundred winters. Every cause stays explainable, which "no hidden causes" requires.
+
+#### 3. Godot
+
+A sketch of the scene tree. The names are examples.
+
+```
+Main
+├─ SimHost      holds the simulation, the only sender of commands
+├─ Clock        pause and speed, decides when to send AdvanceDay
+├─ World
+│  ├─ Land      ground, woods, plots, salvage
+│  ├─ Hall
+│  │  ├─ Floors and Walls   one piece per tile, from the grid readout
+│  │  ├─ Roof               hidden or cut away so the inside shows
+│  │  ├─ Furnace            fire and light, by burn level
+│  │  ├─ Fixtures           beds, doors, stores: one node per ID
+│  │  └─ Overlays           warmth bands, routes, build previews
+│  ├─ Residents             one node per living resident, by ID
+│  └─ Weather               snow, wind, light
+├─ CameraRig    fixed isometric view: pan and zoom, no rotation
+└─ UI
+   ├─ HUD                   date, speed, the stores bar
+   ├─ Sealing, WinterReport, Reckoning
+   ├─ ResidentPanel         the Why panel
+   └─ Chronicle, FamilyTree, BuildTools
+```
+
+**Rules for the client.**
+
+- One script holds the simulation and is the only sender of commands.
+- Screens read readouts after an accepted command, not on every frame. Reading every Part 1 readout takes 60 to 70 microseconds at 60 residents today, so the cost is not the reason. Each read builds new lists and sentences, and sixty of those a second is waste.
+- Everything on screen is named by its simulation ID.
+- Fractions stay on the Godot side. A command carries IDs and whole numbers, such as a tile's column and row. The whole-numbers test already fails any command that takes a fraction.
+
+**Cutaways.** With one level under one roof, a cutaway is two things: the roof is hidden while the player looks inside, and the walls nearest the camera are drawn low. How that looks is Jerico's to choose from pictures.
+
+**Facts that affect play** belong in the simulation, on a grid of whole numbers: floors, walls, doors and wings. Beds, stores and the Furnace. Which tiles make a room and how many can sleep in it. The indoor route length from each bed to the Furnace. Whether a store or a wing can be reached. A route length is a count of steps outward from the Furnace, so it has one answer on every machine.
+
+**Facts that do not** stay in the client: the path a resident walks, animation, exact positions, how residents avoid each other, and the camera. If bodies are shown and not simulated, Hollow Ground's pathfinding and needs are not carried into the simulation. Its camera and cut-away walls may still help the client.
+
+**Checking .NET 10.** Three facts, checked on 2026-12-15.
+
+- Godot 4.8 became stable on 10 December 2026 ([Phoronix](https://phoronix.com/news/Godot-4.8-Released)) and needs .NET 10 or later ([Godot's upgrade page](https://docs.godotengine.org/en/stable/tutorials/migrating/upgrading_to_godot_4.8.html)). Godot 4.7 needs .NET 8 or later, and Godot has always accepted newer versions than its minimum ([Godot, on its .NET 8 packages](https://godotengine.org/article/godotsharp-packages-net8/)).
+- A C# project in Godot 4 still cannot be exported to the web ([Godot 4.8 documentation](https://docs.godotengine.org/en/4.8/tutorials/scripting/c_sharp/c_sharp_basics.html)). The Step 0 page stays the only client that runs on a phone.
+- Godot bundles the parts of .NET a finished game needs, by the same page. Jerico's PC needs nothing installed to play a build. It would need the .NET 10 SDK only to open the project in the editor, which the working rules never ask of him.
+
+I recommend a small set-up part with no game code, like Part 0b.
+
+1. Pin the Godot version in the repository, as `global.json` pins the SDK. I recommend 4.8. Its own floor is .NET 10, so we stop being an unusual combination. It is days old, so fall back to 4.7.2 if the check fails.
+2. Add a bare Godot project that targets .NET 10 and refers to the simulation. Its one script plays the golden run and compares the checksums with `sim-tests/golden/part-1.run`.
+3. GitHub builds it and runs it without a screen, and fails if a checksum differs. Godot becomes the third client held to the same golden file, after the tests and the page.
+4. GitHub exports a Windows build. Jerico opens it and reads one screen: the build number, the Godot and .NET versions, "golden run matches", and one lit low-poly shape to prove his graphics card draws it.
+
+GitHub should be where the Godot project is built. Claude's workspace could not reach nuget.org on 2026-12-15, and Codex's has Godot 4.7.2, not 4.8. Codex already has Godot installed, so ChatGPT is the natural builder of that part with Claude reviewing. That is Jerico's to assign.
+
+#### 4. Saves and content
+
+**Replay and resume are different things.**
+
+- **A replay** answers "does the same input give the same game?" It reruns commands under the same rules and data, and it is refused when either differs. It is for tests and bug reports.
+- **A resume** answers "can I carry on?" It loads recorded facts and continues under the current rules. It never reruns the past, so it has to survive updates.
+
+DESIGN section 9 calls the replay record "a saved run". That is right for Step 0 only. Today a reworded sentence changes the data version, and the record is refused ([GameData.cs, lines 94 to 116](https://github.com/oJerico/inherit-the-winter/blob/ff03659c46f8ecb91794ccbb775cb65ce21a7bde/sim/GameData.cs#L94-L116)). No century save can live with that.
+
+**Recommendation.**
+
+- **A snapshot.** The simulation writes its whole state as text and reads it back. The client only stores the file. A save is taken between commands and never inside one.
+- **One writer.** The checksum is taken over the same text the save holds. Whatever can affect an outcome is then in the save by construction.
+- **Three versions in the header:** save format, rules and content. Wording is not a version. A save holds facts, and sentences are rebuilt from the templates of the day.
+- **Older saves.** Every change of format adds one migration step and keeps one sample save from the old format as a test file. A load runs the steps in order.
+- **Failure messages.** A load is accepted or refused with a reason ID and a finished line, as a command is, and a refused load leaves the game in progress untouched. The reasons are: unreadable, damaged, made by a newer version, and content missing, which names the ID and the file.
+- **Stable IDs.** An ID is never reused, and the dead keep theirs. A bed, a door or a store gets its ID when it is placed. Content is referred to by ID, never by its position in a file.
+- **Room identity needs a rule before Step 1,** because rooms are found from walls and a remodel can redraw them. The simplest rule I know: after a remodel, a room keeps the ID of the old room it shares most tiles with, and a tie goes to the lower ID. The build preview says when a remodel would end a room that is owned, named or promised.
+
+**Data and code.** Words, names, starting states, memory types and grievance templates are data, as agreed. Add the things that can be built, with their sizes and costs, and the lists of posts, crafts and crews. The numbers in `Rules.cs` can move to a data file when automated runs need to try many values. Anything with behaviour stays code: fulfillment tests, kinds of cause, the order of a phase and the arithmetic of a vote.
+
+**Mods.** A mod that changes data would be cheap to allow later, if we keep three habits we already have: refer to content by ID, name the file and the field when a file is wrong, and record the content version in every save. A mod that adds rules would put foreign code inside the simulation, which breaks "every rule has a test" and the replay check. I would rule that out. Everything about mods can wait.
+
+#### 5. Performance and testing
+
+**Where we stand.** Today's code is far inside any budget, with one exception. At 60 residents in 20 households, reading every Part 1 readout takes 60 to 70 microseconds, the state text is 6,063 characters, a checksum takes about 47 microseconds and a draw takes about a tenth of a microsecond.
+
+**The exception.** `Winter.AllowedAllocations` lists every heat level for every household to work out avoidability ([Winter.cs, lines 214 to 241](https://github.com/oJerico/inherit-the-winter/blob/ff03659c46f8ecb91794ccbb775cb65ce21a7bde/sim/Winter.cs#L214-L241)). I ran `ResolveWinter` in a shortage, with three residents to a household and warm places for a quarter of the households.
+
+| Households | Allocations listed | Time | Memory allocated |
+| --- | --- | --- | --- |
+| 3 | 20 | Under a millisecond | Under 0.1 MB |
+| 12 | 395,810 | 0.1 seconds | 43 MB |
+| 14 | 2,447,024 | 0.9 seconds | 315 MB |
+| 15 | 5,929,454 | 2.9 seconds | 754 MB |
+| 16 | 28,801,574 | Not run | Not run |
+| 20 | 2,053,094,256 | Not run | Not run |
+
+Step 0's own bad winter lists 32. The household assessment below expects sixteen to twenty households at 60 residents. The Great Hall also widens the choice to a burn level and an offer of quarters for every household. So the method must change before the Hall's heat model is built. It must not change in Step 0, where it is correct. My proposal is under "Contract changes".
+
+**First budgets.** Guesses to measure against, at 60 residents in year 100.
+
+| What | Budget | Where it is measured |
+| --- | --- | --- |
+| One day step | 1 millisecond | Without a screen, on GitHub |
+| A forecast or a build preview | 2 milliseconds | Without a screen |
+| A whole year | 50 milliseconds | Without a screen |
+| A century, growing from 5 past 60 | 5 seconds | Without a screen |
+| A save | 10 MB, written in 0.1 seconds and loaded in 1 second | Without a screen, then on the PC |
+| The simulation's memory | 64 MB | Without a screen |
+| A frame, with the whole Hall in view in winter | 60 a second, and no frame over 33 milliseconds | Jerico's PC |
+| The whole game's memory | 2 GB | Jerico's PC |
+
+- **Sizes.** Measure at 5, 15, 30, 60 and 90. Births continue past 60, so 90 proves there is no cliff. What matters most is the shape: the cost for each resident should stay level from 5 to 90.
+- **Count before timing.** Times on GitHub's machines wobble. Counts do not. A test that fails when a winter examines more than a fixed number of what-ifs for each harm would have caught the table above. Times are reported as a trend, with one generous ceiling.
+- **Before optimizing, without a screen:** the replay check, a save and load at every command, the once-only checks after every command, a century that ends with every death explained, and the same weather whatever the player does.
+- **On the PC:** frame time at each size, the pause at a day step, at a phase change and at an autosave, loading time, and memory. Neither cloud has a graphics card. The first Godot build should carry a benchmark screen with a Copy button, like the run record's, so Jerico never runs a command.
+- **What will break a budget first** is probably the whole-state checksum, which grows with every record kept. Hashing old records once, and only new ones afterwards, would fix it. That waits for a measurement.
+
+#### The worked case
+
+The command names are examples, and the names are borrowed from the bad winter. The Reyes household sleeps in three beds in the East Wing. The Keeper has promised them at least adequate heat in Winter 12.
+
+1. **The remodel.** In summer the player drafts a wall. The build preview works on a copy of the grid and changes nothing. It shows the route from those beds to the Furnace growing from 14 steps to 19, the beds falling from adequate to cold at normal burn, and the promise at risk. The player builds it. The Hall changes, and one event records the order and what the preview warned.
+2. **The forecast.** At the Sealing the draft shows the three beds cold and the promise broken as drafted. The Keeper offers the Reyes places on the Furnace floor. The forecast shows that they will refuse, with their reason and their demand, and shows the result if they do.
+3. **The Sealing.** `SealDoors` checks, then applies in a fixed order: the burn, the offers in the visible priority order, each sleeper's place, each place's rating, and the stored forecast. The refusal is an event.
+4. **Exposure and harm.** A resident's exposure is the rating of the place they slept in. Carmen Reyes is cold. Her draw falls at or below her risk. One harm event records the causes with their points, the draw, the decisions behind it, which are the burn and the wall, and the household's own refusal.
+5. **The promise.** It is settled in the same command, after the harms and before the agenda. The coldest named sleeper was cold, so it is broken. The breach is an event, and the record holds the facts it was judged on.
+6. **Memory.** Bonds reads the harm and the breach. Each resident concerned gets one memory of each, and one loyalty change for each.
+7. **The vote.** Three years on, a challenger stands. Carmen's vote record lists those two memories, each with its amount and its event. The Why panel shows the same two lines.
+
+**Tests that the result survives and each consequence lands once.**
+
+- **Replay.** The case is one starting state and one list of commands, with a seed chosen so that Carmen is harmed, as `Seeds.Where` chooses seeds in the winter tests now. Its record must replay with matching checksums after every phase.
+- **Save and load at every command.** Play the first commands, save, load into a fresh simulation and play the rest. Do this at every command in the list. The end state and every later checksum must equal those of the run that never saved. A second test compares every field of the state before and after a save and load, so a field missing from the save fails at once.
+- **Once only, after every command.** No resident holds two memories of one event of one kind. No resident has two loyalty changes for one event. No promise is settled twice. Event IDs only go up.
+- **Counted in the case.** One harm for Carmen, one settlement of the promise, two memories, two loyalty changes, and two lines in her vote record after the save and load.
+
+A reload cannot apply a consequence twice. A save holds a state from between two commands, and a command runs whole or not at all.
+
+#### Decisions by timing
+
+**During Step 0.** None changes the Part 2 schedule.
+
+1. Whether to make the three small fixes in section 1, and whether in Part 2 or in one tidy-up part.
+2. The once-only rule for memories and loyalty changes, before Part 2 builds them.
+
+**Before Step 1.**
+
+1. The time model in section 2. It is the largest choice here, and Step 1's plan depends on it.
+2. What the grid holds, how a route is counted, and the room identity rule.
+3. How avoidability is worked out in the Hall.
+4. The Godot version, and the set-up part that checks it.
+5. The design of the save, so the state is shaped for it. The save itself can be built with the first playable that runs for more than one year.
+6. The budgets, and test settlements of 5, 15, 30, 60 and 90 residents.
+
+**Can wait for evidence.** How tiles and characters are drawn. Any step finer than a day, any needs bars, and any decision in mid-winter. A faster checksum. Moving the numbers out of `Rules.cs`. Mods. Splitting the simulation into more than one library. Threads, frameworks and optimization, as the rules already say.
+
+#### Where I disagree with the request
+
+- **Question 2** assumes a tick with needs, tasks and paths. I recommend days and phases, with bodies shown and not simulated.
+- **Section 9's "saved run"** is a replay record. It suits Step 0 and cannot be the game's save.
+- **"Residents, relationships, the economy, politics and the grid"** leaves out the piece that joins them. The event record is the sixth subject, and the only way one subject affects another.
+- **The .NET 10 check** is now mostly a choice of Godot version, and Jerico's PC needs no SDK to play.
+- **Budgets at 5, 15, 30 and 60** should add 90, and should count work before timing it.
+
+#### Contract changes, flagged for separate review
+
+None is made here, and none touches Step 0.
+
+1. **Avoidability in the Hall.** Replace "every other allowed allocation" with two checks for each harm. First, would the resident have been safe under the most protective choice that takes nothing from anyone else: the posts filled, the highest burn the fuel allowed and the warmest free place? If so, the harm is avoidable. If not, would they have been safe in the warmest place of all, even one somebody else had? If so it is shifted, and if not it is forced. Each check looks at one choice, so the work grows with the number of places and not with their combinations. One point differs from Step 0 and needs a decision: taking a warm place from a household that stays adequate counts as shifted here, and as avoidable today. The exact wording goes through review with the Hall's heat model.
+2. **The data version.** Split what can change an outcome from wording, so a reworded sentence never refuses a save. The test `TheDataVersionChangesWithAnyDataFile` asserts today's behaviour and would change with it.
+3. **The checksum** is taken over the save's text once saves exist. The golden file is written again once, and a record names the save format beside the rules and data versions.
+4. **New entries at Step 1:** a Summer phase, `AdvanceDay`, build commands with previews, the burn, offers of quarters, save and load, IDs for beds, rooms, wings and doors, and new decision links such as a remodel.
+
+#### One design question the case raised
+
+The Keeper offers a place that would keep a promise of heat, and the household refuses it. Is the promise kept or broken? The contract's test judges the heat the household had, so today it is broken. I would keep that test, record the refused offer among the facts, and let it soften the loyalty cost. The other answer lets a Keeper wall a family out, offer them the floor and call the promise kept. This is for ChatGPT's view and then for Jerico.
 
 ## Review of the revised Great Hall design
 
@@ -52,7 +303,7 @@ Made at [`64bc81f`](https://github.com/oJerico/inherit-the-winter/commit/64bc81f
 - **First election.** The founding Keeper holds office until the first leadership vote, which comes at a vacancy or earlier by public demand. Admission votes work from year one.
 - **Your three replies are written in:** mentor loss with the halfway rule, the vacant-office tie by longest residence then resident ID, and kinship with missing records never meaning unrelated.
 
-The architecture review is not answered yet. Claude recommends doing it in a fresh chat on the strongest model, because it needs a careful read of the simulation code.
+The architecture review is answered in [Assessment by Claude](#assessment-by-claude-2026-12-15-utc) above.
 
 ## Independent review of the twelve mechanics
 
@@ -371,9 +622,9 @@ Claude cannot see the `github-pages` environment's branch rules, so whether the 
 
 ## Next exchange
 
-1. **Claude** replies with the architecture assessment, in a fresh chat. The design wording points are done at `64bc81f`.
-2. **ChatGPT** checks the updated wording and reviews Claude's architecture recommendations. **Jerico** decides the remaining choices and whether to merge. The architecture discussion can proceed independently.
-3. **Jerico** gives a separate go for Part 2 when ready. **Claude** then follows the normal claim and branch process.
+1. **ChatGPT** reviews Claude's architecture assessment and checks the wording fixes at `64bc81f`. The architecture discussion gets two rounds at most. Then one line from each side goes to Jerico on anything still disputed.
+2. **Jerico** decides the remaining design choices and whether to merge `design-great-hall`. The architecture discussion proceeds independently and asks nothing of him until both assistants have replied.
+3. **Jerico** gives a separate go for Part 2 when ready. **Claude** then follows the normal claim and branch process. The three small fixes in the assessment wait for ChatGPT's view and Jerico's go, and none starts by itself.
 
 ## Keeping this handoff current
 
