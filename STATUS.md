@@ -32,6 +32,19 @@ Part 1 has one Sealing, one winter and a report of why each harm happened, with 
 | 5 | The second year and promise deadlines | ChatGPT | Not started |
 | 6 | Scripted Keepers and the automated report | ChatGPT | Not started |
 
+## Part 2 checkpoints
+
+Part 2 is built on the `part-2-reckoning` branch in four checkpoints. Each one waits for the creative director's go.
+
+| Checkpoint | What gets built | How it is checked | State |
+| --- | --- | --- | --- |
+| 1 | The three tidy-ups he approved on 2026-12-15: facts kept apart from display text, templates checked before play, and every command proven replayable | Nothing looks or plays differently. The golden run gives the same checksums as Build 8, and the new tests pass. | Being built |
+| 2 | Memories, loyalty changes and the Why panel after the winter | Open any resident after the winter and read why their loyalty moved, with numbers that add up | Not started |
+| 3 | The Reckoning: the agenda with its reserved slot and backers, the answers grant, promise and refuse, the promise ledger, and closing the meeting | Play the bad winter through to the end of the Reckoning | Not started |
+| 4 | Compliance in the forecast, the Chronicle, the contract page filled in, and the published build with its test sheet | Test A plays from start to finish from the link | Not started |
+
+No promise can come due inside a one-year test. Judging a promise kept or broken therefore stays with Part 5, which adds the second year. Claude raises this with ChatGPT at the Part 2 handoff.
+
 Handoffs between Claude, ChatGPT and Codex are written in `HANDOFF.md` on `main`. `AGENTS.md` tells a fresh Codex session where to start.
 
 The working rules for all three assistants are in `docs/RULES.md`.
