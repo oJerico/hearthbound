@@ -1,0 +1,124 @@
+namespace InheritTheWinter.Sim;
+
+/// <summary>
+/// Every template the simulation asks for, with the facts it supplies there. <c>data/templates.json</c> is checked
+/// against this list when the data is read, before any run starts: a template that is missing, that asks for a fact
+/// it is not given, or that nothing asks for, is refused with its name. So the wording can be edited freely and a
+/// mistake in it is found before play, never in the middle of a winter.
+/// <para>A new line of text needs an entry here and a template in the file. Leave either out and the data is refused.</para>
+/// </summary>
+internal static class TemplateCatalogue
+{
+    private static readonly string[] None = Array.Empty<string>();
+
+    /// <summary>Each template's key with the names of the facts the simulation supplies for it.</summary>
+    public static readonly IReadOnlyList<(string Key, string[] Facts)> Entries = new (string, string[])[]
+    {
+        ("phase.before-run", None), ("phase.sealing", None), ("phase.winter", None), ("phase.reckoning", None), ("phase.turn-of-year", None),
+        ("level.cold", None), ("level.adequate", None), ("level.warm", None), ("level.none", None),
+        ("post.keeper", None), ("post.furnace-engineer", None), ("post.apprentice", None),
+        ("value.fairness", None), ("value.loyalty", None), ("value.safety", None),
+        ("value.freedom", None), ("value.tradition", None), ("value.merit", None),
+        ("household.name", new[] { "name" }),
+        ("list.and", None), ("list.comma", None),
+
+        ("settlement.heat.drafted", new[] { "used", "budget" }),
+        ("settlement.heat.fixed", new[] { "used", "budget" }),
+        ("settlement.warm", new[] { "used", "places" }),
+
+        ("forecast.shortage.unavoidable", new[] { "households", "need", "budget" }),
+        ("forecast.shortage.none", None),
+        ("forecast.household.not-set", None),
+        ("forecast.household.safe", None),
+        ("forecast.household.at-risk", new[] { "count", "members", "name", "risk" }),
+        ("forecast.household.in-danger", new[] { "count", "members", "name", "risk" }),
+
+        ("warning.cold-household", new[] { "household" }),
+        ("warning.cold-household.frail", new[] { "household", "frail" }),
+        ("warning.frail-without-warm-place", new[] { "name", "age" }),
+        ("warning.no-apprentice", new[] { "engineer" }),
+
+        ("cause.insufficient-heat", None), ("cause.frailty", None), ("cause.furnace-fault", None),
+
+        ("harm.kind.frostbite", None), ("harm.kind.winter-fever", None), ("harm.kind.smoke-sickness", None),
+        ("harm.line.frostbite", new[] { "name", "days" }),
+        ("harm.line.winter-fever", new[] { "name", "days" }),
+        ("harm.line.smoke-sickness", new[] { "name", "days" }),
+        ("harm.risk", new[] { "risk", "draw" }),
+
+        ("link.heat-level", new[] { "household", "level" }),
+        ("link.empty-apprentice-place", None),
+
+        ("avoidability.avoidable", None), ("avoidability.shifted", None), ("avoidability.forced", None), ("avoidability.unavoidable", None),
+
+        ("report.pending", None), ("report.none", None),
+        ("report.summary", new[] { "harmed", "residents" }),
+        ("report.summary.one", new[] { "harmed", "residents" }),
+
+        ("replay.matches", None), ("replay.nothing", None),
+        ("replay.differs", new[] { "phase", "year" }),
+
+        ("reject.no-run", None), ("reject.run-already-started", None),
+        ("reject.unknown-scenario", new[] { "scenario" }),
+        ("reject.wrong-phase", new[] { "needed", "current" }),
+        ("reject.unknown-household", new[] { "household" }),
+        ("reject.unknown-level", new[] { "level" }),
+        ("reject.budget-exceeded", new[] { "level", "household", "cost", "left", "budget" }),
+        ("reject.no-warm-place", None),
+        ("reject.unknown-resident", new[] { "resident" }),
+        ("reject.cannot-hold-place.keeper", new[] { "name", "age", "minimum" }),
+        ("reject.cannot-hold-place.engineer", new[] { "name", "age", "minimum" }),
+        ("reject.cannot-hold-place.too-young", new[] { "name", "age", "minimum" }),
+        ("reject.household-without-heat", new[] { "households" }),
+        ("reject.unreadable-record", None),
+        ("reject.rules-version-differs", new[] { "theirs", "ours" }),
+        ("reject.data-version-differs", new[] { "theirs", "ours" }),
+        ("reject.record-command-rejected", new[] { "number", "command" }),
+    };
+
+    // Looked up by key and never walked through, so its order cannot reach an outcome.
+    private static readonly Dictionary<string, string[]> ByKey = Index();
+
+    /// <summary>The facts the simulation supplies for a template, or null when it asks for no such template.</summary>
+    public static string[]? Facts(string key) => ByKey.TryGetValue(key, out string[]? facts) ? facts : null;
+
+    /// <summary>
+    /// What is wrong with a set of templates, or null when they fit the list above. The first mistake is named, in
+    /// the order of the list and then of the file.
+    /// </summary>
+    public static string? Mistake(IReadOnlyList<(string Key, string Template)> templates)
+    {
+        var given = new Dictionary<string, string>(StringComparer.Ordinal);
+        foreach ((string key, string template) in templates) given[key] = template;
+
+        foreach ((string key, string[] facts) in Entries)
+        {
+            if (!given.TryGetValue(key, out string? template)) return $"the template {key} is missing";
+            int at = 0;
+            while (at < template.Length)
+            {
+                int open = template.IndexOf('{', at);
+                int stray = template.IndexOf('}', at);
+                if (stray >= 0 && (open < 0 || stray < open)) return $"the template {key} closes a brace it never opened";
+                if (open < 0) break;
+                int close = template.IndexOf('}', open);
+                if (close < 0) return $"the template {key} opens a brace and never closes it";
+                string name = template.Substring(open + 1, close - open - 1);
+                if (Array.IndexOf(facts, name) < 0) return $"the template {key} asks for {{{name}}}, which the simulation does not supply there";
+                at = close + 1;
+            }
+        }
+        foreach ((string key, string _) in templates)
+        {
+            if (!ByKey.ContainsKey(key)) return $"{key} is not a template the simulation asks for";
+        }
+        return null;
+    }
+
+    private static Dictionary<string, string[]> Index()
+    {
+        var index = new Dictionary<string, string[]>(StringComparer.Ordinal);
+        foreach ((string key, string[] facts) in Entries) index.Add(key, facts);
+        return index;
+    }
+}

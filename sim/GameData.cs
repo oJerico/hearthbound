@@ -39,7 +39,11 @@ internal sealed class GameData
 
     private static GameData? builtIn;
 
-    private GameData(string version, Templates templates, List<ScenarioData> scenarios)
+    /// <summary>
+    /// <see cref="FromFiles"/> is the way in, and it checks everything first. The tests also build data by hand here,
+    /// to show what a run does when its templates are missing.
+    /// </summary>
+    internal GameData(string version, Templates templates, IReadOnlyList<ScenarioData> scenarios)
     {
         Version = version;
         Templates = templates;
@@ -120,11 +124,16 @@ internal sealed class GameData
     {
         using JsonDocument document = Parse(file, text);
         var byKey = new Dictionary<string, string>(StringComparer.Ordinal);
+        var inFileOrder = new List<(string Key, string Template)>();
         foreach (JsonProperty one in document.RootElement.EnumerateObject())
         {
             if (one.Value.ValueKind != JsonValueKind.String) throw Wrong(file, $"{one.Name} must be text");
             if (!byKey.TryAdd(one.Name, one.Value.GetString()!)) throw Wrong(file, $"{one.Name} appears twice");
+            inFileOrder.Add((one.Name, one.Value.GetString()!));
         }
+        // Checked before any run can start: every template the simulation asks for is here and asks only for facts
+        // it is given, so no line can fail in the middle of play.
+        if (TemplateCatalogue.Mistake(inFileOrder) is string mistake) throw Wrong(file, mistake);
         return new Templates(byKey);
     }
 

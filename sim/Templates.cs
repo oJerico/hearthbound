@@ -4,7 +4,8 @@ namespace InheritTheWinter.Sim;
 
 /// <summary>
 /// Every line of text the simulation hands to a client is built here, from a template in
-/// <c>data/templates.json</c> and recorded facts (docs/CONTRACT.md, ground rule 7).
+/// <c>data/templates.json</c> and recorded facts (docs/CONTRACT.md, ground rule 7). The templates were checked
+/// against <see cref="TemplateCatalogue"/> when the data was read.
 /// </summary>
 internal sealed class Templates
 {
@@ -15,9 +16,23 @@ internal sealed class Templates
 
     public bool Has(string key) => byKey.ContainsKey(key);
 
-    /// <summary>The template with every <c>{name}</c> replaced. A missing template or value is a mistake in the data.</summary>
+    /// <summary>
+    /// The template with every <c>{name}</c> replaced. The code must supply every fact the catalogue lists for the
+    /// template, whether or not today's wording uses it, so that the wording can start using it without a code change.
+    /// </summary>
     public string Fill(string key, params (string Name, string Value)[] values)
     {
+        if (TemplateCatalogue.Facts(key) is not string[] promised)
+        {
+            throw new InvalidOperationException($"The simulation asked for the template {key}, which its catalogue does not list.");
+        }
+        foreach (string fact in promised)
+        {
+            if (!Supplied(values, fact))
+            {
+                throw new InvalidOperationException($"The simulation asked for the template {key} without the fact {fact} that its catalogue promises.");
+            }
+        }
         if (!byKey.TryGetValue(key, out string? template))
         {
             throw new InvalidDataException($"data/templates.json has no template called {key}.");
@@ -57,6 +72,15 @@ internal sealed class Templates
             text.Append(items[at]);
         }
         return text.ToString();
+    }
+
+    private static bool Supplied((string Name, string Value)[] values, string name)
+    {
+        foreach ((string Name, string Value) one in values)
+        {
+            if (one.Name == name) return true;
+        }
+        return false;
     }
 
     private static string Value(string key, string name, (string Name, string Value)[] values)

@@ -49,7 +49,7 @@ public sealed class Simulation
             if (cost > left)
             {
                 return Reject("budget-exceeded",
-                    ("level", text.Fill("level." + Names.Of(wanted))), ("household", Winter.HouseholdName(text, home)),
+                    ("level", text.Fill("level." + Names.Of(wanted))), ("household", Describe.HouseholdName(text, home)),
                     ("cost", Digits.Of(cost)), ("left", Digits.Of(left)), ("budget", Digits.Of(run.Scenario.HeatBudget)));
             }
             if (wanted == Heat.Warm && run.DraftedWarmPlaces(except: home) >= run.Scenario.WarmPlaces) return Reject("no-warm-place");
@@ -86,12 +86,12 @@ public sealed class Simulation
         if (WrongPhase(Phase.Sealing) is CommandResult wrong) return wrong;
         State run = state!;
         var unset = run.Households.Where(household => household.Draft is null)
-            .Select(household => Winter.HouseholdName(text, household)).ToList();
+            .Select(household => Describe.HouseholdName(text, household)).ToList();
         if (unset.Count > 0) return Reject("household-without-heat", ("households", text.List(unset)));
 
         foreach (HouseholdState household in run.Households) household.Fixed = household.Draft;
         run.Apprentice = run.DraftApprentice;
-        run.StoredForecast = Winter.Forecast(run, text, stored: true);
+        run.StoredForecast = Winter.Forecast(run);
         return Finish(Phase.Sealing, Phase.Winter, "SealDoors");
     }
 
@@ -99,7 +99,7 @@ public sealed class Simulation
     public CommandResult ResolveWinter()
     {
         if (WrongPhase(Phase.Winter) is CommandResult wrong) return wrong;
-        Winter.Resolve(state!, text);
+        Winter.Resolve(state!);
         return Finish(Phase.Winter, Phase.Reckoning, "ResolveWinter");
     }
 
@@ -146,7 +146,7 @@ public sealed class Simulation
     {
         if (state is not State run) return Array.Empty<HouseholdReadout>();
         return run.Households.Select(household => new HouseholdReadout(
-            household.Id, Templates.Sentence(Winter.HouseholdName(text, household)), household.Members.ToList(),
+            household.Id, Templates.Sentence(Describe.HouseholdName(text, household)), household.Members.ToList(),
             Names.Of(household.Draft), LevelName(household.Draft),
             Names.Of(household.LastWinter), LevelName(household.LastWinter))).ToList();
     }
@@ -173,7 +173,9 @@ public sealed class Simulation
         {
             return new ForecastReadout(false, false, false, "", Array.Empty<HouseholdForecast>(), Array.Empty<WarningReadout>());
         }
-        return run.StoredForecast ?? Winter.Forecast(run, text, stored: false);
+        return run.StoredForecast is ForecastFact kept
+            ? Describe.Forecast(run, text, kept, stored: true)
+            : Describe.Forecast(run, text, Winter.Forecast(run), stored: false);
     }
 
     public WinterReportReadout WinterReport()
@@ -185,7 +187,7 @@ public sealed class Simulation
         int harmed = run.Harms.Count;
         string line = harmed == 0 ? text.Line("report.none")
             : text.Line(harmed == 1 ? "report.summary.one" : "report.summary", ("harmed", Digits.Of(harmed)), ("residents", Digits.Of(run.Residents.Count)));
-        return new WinterReportReadout(true, run.Year, line, run.Harms.ToList(),
+        return new WinterReportReadout(true, run.Year, line, run.Harms.Select(harm => Describe.Harm(run, text, harm)).ToList(),
             run.Residents.Where(resident => !run.Harms.Exists(harm => harm.Resident == resident.Id)).Select(resident => resident.Id).ToList());
     }
 
@@ -273,7 +275,7 @@ public sealed class Simulation
 
     private string PhaseName(Phase phase) => Templates.Sentence(text.Fill("phase." + Names.Of(phase)));
 
-    private string LevelName(Heat? level) => text.Fill("level." + (level is Heat set ? Names.Of(set) : "none"));
+    private string LevelName(Heat? level) => Describe.LevelName(text, level);
 
     /// <summary>Null when the run is in the phase the command needs, and the rejection when it is not.</summary>
     private CommandResult? WrongPhase(Phase needed)

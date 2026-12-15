@@ -93,11 +93,11 @@ internal sealed class State
     public List<ResidentState> Residents { get; } = new();
     public List<HouseholdState> Households { get; } = new();
 
-    /// <summary>The forecast as it stood when the doors were sealed.</summary>
-    public ForecastReadout? StoredForecast { get; set; }
+    /// <summary>The forecast as it stood when the doors were sealed, kept as facts.</summary>
+    public ForecastFact? StoredForecast { get; set; }
 
     public bool WinterResolved { get; set; }
-    public List<HarmReadout> Harms { get; } = new();
+    public List<HarmFact> Harms { get; } = new();
 
     /// <summary>The number the next event's ID will carry.</summary>
     public int NextEvent { get; set; } = 1;
@@ -164,21 +164,21 @@ internal sealed class State
         {
             Line($"household {one.Id} members={string.Join(",", one.Members)} last={Dash(Names.Of(one.LastWinter))} drafted={Dash(Names.Of(one.Draft))} fixed={Dash(Names.Of(one.Fixed))}");
         }
-        if (StoredForecast is ForecastReadout forecast)
+        if (StoredForecast is ForecastFact forecast)
         {
             Line($"forecast shortage-unavoidable={(forecast.ShortageUnavoidable ? "yes" : "no")}");
-            foreach (HouseholdForecast household in forecast.Households)
+            foreach (HouseholdForecastFact household in forecast.Households)
             {
-                foreach (WarningReadout warning in household.Warnings) Line($"warned {warning.Kind} household={Dash(warning.Household)} resident={Dash(warning.Resident)}");
+                foreach (WarningFact warning in household.Warnings) Line($"warned {warning.Kind} household={Dash(warning.Household)} resident={Dash(warning.Resident)}");
             }
-            foreach (WarningReadout warning in forecast.Warnings) Line($"warned {warning.Kind} household={Dash(warning.Household)} resident={Dash(warning.Resident)}");
+            foreach (WarningFact warning in forecast.Warnings) Line($"warned {warning.Kind} household={Dash(warning.Household)} resident={Dash(warning.Resident)}");
         }
         Line($"winter resolved={(WinterResolved ? "yes" : "no")}");
-        foreach (HarmReadout harm in Harms)
+        foreach (HarmFact harm in Harms)
         {
             Line($"harm {harm.Event} resident={harm.Resident} kind={harm.Kind} days={Digits.Of(harm.Days)} risk={Digits.Of(harm.Risk)} draw={Digits.Of(harm.Draw)}"
                 + $" causes={string.Join(",", harm.Causes.Select(cause => cause.Kind + ":" + Digits.Of(cause.Points)))}"
-                + $" links={Dash(string.Join(",", harm.DecisionLinks.Select(link => link.Kind)))}"
+                + $" links={Dash(string.Join(",", harm.Links.Select(link => link.Kind)))}"
                 + $" avoidability={harm.Avoidability}"
                 + $" warned={Dash(string.Join(",", harm.Warnings.Select(warning => warning.Kind)))}");
         }

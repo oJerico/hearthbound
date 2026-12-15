@@ -70,6 +70,17 @@ internal static class Play
         return text.ToString();
     }
 
+    /// <summary>The same without the readouts: only what the run holds. It needs no template, so it works on any data.</summary>
+    public static string Facts(Simulation sim) =>
+        sim.CanonicalText() + "draws " + sim.WinterDraws + "\n" + sim.RunRecord().ToText();
+
+    /// <summary>
+    /// The built-in data with every template taken away. Any line of text now fails, so a run on this data shows
+    /// which steps depend on the wording. It skips the check that <see cref="GameData.FromFiles"/> makes.
+    /// </summary>
+    public static GameData DataWithoutTemplates() =>
+        new(GameData.BuiltIn.Version, new Templates(new Dictionary<string, string>(StringComparer.Ordinal)), GameData.BuiltIn.Scenarios);
+
     /// <summary>Every readout, written out field by field.</summary>
     public static string Readouts(Simulation sim)
     {

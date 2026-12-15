@@ -1,3 +1,4 @@
+using System.Reflection;
 using System.Runtime.CompilerServices;
 using InheritTheWinter.Sim;
 
@@ -122,6 +123,44 @@ public static class ReplayTests
                 Play.Accepted(result, $"seed {seed}: {command.Name} on the second simulation");
             }
             Check.Same(Play.Snapshot(sim), Play.Snapshot(again), $"seed {seed}: the original and the run rebuilt from its record");
+        }
+    }
+
+    /// <summary>
+    /// A command the replay does not know can be played and recorded, but its record can never be replayed. This test
+    /// finds the simulation's commands for itself, so a new command fails here until the replay knows it and the
+    /// run below uses it.
+    /// </summary>
+    public static void EveryCommandCanBeReplayed()
+    {
+        // Every public method that answers with a CommandResult is a command. StartRun is the one a record does not
+        // list, because the starting state and the seed already say what it did.
+        var commands = typeof(Simulation).GetMethods(BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly)
+            .Where(method => method.ReturnType == typeof(CommandResult) && method.Name != nameof(Simulation.StartRun))
+            .OrderBy(method => method.Name, StringComparer.Ordinal).ToList();
+        Check.That(commands.Count >= 4, "the test found the simulation's commands");
+
+        // One run that uses every command, replayed.
+        Simulation sim = Play.Start(3);
+        Play.Winter(sim, "warm,cold,adequate", "r6");
+        RunRecord record = sim.RunRecord();
+        foreach (MethodInfo command in commands)
+        {
+            Check.That(record.Commands.Any(logged => logged.Name == command.Name),
+                $"{command.Name} is a command, and the run in this test never uses it. Add it to the run, so that its replay is tested.");
+        }
+        ReplayResult replay = Simulation.Replay(record);
+        Check.That(replay.Accepted && replay.Matches, $"the run that uses every command replays and matches: {replay.Line}");
+
+        // And each command alone. Its arguments here mean nothing, so the fresh simulation rejects it, and the record
+        // is refused for that reason. A record is refused as unreadable only when the replay does not know the command.
+        foreach (MethodInfo command in commands)
+        {
+            var arguments = Enumerable.Repeat("nothing", command.GetParameters().Length).ToArray();
+            var alone = record with { Commands = new[] { new LoggedCommand(command.Name, arguments) }, Checksums = Array.Empty<PhaseChecksum>() };
+            ReplayResult result = Simulation.Replay(alone);
+            Check.That(!result.Accepted, $"{command.Name} with meaningless arguments is not replayed");
+            Check.Same("record-command-rejected", result.Reason, $"the replay knows {command.Name}, so it runs it and reports what the simulation said");
         }
     }
 

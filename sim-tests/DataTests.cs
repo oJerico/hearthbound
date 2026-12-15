@@ -1,3 +1,4 @@
+using System.Text.Json;
 using InheritTheWinter.Sim;
 
 namespace InheritTheWinter.SimTests;
@@ -86,27 +87,69 @@ public static class DataTests
         RefusedText(empty, "household h3 has no members");
     }
 
-    public static void ATemplateThatAsksForAFactItIsNotGivenIsRefused()
+    /// <summary>The templates are checked when the data is read, so a mistake in the wording is found before any run starts.</summary>
+    public static void AMistakeInTheTemplatesIsRefusedBeforePlay()
     {
-        List<(string Name, string Text)> files = GameData.BuiltInFiles();
-        var edited = files.Select(file => (file.Name, file.Name.EndsWith("templates.json")
-            ? file.Text.Replace("\"reject.no-warm-place\": \"Every warm place", "\"reject.no-warm-place\": \"{nothing} Every warm place") : file.Text)).ToList();
-        var town = new Simulation(GameData.FromFiles(edited));
-        Play.Accepted(town.StartRun(Play.BadWinter, 1), "StartRun");
-        Play.Accepted(town.SetHeat("h1", "cold"), "SetHeat");
-        Check.That(Throws(() => town.SetHeat("h9", "cold")) is null, "a template with all its facts still works");
-        // The bad winter has one warm place and too little heat to reach this line, so use a town with heat to spare.
-        var spare = new Town { Budget = 9, WarmPlaces = 1 };
-        spare.Household(40, 30);
-        spare.Household(30);
-        spare.Household(30);
-        var files2 = edited.Where(file => file.Name.EndsWith("templates.json")).ToList();
-        files2.Add(("data/scenarios/town.json", spare.ScenarioText()));
-        var sim = new Simulation(GameData.FromFiles(files2));
-        Play.Accepted(sim.StartRun("town", 1), "StartRun");
-        Play.Accepted(sim.SetHeat("h1", "warm"), "SetHeat");
-        string? problem = Throws(() => sim.SetHeat("h2", "warm"));
-        Check.That(problem is not null && problem.Contains("asks for {nothing}"), "the mistake is named: " + problem);
+        RefusedTemplates(all => Set(all, "reject.no-warm-place", "{nothing} Every warm place beside the Furnace is taken."),
+            "the template reject.no-warm-place asks for {nothing}, which the simulation does not supply there");
+        RefusedTemplates(all => Set(all, "harm.risk", "The risk was {risk} in 100. The draw was {draw"),
+            "the template harm.risk opens a brace and never closes it");
+        RefusedTemplates(all => Set(all, "report.none", "Everyone came through} the winter unharmed."),
+            "the template report.none closes a brace it never opened");
+        RefusedTemplates(all => all.RemoveAll(one => one.Key == "avoidability.shifted"),
+            "the template avoidability.shifted is missing");
+        RefusedTemplates(all => all.Add(("harm.line.chilblains", "{name} had chilblains for {days} days.")),
+            "harm.line.chilblains is not a template the simulation asks for");
+
+        // A template may leave out a fact it is offered, and may use one more than once.
+        var fine = Templates();
+        Set(fine, "harm.risk", "The draw was {draw}. A draw of {draw} against a risk of {risk} means harm.");
+        Set(fine, "warning.no-apprentice", "The Furnace engineer has no apprentice.");
+        GameData.FromFiles(Files(fine));
+    }
+
+    /// <summary>Not one template escapes the check: break any of them and the data is refused with that template named.</summary>
+    public static void EveryTemplateIsCheckedBeforePlay()
+    {
+        Check.That(TemplateCatalogue.Entries.Count > 60, "the catalogue lists the simulation's templates");
+        Check.Same(TemplateCatalogue.Entries.Count, Templates().Count, "the catalogue and data/templates.json hold the same number of templates");
+        foreach ((string key, string[] _) in TemplateCatalogue.Entries)
+        {
+            RefusedTemplates(all => Set(all, key, "{nothing}"), $"the template {key} asks for {{nothing}}");
+            RefusedTemplates(all => all.RemoveAll(one => one.Key == key), $"the template {key} is missing");
+        }
+    }
+
+    /// <summary>The built-in templates, in the file's order, for a test to change.</summary>
+    private static List<(string Key, string Text)> Templates()
+    {
+        string file = GameData.BuiltInFiles().Single(one => one.Name == "data/templates.json").Text;
+        using JsonDocument document = JsonDocument.Parse(file);
+        return document.RootElement.EnumerateObject().Select(one => (one.Name, one.Value.GetString()!)).ToList();
+    }
+
+    private static void Set(List<(string Key, string Text)> all, string key, string text)
+    {
+        int at = all.FindIndex(one => one.Key == key);
+        Check.That(at >= 0, $"the test changes {key}, which data/templates.json does not have");
+        all[at] = (key, text);
+    }
+
+    /// <summary>The built-in data files with the templates file written again from a list.</summary>
+    private static List<(string Name, string Text)> Files(List<(string Key, string Text)> templates)
+    {
+        string text = "{\n" + string.Join(",\n", templates.Select(one => $"  {JsonSerializer.Serialize(one.Key)}: {JsonSerializer.Serialize(one.Text)}")) + "\n}\n";
+        return GameData.BuiltInFiles().Select(file => (file.Name, file.Name == "data/templates.json" ? text : file.Text)).ToList();
+    }
+
+    private static void RefusedTemplates(Action<List<(string Key, string Text)>> mistake, string expected)
+    {
+        List<(string Key, string Text)> templates = Templates();
+        mistake(templates);
+        string? problem = Throws(() => GameData.FromFiles(Files(templates)));
+        Check.That(problem is not null, $"templates that should be refused ({expected}) were accepted");
+        Check.That(problem!.StartsWith("data/templates.json: ", StringComparison.Ordinal), "the message names the file: " + problem);
+        Check.That(problem.Contains(expected), $"the message should say \"{expected}\", and says: {problem}");
     }
 
     private static Town BaseTown()

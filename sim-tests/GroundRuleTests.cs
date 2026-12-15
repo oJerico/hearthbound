@@ -60,6 +60,76 @@ public static class GroundRuleTests
         Unchanged(sim, () => sim.SetHeat("h2", "warm"), "no-warm-place");
     }
 
+    /// <summary>
+    /// The rules record facts and never sentences, so an accepted command needs no template. A run on data with no
+    /// templates at all goes the same way as the usual run, checksum for checksum.
+    /// </summary>
+    public static void AnAcceptedCommandNeedsNoTemplate()
+    {
+        for (int seed = 1; seed <= 10; seed++)
+        {
+            Simulation usual = Play.Start(seed);
+            var bare = new Simulation(Play.DataWithoutTemplates());
+            Play.Accepted(bare.StartRun(Play.BadWinter, seed), "StartRun without templates");
+            foreach (Simulation sim in new[] { usual, bare })
+            {
+                Play.Heat(sim, "warm,cold,adequate");
+                Play.Accepted(sim.SetHeat("h3", "cold"), "SetHeat h3 cold");
+                Play.Accepted(sim.SetHeat("h2", "adequate"), "SetHeat h2 adequate");
+                Play.Accepted(sim.AssignApprentice(seed % 2 == 0 ? "r6" : "none"), "AssignApprentice");
+                Play.Accepted(sim.SealDoors(), "SealDoors");
+                Play.Accepted(sim.ResolveWinter(), "ResolveWinter");
+            }
+            Check.Same(Play.Facts(usual), Play.Facts(bare), $"seed {seed}: the run with templates and the run without");
+            Check.That(Simulation.Replay(bare.RunRecord()).Matches, $"seed {seed}: the record made without templates replays on the built-in data");
+        }
+    }
+
+    /// <summary>
+    /// A command that fails outright, not one that is rejected, still leaves the run as it was. Here every rejection
+    /// fails, because its line has no template to be built from. The run is unchanged each time and can be finished.
+    /// </summary>
+    public static void ACommandThatFailsLeavesTheRunIntact()
+    {
+        Simulation usual = Play.Start(7);
+        var bare = new Simulation(Play.DataWithoutTemplates());
+        Fails(bare, () => bare.SetHeat("h1", "warm"), "a command before the run starts");
+        Fails(bare, () => bare.StartRun("nowhere", 7), "an unknown starting state");
+        Play.Accepted(bare.StartRun(Play.BadWinter, 7), "StartRun");
+
+        Fails(bare, () => bare.SealDoors(), "sealing with no heat set");
+        Play.Heat(bare, "warm,adequate");
+        Fails(bare, () => bare.SetHeat("h3", "warm"), "heat over the budget");
+        Fails(bare, () => bare.SetHeat("h9", "cold"), "an unknown household");
+        Fails(bare, () => bare.AssignApprentice("r1"), "the Keeper as apprentice");
+        Fails(bare, () => bare.ResolveWinter(), "the winter before the doors are sealed");
+        Play.Accepted(bare.SetHeat("h3", "cold"), "SetHeat h3 cold");
+        Play.Accepted(bare.AssignApprentice("none"), "AssignApprentice none");
+        Play.Accepted(bare.SealDoors(), "SealDoors");
+        Fails(bare, () => bare.SealDoors(), "sealing twice");
+        Play.Accepted(bare.ResolveWinter(), "ResolveWinter");
+        Fails(bare, () => bare.ResolveWinter(), "the winter twice");
+
+        Play.Winter(usual, "warm,adequate,cold");
+        Check.Same(Play.Facts(usual), Play.Facts(bare), "the run that met nine failures ends where the usual run ends");
+
+        static void Fails(Simulation sim, Func<CommandResult> command, string what)
+        {
+            string before = Play.Facts(sim);
+            bool failed = false;
+            try
+            {
+                command();
+            }
+            catch (InvalidDataException)
+            {
+                failed = true;
+            }
+            Check.That(failed, $"{what}: with no templates the rejection cannot be put into words, so the command fails");
+            Check.Same(before, Play.Facts(sim), $"{what}: everything after the command failed");
+        }
+    }
+
     /// <summary>Ground rule 2: a readout never changes the simulation and can be called any number of times, in any order.</summary>
     public static void AReadoutNeverChangesTheSimulation()
     {
