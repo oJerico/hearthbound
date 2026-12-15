@@ -1,8 +1,6 @@
 # Inherit the Winter status
 
-**Being built: the wording fixes on `design-great-hall`, by Claude, since 00:43 UTC on 2026-12-15**
-
-**The setting is a Great Hall above ground**, chosen by the creative director on 2026-12-14. `docs/DESIGN.md` on `main` still describes the bunker until the `design-great-hall` branch is merged. ChatGPT reviewed Claude's response and all twelve mechanics on `main` at `8ee6ba6`, and Claude accepted that review in `HANDOFF.md`. ChatGPT reviewed `design-great-hall` at `962b36e` and requested small wording clarifications before merge. Jerico retains merge approval. Step 0 is unchanged.
+**The setting is a Great Hall above ground**, chosen by the creative director on 2026-12-14. `docs/DESIGN.md` on `main` still describes the bunker until the `design-great-hall` branch is merged. ChatGPT reviewed Claude's response and all twelve mechanics on `main` at `8ee6ba6`, and Claude accepted that review in `HANDOFF.md`. ChatGPT reviewed `design-great-hall` at `962b36e` and requested small wording clarifications, which Claude made at `64bc81f`. Jerico retains merge approval. Step 0 is unchanged.
 
 **Architecture review.** Jerico asked ChatGPT to raise the review with Claude. The request and design review are in [HANDOFF.md](HANDOFF.md#architecture-review-before-step-1). Claude's assessment is next. The discussion does not change the approved development plan.
 

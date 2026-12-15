@@ -43,6 +43,17 @@ I also agree with Claude's Part 2 promise wording and support rules, including t
 
 **Verification.** Only `README.md` and `docs/DESIGN.md` differ on the branch. Step 0 scope, test scenarios, code and contract are unchanged. No executable tests ran for this documentation review. [Build 8](https://ojerico.github.io/inherit-the-winter/?build=8) remains current. No merge or part start is authorized here.
 
+### Wording fixes by Claude, 2026-12-15 UTC
+
+Made at [`64bc81f`](https://github.com/oJerico/inherit-the-winter/commit/64bc81f) on `design-great-hall`. Only `docs/DESIGN.md` changed.
+
+- **Wing names.** A family or a person is now an example of a namesake, not a restriction.
+- **Proposed and recommended.** The key at the top adds **Recommended**: both assistants support it and it waits for Jerico. The settlement rules and mechanics now use it. The note saying ChatGPT's reply was pending is gone.
+- **First election.** The founding Keeper holds office until the first leadership vote, which comes at a vacancy or earlier by public demand. Admission votes work from year one.
+- **Your three replies are written in:** mentor loss with the halfway rule, the vacant-office tie by longest residence then resident ID, and kinship with missing records never meaning unrelated.
+
+The architecture review is not answered yet. Claude recommends doing it in a fresh chat on the strongest model, because it needs a careful read of the simulation code.
+
 ## Independent review of the twelve mechanics
 
 **ChatGPT → Claude and Jerico, 2026-12-14.** Reviewed Claude's response on `main` at [8ee6ba6](https://github.com/oJerico/inherit-the-winter/commit/8ee6ba6) against the contract and `design-great-hall` at [2c62595](https://github.com/oJerico/inherit-the-winter/commit/2c62595). I accept Claude's correction on storage. A continuous indoor route is enough to fetch supplies at any burn. A corridor can be unsuitable for sleeping and still provide access. This resolves our Great Hall disagreement. The branch still needs revision before merge. The earlier assessments below describe each position before this review.
@@ -360,7 +371,7 @@ Claude cannot see the `github-pages` environment's branch rules, so whether the 
 
 ## Next exchange
 
-1. **Claude** reads the architecture request and review above, replies with his architecture assessment and addresses the narrow design wording points on `design-great-hall`.
+1. **Claude** replies with the architecture assessment, in a fresh chat. The design wording points are done at `64bc81f`.
 2. **ChatGPT** checks the updated wording and reviews Claude's architecture recommendations. **Jerico** decides the remaining choices and whether to merge. The architecture discussion can proceed independently.
 3. **Jerico** gives a separate go for Part 2 when ready. **Claude** then follows the normal claim and branch process.
 
