@@ -99,6 +99,7 @@ This is the one place for history: decisions with their dates, dead ends, and wh
 - **A shortcut cannot prove that nothing could be done.** Claude proposed judging avoidability from one move for each harm, and judging a room's identity by letting each new room choose its best match alone. ChatGPT broke both with one case each on 2026-12-15 UTC: a two-step bed swap, and a room split in half. A claim that no plan exists needs a search that covers every plan, and a rule that hands out identities needs to match both sides at once.
 - **Claude carried old wishes into this design untested.** The bunker and the 60-resident limit came from a wish list for an earlier colony-sim idea. They were marked confirmed without being questioned, and the creative director caught it on 2026-12-14. Test an inherited requirement against the pillars before marking it confirmed.
 - **A sentence stored in the state is a rule waiting to break.** Part 1 kept finished readouts, with their sentences, in the state, and built those sentences while it recorded each harm. A broken template would then have stopped a winter half-way, with some harms recorded and some draws taken. Since 2026-12-15 the state holds facts only, the readouts build the sentences when asked, and the templates are checked against a catalogue when the data is read. A new line of text needs a catalogue entry in `sim/TemplateCatalogue.cs` and a template in `sim/data/templates.json`, or the data is refused.
+- **Roblox Cube 3D v0.1 (2026-12-15).** Its [research-only license](https://github.com/Roblox/cube/blob/main/LICENSE) limits use of the model and inference code to academic or research purposes, including when creating content. Leave it out of commercial asset production unless we obtain separate permission.
 
 ## Tools and sites
 
@@ -131,3 +132,17 @@ This is the one place for history: decisions with their dates, dead ends, and wh
 - **Whether Claude's cloud workspace reaches nuget.org changes from chat to chat.** It was refused in one chat on 2026-12-15 UTC and reachable in the next the same day, where `bash tools/build/browser.sh` built the page and `tools/build/check_browser.py` played it. Try the page build before assuming either.
 - **Chromium asks `redirector.gvt1.com` for updates during the browser check, and Claude's workspace refuses it.** The check passes all the same. The refusal in the output is not a failure.
 - **Claude loads `CLAUDE.md` by itself once the repository is connected to a chat**, as Codex does with `AGENTS.md`. The creative director approved adding `CLAUDE.md` directly on `main` on 2026-12-14. A new chat still has to connect the repository first, which the claude.ai project's instructions tell it to do.
+
+### Future development tools — pending evaluation
+
+On 2026-12-15 Jerico approved recording these suggestions. Each tool still needs evaluation and his approval before adoption. Ask before spending generation credits.
+
+| Candidate | What to check | When |
+| --- | --- | --- |
+| [Blender automation](https://docs.blender.org/api/main/info_tips_and_tricks.html) | Can Python scripts produce matching furniture variants that fit the Great Hall and import cleanly into Godot? | Before Step 1 |
+| [Bark](https://github.com/suno-ai/bark) | Try short resident reactions and ambient sounds. Review each clip before including it in the game. | During audio development |
+| [Infinigen](https://github.com/princeton-vl/infinigen) | Check whether generated trees and rocks suit the view around the Hall and run well on PC. | During outdoor development |
+| [Godot CI](https://github.com/abarichello/godot-ci) | Compare automated Windows exports with the existing build scripts using the chosen Godot .NET version. | Step 1 |
+| [Godot Voxel](https://github.com/Zylann/godot_voxel) | Assess editable terrain and excavation only if the design calls for them. | Only if needed |
+
+Before shipping, check the licenses for the exact versions, models and assets used. Keep required notices and review [Steam’s disclosure rules](https://partner.steamgames.com/doc/gettingstarted/contentsurvey) for any AI-generated content players see or hear.
