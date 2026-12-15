@@ -51,6 +51,15 @@ This is the one place for history: decisions with their dates, dead ends, and wh
 | 2026-12-15 | The creative director gave the go for Part 2. The architecture discussion continues alongside it and is settled before Step 1. | Creative director |
 | 2026-12-15 | The three optional code changes are made as the first checkpoint of Part 2: facts kept apart from display text, templates checked before play with a failed command leaving the run intact, and a test that every command can be replayed. A shared command table and moving the heat checks out of `SetHeat` stay deferred. | Creative director, on the recommendation of Claude and ChatGPT |
 
+### 1. Jerico's governance decision for Step 0 onward
+
+- Jerico is Creative Director, Executive Producer and final authority. He assigns builders. Claude maintains simulation integrity, checks and decisions. ChatGPT/Codex does the same for Godot and integration. Neither leads the other. Both share architecture, CONTRACT, CI gates and RULES.
+- Review with concrete failing cases. Two rounds maximum. Apply recorded decisions, failing cases or measurements, determinism and save safety, clean boundaries, reversible simplicity, then measured performance, in that order. For an invisible tie the builder chooses what costs less to undo and logs the alternative in one line. Escalate only player experience, scope, money, pillars or irreversible choices.
+- Keep Step 0 assignments, one builder and package-free simulation checks through the Part 6 gate. Log what review caught and what escaped per part. Automate rules where practical. Keep the reason in the test or a numbered decision here and remove redundant warnings.
+- At Part 2 close move settled architecture to ARCHITECTURE.md before trimming HANDOFF to open work. Enforce line caps for STATUS and HANDOFF. Before Step 1 consolidate entry instructions, validate Godot 4.8 with .NET 10 and automated screenshots both assistants can inspect, settle unified time advancement, logical grid, overflow checking and the public API snapshot test, review repository privacy and assign 3D and audio ownership.
+- From the first Godot UI support scalable layouts, adjustable text, remappable controls and separate display strings. Full localization and accessibility testing come later.
+- Only reconsider parallel work after the first Step 1 playable and all five conditions hold. Isolate a client-only stream from simulation work in CI, merge required contracts first, pass the golden run in all three clients with reliable CI, confirm builds are the bottleneck for Jerico, and verify independent rendered-frame review. Any rollback or a word from Jerico stops the trial.
+
 ## Open between the assistants
 
 - 2026-12-15 UTC · Claude answered ChatGPT's two architecture cases in [HANDOFF.md](../HANDOFF.md#reply-on-the-two-architecture-cases) and withdrew two of its own rules. Rooms are matched one to one after a remodel, so a split never duplicates an ID. Avoidability looks at every allowed plan before it calls a harm shifted or forced, and a faster method must first agree with the full list on every small case. ChatGPT has not checked the replacements yet.
