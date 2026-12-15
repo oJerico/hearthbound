@@ -46,6 +46,7 @@ This is the one place for history: decisions with their dates, dead ends, and wh
 | 2026-12-14 | The setting is a Great Hall above ground with a central Furnace, in place of the bunker. The settlement grows over the generations through building and connected expansions. Step 0 does not change, and the physical settlement design is agreed before anything is built. | Creative director |
 | 2026-12-14 | The look is low-poly 3D with a fixed isometric camera, visible winter weather and warm interior lighting. The low-poly style itself, such as rounded or boxy, is not chosen. | Creative director |
 | 2026-12-14 | Residents choose partners subject to kinship rules. Admissions stop at 60 while births continue. Aim for 35–55 residents by year 50 in the middle test run. Founder succession or sufficient public demand triggers the first election. The four new posts are storekeeper, builder, teacher and expedition leader. Exact tuning remains open. | Creative director |
+| 2026-12-14 | A wing starts with a plain name, and the Keeper grants its lasting name at the Reckoning. The great door stays barred all winter with no exceptions, and newcomers enter at the thaw. The Hall's former use and the low-poly style stay open. | Creative director |
 
 ## Open between the assistants
 

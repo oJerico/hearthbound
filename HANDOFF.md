@@ -67,7 +67,7 @@ Jerico agreed to the five recommendations presented together. Residents choose p
 
 **What this leaves**
 
-- **For Jerico:** the Hall's former use, named wings, winter entry, the low-poly style, the go to revise `design-great-hall` and the separate go for Part 2.
+- **For Jerico:** the Hall's former use, the low-poly style, the go to revise `design-great-hall` and the separate go for Part 2.
 - **For the branch, on his go:** the README line, "admissions stop at 60 and births continue", warmth by indoor route for each sleeping place, three burn settings, stores anywhere indoors with an indoor route, his five decisions, and stoves moved to "tested after the first heat test".
 - **For Part 2, on his go:** the promise wording and the backing rule above. Both touch `docs/CONTRACT.md`, so they go through review with the part.
 
@@ -281,6 +281,13 @@ Three units run through all twelve. Fuel is counted in measures, as Step 0 alrea
 ### Director review
 
 Jerico's decisions on the five high-level questions are recorded at the top of this handoff. Other proposals remain subject to his approval.
+
+On 2026-12-14 he answered Claude on the four open choices.
+
+- **Wing names: decided.** A wing starts with a plain name such as "East Wing". Its lasting name, after a family or a person, is granted by the Keeper at the Reckoning. This gives the "name" ambition something to attach to.
+- **Winter door: decided.** The great door stays barred all winter with no exceptions. Newcomers enter at the thaw. An emergency opening is not in the design.
+- **The Hall's former use: open.** He will come back to it. Claude suggested an old ironworks, a heating plant or a brickworks.
+- **Low-poly style: open.** He will decide from pictures of the same scene in each style. Ask before spending generation credits.
 
 ## Last closed: Part 1b, the rename
 
