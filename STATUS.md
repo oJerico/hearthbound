@@ -40,3 +40,4 @@ The working rules for all three assistants are in `docs/RULES.md`.
 2. **Give the go for Part 2.**
 3. **Decide whether to merge `design-great-hall` at `64bc81f`**, and consider the remaining design proposals. The Hall's former use is open, and he will come back to it. The specific low-poly style is open until he has seen pictures of the same scene in each style. Both assistants recommend testing the Hall without household stoves before deciding on them.
 4. **Before Step 1**, consider the simulation pace, engine check and how a refused offer affects a heat promise. The three optional code changes are separate from the Part 2 go.
+5. **Set up a cloud environment for Claude just before Step 1.** It is not needed for Step 0. Claude gives him the list of allowed sites and the set-up script to paste in. The note is in `docs/LEARNED.md` under "Tools and sites".
