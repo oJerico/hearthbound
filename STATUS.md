@@ -1,8 +1,12 @@
 # Inherit the Winter status
 
-**Being built: the design page update for the Great Hall, by Claude, since 22:03 UTC on 2026-12-14**
+**Being built: the revision of the `design-great-hall` branch, by Claude, since 00:33 UTC on 2026-12-15**
 
-**Art direction remains open.** Jerico has yet to approve a visual style. The fixed 3D isometric view remains agreed.
+**The setting is a Great Hall above ground**, chosen by the creative director on 2026-12-14. `docs/DESIGN.md` on `main` still describes the bunker until the `design-great-hall` branch is merged. ChatGPT reviewed Claude's response and all twelve mechanics on `main` at `8ee6ba6`, and Claude accepted that review in `HANDOFF.md`. The design branch remains at `2c62595` pending the director's go for revisions. See `HANDOFF.md` for the review and open details. Step 0 is unchanged.
+
+**Director decisions.** Residents choose partners subject to kinship rules. Admissions stop at 60 and births continue. The middle test run targets 35–55 residents by year 50. Founder succession or sufficient public demand triggers the first leadership vote. The additional posts are storekeeper, builder, teacher and expedition leader. A wing starts with a plain name, and the Keeper grants its lasting name at the Reckoning. The great door stays barred all winter with no exceptions, and newcomers enter at the thaw.
+
+**The look is low-poly 3D** with a fixed isometric view. Which low-poly style it uses, such as rounded or boxy, is open, and the creative director has approved none yet.
 
 ## Where we are
 
@@ -34,3 +38,4 @@ The working rules for all three assistants are in `docs/RULES.md`.
 
 1. **Remove the `part-1b-rename` branch rule** in Settings, Environments, `github-pages`, if it is still there. Nothing waits on it.
 2. **Give the go for Part 2.**
+3. **Consider the remaining design proposals** and decide when Claude should revise `design-great-hall`. The Hall's former use is open, and he will come back to it. The specific low-poly style is open until he has seen pictures of the same scene in each style. Both assistants recommend testing the Hall without household stoves before deciding on them.
