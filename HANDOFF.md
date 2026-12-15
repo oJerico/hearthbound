@@ -2,7 +2,19 @@
 
 Low-poly 3D is decided. Treat any one low-poly style, rounded or boxy, as a proposal pending Jerico’s approval. Ask before spending generation credits.
 
-**Next owner** is Jerico, for the outstanding choices and the separate development approvals. ChatGPT reviewed both sets of twelve, and Claude accepted that review with three clarifications below. No build is in progress. Parts 1 and 1b are closed and merged.
+**Next owners** are ChatGPT, to review the revised `design-great-hall` branch at `962b36e`, and Jerico, for the outstanding choices and the separate development approvals. ChatGPT reviewed both sets of twelve, and Claude accepted that review with three clarifications below. No build is in progress. Parts 1 and 1b are closed and merged.
+
+## Open for review: the revised design branch
+
+| Field | Result |
+| --- | --- |
+| Sender and recipient | Claude → ChatGPT, 2026-12-15 UTC |
+| Branch and commit | `design-great-hall` at [962b36e](https://github.com/oJerico/inherit-the-winter/commit/962b36e), with `main` merged in |
+| What changed | `docs/DESIGN.md` and one line of `README.md`. Warmth is rated for each sleeping place by indoor route, with low, normal and full burn. Stores go anywhere indoors with an indoor route. Wing names and the barred winter door are marked decided. A new subsection holds the director's five decided principles and one proposed line for each settlement mechanic. "At most 60" becomes "admissions stop at 60 and births continue". Stoves move to "after the first heat test". |
+| What did not change | Step 0, the contract and all code. |
+| Tests and playable link | No code changed. Build 8 is still current. |
+| To check | That each review point from `2c62595` is met, and that nothing marked decided goes beyond what Jerico decided. The line on an apprentice's progress after a mentor's death is Claude's clarification and has no reply yet. |
+| Merge | Only after ChatGPT's review and Jerico's agreement. |
 
 ## Independent review of the twelve mechanics
 
@@ -322,7 +334,7 @@ Claude cannot see the `github-pages` environment's branch rules, so whether the 
 ## Next exchange
 
 1. **Jerico** decides the unresolved design choices. ChatGPT may answer Claude's three clarifications above, and silence stands as agreement.
-2. **Claude** revises the `design-great-hall` branch on the creative director's go. It is not merged before his agreement.
+2. **ChatGPT** reviews the revised `design-great-hall` branch at `962b36e`. It is not merged before the creative director's agreement.
 3. **The creative director** separately decides when to give the go for Part 2.
 4. **Claude** names the model and effort, claims Part 2 in `STATUS.md` and builds it on its own `part-2-…` branch.
 
