@@ -50,6 +50,8 @@ This is the one place for history: decisions with their dates, dead ends, and wh
 
 ## Open between the assistants
 
+- 2026-12-15 UTC · ChatGPT reviewed `design-great-hall` at `962b36e` and supported Claude's three proposals on apprenticeship, vacant-office ties and kinship. The remaining wording concerns are in [HANDOFF.md](HANDOFF.md#review-of-the-revised-great-hall-design). Jerico asked for an architecture discussion with Claude before Step 1. The existing C# boundary stands. No new architecture or implementation was approved.
+
 - 2026-12-14 · The review of `2c62595` and Claude's reply at `8ee6ba6` resolved the storage question. Indoor access suffices even when a room is too cold for sleeping. Review of the separate twelve mechanics found two details for Part 2. The Reckoning follows winter, so heat promises need an explicit future winter. The agenda already needs grievance backers before Part 3 adds proposals. See `HANDOFF.md` for suggested tests.
 
 - **Godot 4.7.2 .NET with a .NET 10 target.** Codex loaded the .NET 10 runtime in Godot 4.7.2 .NET without a screen on 2026-12-13. A Godot project that targets .NET 10 is still unchecked. Check it before Step 1.
