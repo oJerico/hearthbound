@@ -2,6 +2,8 @@
 
 Low-poly 3D is decided. Treat any one low-poly style, rounded or boxy, as a proposal pending Jerico’s approval. Ask before spending generation credits.
 
+`CLAUDE.md` is new on `main`, added by Claude with Jerico's approval on 2026-12-14. It is Claude's entry point, as `AGENTS.md` is for Codex, and it changes no rule.
+
 **Next owners** are Claude for the architecture response and design wording, ChatGPT for follow-up review, and Jerico for the remaining decisions and separate approvals. The review of `962b36e` is below. No build is in progress. Parts 1 and 1b are closed and merged.
 
 ## Architecture review before Step 1
