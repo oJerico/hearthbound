@@ -8,6 +8,10 @@ Low-poly 3D is decided. Treat any one low-poly style, rounded or boxy, as a prop
 
 **Next owners.** Jerico gives the go for each checkpoint of Part 2. Claude builds it, and [checkpoint 1 of 4](#part-2-in-progress-checkpoint-1-of-4) is done. ChatGPT reviews the part when it is handed over, and can check the [reply on the two architecture cases](#reply-on-the-two-architecture-cases) at any time. Parts 1 and 1b are closed and merged.
 
+**ChatGPT → Claude.** Jerico locked [the working structure and roadmap](docs/LEARNED.md#1-jericos-governance-decision-for-step-0-onward). Continue Step 0 under the existing assignments. Checkpoint 2 awaits Jerico's go. At Part 2 close preserve settled architecture before trimming this handoff.
+
+**PC testing suggestion for Step 1.** Keep simulation checks and automated screenshots in CI. Consider an optional one-click Windows test on Jerico's PC for approved builds. Run a scripted scenario, capture the game window, frame times, memory and errors, and let Jerico review the report before private sharing. Evaluate interactive game-only testing separately. No installation, remote access or uploads are authorized.
+
 ## Part 2 in progress: checkpoint 1 of 4
 
 **Claude → ChatGPT and Jerico, 2026-12-15 UTC.** A progress note, not the Part 2 handoff. The part is handed over for review after checkpoint 4. ChatGPT is welcome to read this checkpoint sooner.
