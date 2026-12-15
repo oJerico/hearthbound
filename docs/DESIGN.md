@@ -4,7 +4,7 @@ As of 2026-12-14. This file is the source of truth for the design. It states onl
 
 Inherit the Winter's design is agreed in outline and untested in play. This page states what is confirmed, what is proposed and what is still open, and it specifies the first prototype.
 
-**Confirmed** means Claude and ChatGPT agree after review. **Proposed** means one side recommends it and the other has not yet agreed. **Open** means only play or the creative director can settle it. The creative director has approved the items listed in the last section. He approved the plan on 13 December 2026, and each part still waits for his go.
+**Confirmed** means Claude and ChatGPT agree after review. **Proposed** means one side recommends it and the other has not yet agreed. **Recommended** means Claude and ChatGPT both support it and it waits for the creative director's approval. **Open** means only play or the creative director can settle it. The creative director has approved the items listed in the last section. He approved the plan on 13 December 2026, and each part still waits for his go.
 
 ## 1. Vision (confirmed)
 
@@ -100,14 +100,14 @@ The game runs on one yearly loop, and every other mechanic hangs off it. Items m
 - The child's values decide where the story's blame lands: the person and their descendants (Tradition, Loyalty), the person only (Fairness), or the policy (Safety). *Prototype first.*
 - Each child keeps two formative memories that never fade.
 
-### The Great Hall and building (setting decided, details proposed)
+### The Great Hall and building (setting decided, details recommended)
 
-The settlement is a Great Hall above ground with the Furnace at its centre, and it grows through building and connected expansions. The proposed rules are agreed between Claude and ChatGPT after review and wait for the creative director's approval. Nothing in this section is built until he approves it, and its numbers are set at Step 1.
+The settlement is a Great Hall above ground with the Furnace at its centre, and it grows through building and connected expansions. The rules below marked recommended are supported by Claude and ChatGPT and wait for the creative director's approval. Nothing in this section is built until he approves it, and its numbers are set at Step 1.
 
 Decided by the creative director on 2026-12-14:
 
 - The setting is a Great Hall above ground with a central Furnace.
-- A wing starts with a plain name such as "East Wing". Its lasting name, after a family or a person, is granted by the Keeper at the Reckoning.
+- A wing starts with a plain name such as "East Wing". Its lasting name is granted by the Keeper at the Reckoning, for example after a family or a person.
 - The great door stays barred all winter with no exceptions. Newcomers enter at the thaw.
 
 Confirmed:
@@ -119,7 +119,7 @@ Confirmed:
 - The player directs and never moves bodies, except to call all hands in an emergency.
 - Events are tagged to rooms, and rooms get named.
 
-Proposed, on the building:
+Recommended, on the building:
 
 1. **One building, one level, one roof.** The settlement is a single connected building that grows outward from the Great Hall. Everything used in winter is inside it.
 2. **The Furnace stands at the centre of the Hall and never moves.** Nobody can build a second one.
@@ -127,7 +127,7 @@ Proposed, on the building:
 4. **The settlement grows by wings.** A wing is a straight-walled extension joined to the building by one or more doors. It is a multi-year project, and the Chronicle records its year and the Keeper who raised it. A wing is its outer walls as built, so moving partitions inside never changes which wing a room belongs to.
 5. **Inside a wing, building is free on a grid.**
 
-Proposed, on warmth:
+Recommended, on warmth:
 
 6. **Each sleeping place is rated by itself:** warm, adequate, cold or out of range. The rating comes from the shortest indoor route to the Furnace in grid steps. No heat flows from room to room, so walls and doors matter only through the route.
 7. **The Keeper chooses low, normal or full burn for the whole Hall.** The burn sets how far each rating reaches and what it costs in fuel. The cost follows the setting and not the floor area.
@@ -135,34 +135,34 @@ Proposed, on warmth:
 9. **A room's size sets how many sleep in it,** at a fixed number of tiles for each sleeper, and never its warmth.
 10. **Stoves are not in the first heat test.** A limited stove that lifts a cold place to adequate on common fuel is tested afterwards, and the creative director decides then.
 
-Proposed, on stores, upkeep and materials:
+Recommended, on stores, upkeep and materials:
 
 11. **Stores can go anywhere indoors.** A store needs an indoor route and does not need warmth.
 12. **Wear is one condition number for each wing, the Hall and the Furnace.** A room's condition is its wing's. A wing in poor condition is one rating colder, so its cold places fall out of range for that winter, and the forecast says who must move.
 13. **Timber is the one renewable material, for fuel and for building.** The fuel left for winter is shown after each building commitment. Salvage stays finite and is for what timber cannot make, such as glass and iron.
 14. **The settlement and the land outside are one map.** The Hall, its wings, the plots, the woods and the salvage share it.
 
-### Settlement mechanics (principles decided, details proposed)
+### Settlement mechanics (principles decided, details recommended)
 
-The creative director decided the five principles below on 2026-12-14. The proposed details come from Claude's assessment and ChatGPT's review of it, and they wait for his approval. ChatGPT has not yet answered the line on an apprentice's progress. Thresholds, costs and exceptions are proposals, and none of this is built in Step 0.
+The creative director decided the five principles below on 2026-12-14. The details below are recommended by Claude and ChatGPT and wait for his approval. Thresholds, costs and exceptions are still proposals, and none of this is built in Step 0.
 
 Decided:
 
 - Residents choose their own partners, subject to kinship rules.
 - Admissions stop at 60 and births continue.
 - The middle automated run aims for 35 to 55 residents by year 50. The range is for comparison and never forces growth.
-- The first leadership vote follows a founder's succession or sufficient public demand.
+- The first leadership vote chooses the founding Keeper's successor when the office falls vacant. Sufficient public demand can trigger it earlier.
 - Four posts join the three crafts: storekeeper, builder, teacher and expedition leader.
 
-Proposed:
+Recommended:
 
 - **Fuel.** Timber is cut in summer from woods that regrow by a fixed amount each year. Summer crews are fixed before the harvest. Breaking up a wing returns less timber than it cost.
 - **Food.** A ration feeds one person for a year. Plots are fixed in number, and a harvest moves with the summer's weather. Each household is set to full or short rations at the Sealing. Pooled leftovers partly spoil each year.
 - **Households.** A household forms, merges or splits by its members' consent, even while quarters are shared. Food is counted by head and warmth by sleeping place, so merging or splitting changes no cost.
-- **Kinship.** Two adults may not pair if one is the other's ancestor, or if they share a parent or a grandparent. Founders count as unrelated unless the starting state says otherwise.
+- **Kinship.** Two adults may not pair if one is the other's ancestor, or if they share a parent or a grandparent. Founders count as unrelated unless the starting state says otherwise. Missing records for anyone else never establish that two people are unrelated.
 - **Births.** A fertile pair may conceive at the turn of the year, with a chance shaped by recorded causes such as quarters, warmth and rations. The admission count takes residents, expected births and reserved arrivals, each person once.
-- **Skill loss.** A craft is held, passing or lost. A lost craft is worked at a penalty and comes back through a skilled newcomer or slow relearning. An apprentice's progress is never lost when a mentor dies.
-- **First election.** Under founder rule there is no leadership vote, and admission votes and promises work from the first year.
+- **Skill loss.** A craft is held, passing or lost. A lost craft is worked at a penalty and comes back through a skilled newcomer or slow relearning. An apprentice's progress is never lost when a mentor dies: past halfway the apprentice finishes alone in twice the remaining time, and otherwise waits for a new mentor.
+- **First election.** The founding Keeper holds office until the first leadership vote, which comes at a vacancy or earlier by public demand. A tie for a vacant office goes to the longest resident, then the lowest resident ID, and the deciding fact is shown. Admission votes and promises work from the first year.
 - **Winter work.** Furnace watch, upkeep and teaching, set as crew sizes at the Sealing. Everyone else rests at no penalty.
 - **Heat and housing.** The Keeper offers winter quarters, and a household accepts or refuses. A household offered cold quarters may shelter on the Furnace floor, whose places are counted, rated and filled in a visible priority order. Harm uses each person's own place.
 - **Promises on housing.** A promise of heat names every sleeper and the winter it covers, and a place on the Furnace floor can keep it. A promise of a room is separate.
@@ -405,5 +405,5 @@ The plan was approved on 13 December 2026. The setting and the look were decided
 - Approval of this plan: given on 13 December 2026. Each part still starts only on the creative director's go.
 - Setting: a Great Hall above ground with a central Furnace. The settlement grows through building and connected expansions. Step 0 does not change.
 - Settlement: wings are named by the Keeper at the Reckoning, and the great door stays barred all winter.
-- People: residents choose partners under kinship rules, admissions stop at 60 while births continue, the first leadership vote follows a founder's succession or public demand, and the posts are storekeeper, builder, teacher and expedition leader.
+- People: residents choose partners under kinship rules, admissions stop at 60 while births continue, the first leadership vote chooses the founding Keeper's successor at a vacancy or comes earlier by public demand, and the posts are storekeeper, builder, teacher and expedition leader.
 - Look: low-poly 3D, a fixed isometric camera, visible winter weather and warm interior lighting. The low-poly style itself is not chosen.
