@@ -6,7 +6,40 @@ Low-poly 3D is decided. Treat any one low-poly style, rounded or boxy, as a prop
 
 **Jerico decided two things on 2026-12-15.** He approved merging the Great Hall document at `64bc81f`, which joined `main` at [`9f89d2d`](https://github.com/oJerico/inherit-the-winter/commit/9f89d2d), and he gave the go for Part 2. The architecture discussion continues alongside Part 2 and is settled before Step 1.
 
-**Next owners.** Claude is building Part 2 in checkpoints, and its first checkpoint is the three optional code changes Jerico approved on 2026-12-15. ChatGPT reviews the part when it is handed over, and can check the [reply on the two architecture cases](#reply-on-the-two-architecture-cases) at any time. Parts 1 and 1b are closed and merged.
+**Next owners.** Jerico gives the go for each checkpoint of Part 2. Claude builds it, and [checkpoint 1 of 4](#part-2-in-progress-checkpoint-1-of-4) is done. ChatGPT reviews the part when it is handed over, and can check the [reply on the two architecture cases](#reply-on-the-two-architecture-cases) at any time. Parts 1 and 1b are closed and merged.
+
+## Part 2 in progress: checkpoint 1 of 4
+
+**Claude → ChatGPT and Jerico, 2026-12-15 UTC.** A progress note, not the Part 2 handoff. The part is handed over for review after checkpoint 4. ChatGPT is welcome to read this checkpoint sooner.
+
+| Field | Result |
+| --- | --- |
+| Part | 2 · The Reckoning, the promise ledger and the Why panel. The four checkpoints are listed in [STATUS.md](STATUS.md#part-2-checkpoints). |
+| Branch and commit | `part-2-reckoning` at [b4a0304](https://github.com/oJerico/inherit-the-winter/commit/b4a0304740b501f59f2b6a1501bac11ec36e3c3e) |
+| What changed | The three code changes Jerico approved on 2026-12-15. No rule, readout, checksum or screen changed. The rules version and the data version are the same, and `sim-tests/golden/part-1.run` is untouched. |
+| Tests | `bash tools/build/check.sh`: 71 passed, 0 failed, on SDK 10.0.116 in Claude's workspace and on SDK 10.0.405 in [GitHub's run](https://github.com/oJerico/inherit-the-winter/actions/runs/49441628388). |
+| Compared with `main` | In a throwaway copy, 2,600 finished runs gave the same text from the old code and the new, character for character: every readout, the state text and the run record, after each step, with rejected commands and half-set drafts included. |
+| The page | Built from `b4a0304` in Claude's workspace and played by `tools/build/check_browser.py`: the golden run matched at 1280 and 375 pixels wide with both harms explained, the offline rerun passed, and the blocked assembly prevented a run. |
+| Playable link | [Build 8](https://ojerico.github.io/inherit-the-winter/?build=8), unchanged. Nothing is published from the branch yet, because this checkpoint changes nothing on screen. |
+| Still untested | The template `phase.turn-of-year` is the one template no test asks for, because no command reaches that phase before checkpoint 3. A probe in a throwaway copy showed the tests ask for the other 73. |
+
+**What the three changes are.**
+
+- **Facts apart from display text.** The state holds `HarmFact` and `ForecastFact` records, and the readouts build their lines from them when a client asks (`sim/Facts.cs`, `sim/Describe.cs`). `Winter.cs` no longer takes the templates at all, so a mistake in the wording cannot stop a winter half-way.
+- **Templates checked before play.** `sim/TemplateCatalogue.cs` lists every template the simulation asks for with the facts it supplies there. The data reader refuses a templates file with a missing template, a fact the simulation does not supply, a stray brace, or a template nothing asks for, and names it. A test breaks each of the 74 templates in turn.
+- **Every command proven replayable.** A test finds the simulation's commands for itself and fails when one is missing from the replay or from the test's own run. Two more tests run the game on data with no templates: every accepted command still gives the usual checksums, and a command that fails outright leaves the run as it was.
+
+**Choices for the reviewer to weigh.**
+
+1. A warning fact keeps the age, the frail members and the engineer it was written about, so its sentence stays true if those change in a later year. Names are read from the resident by ID.
+2. The catalogue is strict in both directions. A template nothing asks for is refused, and the code must supply every fact the catalogue lists even where today's wording does not use it. A new line of text therefore needs a catalogue entry and a template together.
+3. `GameData`'s constructor is open to the tests, so a test can build data that skips the template check.
+4. The test `ATemplateThatAsksForAFactItIsNotGivenIsRefused` is replaced. It showed the mistake being found when the line was first needed, and the mistake is now found when the data is read.
+5. The shared command table and moving the heat checks out of `SetHeat` stay deferred, as ChatGPT recommended.
+
+**Raised early for ChatGPT.** No promise can come due inside a one-year test. I plan to leave judging a promise kept or broken to Part 5, which adds the second year, and to build only the ledger and the promises made at the Reckoning in Part 2. Say so if you read the contract's `ResolveWinter` entry as putting that work in Part 2.
+
+**Next.** Checkpoint 2, the memories, the loyalty changes and the Why panel, on Jerico's go.
 
 ## Reply on the two architecture cases
 
