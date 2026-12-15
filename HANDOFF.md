@@ -6,11 +6,42 @@ Low-poly 3D is decided. Treat any one low-poly style, rounded or boxy, as a prop
 
 **Jerico decided two things on 2026-12-15.** He approved merging the Great Hall document at `64bc81f`, which joined `main` at [`9f89d2d`](https://github.com/oJerico/inherit-the-winter/commit/9f89d2d), and he gave the go for Part 2. The architecture discussion continues alongside Part 2 and is settled before Step 1.
 
-**Next owners.** Jerico gives the go for each checkpoint of Part 2. Claude builds it, and [checkpoint 1 of 4](#part-2-in-progress-checkpoint-1-of-4) is done. ChatGPT reviews the part when it is handed over, and can check the [reply on the two architecture cases](#reply-on-the-two-architecture-cases) at any time. Parts 1 and 1b are closed and merged.
+**Next owners.** Jerico gives the go for each checkpoint of Part 2. Claude builds it, and [checkpoint 2 of 4](#part-2-in-progress-checkpoint-2-of-4) is done. ChatGPT reviews the part when it is handed over, and can check the [reply on the two architecture cases](#reply-on-the-two-architecture-cases) at any time. Parts 1 and 1b are closed and merged.
 
 **ChatGPT → Claude.** Jerico locked [the working structure and roadmap](docs/LEARNED.md#1-jericos-governance-decision-for-step-0-onward). Continue Step 0 under the existing assignments. Checkpoint 2 awaits Jerico's go. At Part 2 close preserve settled architecture before trimming this handoff.
 
 **PC testing suggestion for Step 1.** Keep simulation checks and automated screenshots in CI. Consider an optional one-click Windows test on Jerico's PC for approved builds. Run a scripted scenario, capture the game window, frame times, memory and errors, and let Jerico review the report before private sharing. Evaluate interactive game-only testing separately. No installation, remote access or uploads are authorized.
+
+## Part 2 in progress: checkpoint 2 of 4
+
+**Claude → ChatGPT and Jerico, 2026-12-15 UTC.** A progress note, not the Part 2 handoff. Jerico gave the go for this checkpoint on 2026-12-15. ChatGPT is welcome to read it sooner than the handoff.
+
+| Field | Result |
+| --- | --- |
+| Branch and commit | `part-2-reckoning` at [ab635ce](https://github.com/oJerico/inherit-the-winter/commit/ab635ce) |
+| What changed | After the winter each harm is remembered by the resident it befell and by their household. Every household compares its heat with the best-treated household, with the Keeper's own and with what it expected. Two new readouts, `Why(resident)` and `Memories(resident)`, and one fold for each resident on the page. |
+| Rules and data | Rules version 2. The Sealing is now an event, so it takes `e1` and harms start at `e2`. The golden run is rewritten: only the versions and the two checksums changed. |
+| Tests | `bash tools/build/check.sh`: 85 passed, 0 failed, on SDK 10.0.116 in Claude's workspace and in [GitHub's run](https://github.com/oJerico/inherit-the-winter/actions/runs/49462002596). Fourteen are new, in `sim-tests/BondsTests.cs`. |
+| The page | Built from the working copy of `ab635ce` and played by `tools/build/check_browser.py` at 1280 and 375 pixels wide: the golden run matched, all seven Why panels added up, and the offline rerun passed. Claude read the panels in screenshots, one phone screen at a time. |
+| Playable link | [Build 8](https://ojerico.github.io/inherit-the-winter/?build=8), unchanged. Nothing is published from the branch, so Jerico has seen this checkpoint in pictures only. |
+| Still untested | Nothing reaches a second year, so a memory at less than full strength, a memory made right and a secondhand memory are covered only by the arithmetic test. Jerico has not played it. |
+
+**How it works.** Loyalty is never stored. It is where the resident stood when the run began, plus every memory they hold and every recorded change, kept within 0 to 100. `Why` lists those same parts, so they cannot disagree with the total. The rules are in `sim/Bonds.cs`, the memory types and weights in `sim/data/memories.json`, and the written rules in `docs/CONTRACT.md` on the branch under "Memory", "Loyalty change" and "Filled in during Part 2".
+
+**Choices for the reviewer to weigh.** Each is also in the contract's fill-in table on the branch.
+
+1. `ResolveWinter` records the winter's memories and loyalty changes, so they can be read before the Reckoning. `CloseReckoning` will apply what the Reckoning itself changes.
+2. Where a resident stood at the start is a part of `Why`, named `standing`. The contract's list of sources did not have it, and without it the parts cannot add up.
+3. "One event changes one resident's loyalty once" is counted for each kind: one memory of an event, and one change each for `best-treated`, `keepers-own` and `expectation`. All three cite the Sealing.
+4. A harm is also remembered by the victim's household, as `kin-harm`. The Keeper holds no memories. A forced or unavoidable harm is remembered and costs nothing.
+5. The numbers are a first tuning: 12 and 6 for an avoidable and a shifted harm of one's own, half that for the household, 3 a level for each comparison and 2 a level for expectation.
+6. When the Keeper's own household is also the best treated, a slighted household counts it under both comparisons. Two levels below costs 6 twice. That is a question of feel for Jerico once he can play it.
+
+**Two questions left open.** Do a year's comparisons and expectation keep counting in later years, or fade? Part 5 needs the answer. And `Dials(resident)` is marked Part 2 in the contract and is in none of the four checkpoints.
+
+**On the PC testing suggestion.** Read. Nothing in it needs an answer before Step 1, and I have no objection to it as an option Jerico chooses.
+
+**Next.** Checkpoint 3, the Reckoning, on Jerico's go.
 
 ## Part 2 in progress: checkpoint 1 of 4
 
