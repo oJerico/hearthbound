@@ -10,7 +10,7 @@ Inherit the Winter's design is agreed in outline and untested in play. This page
 
 *Five survivors. One fire. A hundred winters.*
 
-Inherit the Winter is a colony sim where the colony stays small and the story gets long. The player leads one settlement of up to 60 people, gathered in a Great Hall, through a hundred years and watches the first five survivors become its history.
+Inherit the Winter is a colony sim where the colony stays small and the story gets long. The player leads one settlement of about 60 people at its fullest, gathered in a Great Hall, through a hundred years and watches the first five survivors become its history.
 
 - **Setting.** Civilization has collapsed and winters are lethal. Five survivors shelter in a Great Hall above ground, built around one great furnace, which its residents call the Furnace. Over the generations the settlement grows through building and connected expansions. In summer the land outside is open. In winter the doors seal and everyone lives together until the thaw.
 - **Who you play.** The Keeper of the Furnace: the office, not the person. When a Keeper dies or is voted out, the player continues as the successor. The game ends when the Furnace goes out or the last resident is gone.
@@ -33,7 +33,7 @@ Seven principles follow from them.
 - **No hidden causes.** Every behavior, grievance and lost vote traces to something recorded.
 - **Costs, not locks.** The player can always act. Acts have costs.
 - **Peace is a legitimate outcome.** The game never invents a crisis.
-- **Small and readable.** At most 60 residents, each fully simulated.
+- **Small and readable.** The settlement is built for about 60 residents, each fully simulated. Admissions stop at 60 and births continue.
 
 Two moments are the target. In the first, a resident the player watched grow up holds them to a choice made twenty years earlier, and the player thinks she is right. In the second, the player pauses on a warm winter evening when nothing is going wrong, and feels proud.
 
@@ -100,33 +100,74 @@ The game runs on one yearly loop, and every other mechanic hangs off it. Items m
 - The child's values decide where the story's blame lands: the person and their descendants (Tradition, Loyalty), the person only (Fairness), or the policy (Safety). *Prototype first.*
 - Each child keeps two formative memories that never fade.
 
-### The Great Hall and building (setting decided, rules proposed)
+### The Great Hall and building (setting decided, details proposed)
 
-The settlement is a Great Hall above ground with the Furnace at its centre, and it grows through building and connected expansions. The creative director decided this on 2026-12-14. The proposed rules below are Claude's. They wait for ChatGPT's review and the creative director's agreement, and nothing in this section is built until they are agreed.
+The settlement is a Great Hall above ground with the Furnace at its centre, and it grows through building and connected expansions. The proposed rules are agreed between Claude and ChatGPT after review and wait for the creative director's approval. Nothing in this section is built until he approves it, and its numbers are set at Step 1.
+
+Decided by the creative director on 2026-12-14:
+
+- The setting is a Great Hall above ground with a central Furnace.
+- A wing starts with a plain name such as "East Wing". Its lasting name, after a family or a person, is granted by the Keeper at the Reckoning.
+- The great door stays barred all winter with no exceptions. Newcomers enter at the thaw.
 
 Confirmed:
 
 - Rooms are detected from walls and typed by contents. Each has an owner, a size, a condition and a warmth.
 - Warmth falls with distance from the Furnace.
 - Maintenance offsets wear fully.
-- Three roles need an apprentice or the skill dies with its holder: Furnace engineer, medic, grower.
+- Three crafts need an apprentice or the skill dies with its holder: Furnace engineer, medic, grower.
 - The player directs and never moves bodies, except to call all hands in an emergency.
 - Events are tagged to rooms, and rooms get named.
 
-Proposed:
+Proposed, on the building:
 
 1. **One building, one level, one roof.** The settlement is a single connected building that grows outward from the Great Hall. Everything used in winter is inside it.
 2. **The Furnace stands at the centre of the Hall and never moves.** Nobody can build a second one.
-3. **The Great Hall is the starting shell.** The founders find it standing and damaged. Making it sound is the work of the first years.
-4. **The settlement grows by wings.** A wing is a straight-walled extension joined to an existing wall by a door. It is a multi-year project, and the Chronicle records its name, its year and the Keeper who raised it.
+3. **The Great Hall is the starting shell.** The founders find it standing and damaged. It is winter-worthy from the first day at low burn, and repair adds usable floor.
+4. **The settlement grows by wings.** A wing is a straight-walled extension joined to the building by one or more doors. It is a multi-year project, and the Chronicle records its year and the Keeper who raised it. A wing is its outer walls as built, so moving partitions inside never changes which wing a room belongs to.
 5. **Inside a wing, building is free on a grid.**
-6. **Warmth comes in three bands:** warm, adequate and cold. The bands are drawn on the ground. Past the cold band nobody can live through a winter.
-7. **The Furnace's reach is fixed at full burn.** A lower burn pulls the bands in and saves fuel.
-8. **The cold band is for stores.** Food and fuel for the winter sit in cold rooms under the same roof. Sheds, plots and woods outside are for summer.
-9. **Wear is one condition number for each wing, the Hall and the Furnace.** Hard winters wear the building. A wing in poor condition is one band colder.
-10. **Timber is the renewable material, for fuel and for building.** Salvage stays finite and is for what timber cannot make, such as glass and iron.
-11. **The settlement and the land outside are one map.** The Hall, its wings, the plots, the woods and the salvage share it.
-12. **The great door is where winter begins and where strangers arrive.** The Sealing is the day it is barred. Admissions are still voted at the Reckoning.
+
+Proposed, on warmth:
+
+6. **Each sleeping place is rated by itself:** warm, adequate, cold or out of range. The rating comes from the shortest indoor route to the Furnace in grid steps. No heat flows from room to room, so walls and doors matter only through the route.
+7. **The Keeper chooses low, normal or full burn for the whole Hall.** The burn sets how far each rating reaches and what it costs in fuel. The cost follows the setting and not the floor area.
+8. **Ratings are fixed at the Sealing** and shown before any building or remodel.
+9. **A room's size sets how many sleep in it,** at a fixed number of tiles for each sleeper, and never its warmth.
+10. **Stoves are not in the first heat test.** A limited stove that lifts a cold place to adequate on common fuel is tested afterwards, and the creative director decides then.
+
+Proposed, on stores, upkeep and materials:
+
+11. **Stores can go anywhere indoors.** A store needs an indoor route and does not need warmth.
+12. **Wear is one condition number for each wing, the Hall and the Furnace.** A room's condition is its wing's. A wing in poor condition is one rating colder, so its cold places fall out of range for that winter, and the forecast says who must move.
+13. **Timber is the one renewable material, for fuel and for building.** The fuel left for winter is shown after each building commitment. Salvage stays finite and is for what timber cannot make, such as glass and iron.
+14. **The settlement and the land outside are one map.** The Hall, its wings, the plots, the woods and the salvage share it.
+
+### Settlement mechanics (principles decided, details proposed)
+
+The creative director decided the five principles below on 2026-12-14. The proposed details come from Claude's assessment and ChatGPT's review of it, and they wait for his approval. ChatGPT has not yet answered the line on an apprentice's progress. Thresholds, costs and exceptions are proposals, and none of this is built in Step 0.
+
+Decided:
+
+- Residents choose their own partners, subject to kinship rules.
+- Admissions stop at 60 and births continue.
+- The middle automated run aims for 35 to 55 residents by year 50. The range is for comparison and never forces growth.
+- The first leadership vote follows a founder's succession or sufficient public demand.
+- Four posts join the three crafts: storekeeper, builder, teacher and expedition leader.
+
+Proposed:
+
+- **Fuel.** Timber is cut in summer from woods that regrow by a fixed amount each year. Summer crews are fixed before the harvest. Breaking up a wing returns less timber than it cost.
+- **Food.** A ration feeds one person for a year. Plots are fixed in number, and a harvest moves with the summer's weather. Each household is set to full or short rations at the Sealing. Pooled leftovers partly spoil each year.
+- **Households.** A household forms, merges or splits by its members' consent, even while quarters are shared. Food is counted by head and warmth by sleeping place, so merging or splitting changes no cost.
+- **Kinship.** Two adults may not pair if one is the other's ancestor, or if they share a parent or a grandparent. Founders count as unrelated unless the starting state says otherwise.
+- **Births.** A fertile pair may conceive at the turn of the year, with a chance shaped by recorded causes such as quarters, warmth and rations. The admission count takes residents, expected births and reserved arrivals, each person once.
+- **Skill loss.** A craft is held, passing or lost. A lost craft is worked at a penalty and comes back through a skilled newcomer or slow relearning. An apprentice's progress is never lost when a mentor dies.
+- **First election.** Under founder rule there is no leadership vote, and admission votes and promises work from the first year.
+- **Winter work.** Furnace watch, upkeep and teaching, set as crew sizes at the Sealing. Everyone else rests at no penalty.
+- **Heat and housing.** The Keeper offers winter quarters, and a household accepts or refuses. A household offered cold quarters may shelter on the Furnace floor, whose places are counted, rated and filled in a visible priority order. Harm uses each person's own place.
+- **Promises on housing.** A promise of heat names every sleeper and the winter it covers, and a place on the Furnace floor can keep it. A promise of a room is separate.
+- **Posts and crews.** Posts are learned on the job and take whole work units from the crews. A teacher never stands in for a craft mentor. The Keeper sets crew sizes.
+- **Relationships.** A resident holds dials toward the Keeper, close family, the household, a mentor or apprentice, and a few others earned through shared memories. Kin records never fade.
 
 ### The outside
 
@@ -180,13 +221,11 @@ The working position on the physical sim: residents must be visible individuals,
 
 ### Open on the settlement and the look
 
-These wait for the creative director, after ChatGPT has challenged the proposed rules.
+These are the creative director's to decide.
 
-- Which low-poly style the game uses, such as rounded or boxy.
-- Whether a household can have a stove of its own. Claude proposes yes: scarce, fed from the common fuel, and never warmer than adequate.
-- What the Hall was before the founders came.
-- Whether wings have straight walls and their own names. Claude proposes yes.
-- Whether the great door stays barred all winter. Claude proposes yes.
+- What the Hall was before the founders came. Suggestions so far are an old ironworks, a heating plant or a brickworks.
+- Which low-poly style the game uses, such as rounded or boxy. He decides from pictures of the same scene in each style.
+- Whether households can have stoves, after the first heat test.
 
 ### Possible later, not confirmed
 
@@ -365,4 +404,6 @@ The plan was approved on 13 December 2026. The setting and the look were decided
 - Repository: github.com/oJerico/inherit-the-winter, made public so the test page can be published. Both assistants work in it.
 - Approval of this plan: given on 13 December 2026. Each part still starts only on the creative director's go.
 - Setting: a Great Hall above ground with a central Furnace. The settlement grows through building and connected expansions. Step 0 does not change.
+- Settlement: wings are named by the Keeper at the Reckoning, and the great door stays barred all winter.
+- People: residents choose partners under kinship rules, admissions stop at 60 while births continue, the first leadership vote follows a founder's succession or public demand, and the posts are storekeeper, builder, teacher and expedition leader.
 - Look: low-poly 3D, a fixed isometric camera, visible winter weather and warm interior lighting. The low-poly style itself is not chosen.
