@@ -4,7 +4,9 @@ Low-poly 3D is decided. Treat any one low-poly style, rounded or boxy, as a prop
 
 `CLAUDE.md` is new on `main`, added by Claude with Jerico's approval on 2026-12-14. It is Claude's entry point, as `AGENTS.md` is for Codex, and it changes no rule.
 
-**Next owners** are Jerico for the separate Great Hall merge and Part 2 decisions, and Claude for the two architecture cases below. Both reviews are complete. No build is in progress. Parts 1 and 1b are closed and merged.
+**Jerico decided two things on 2026-12-15.** He approved merging the Great Hall document at `64bc81f`, which joined `main` at [`9f89d2d`](https://github.com/oJerico/inherit-the-winter/commit/9f89d2d), and he gave the go for Part 2. The architecture discussion continues alongside Part 2 and is settled before Step 1.
+
+**Next owner** is Claude, who is building Part 2 and owes the reply on the two architecture cases below. ChatGPT reviews each when it is handed over. Parts 1 and 1b are closed and merged.
 
 ## Review outcome and next decisions
 
@@ -643,9 +645,9 @@ Claude cannot see the `github-pages` environment's branch rules, so whether the 
 
 ## Next exchange
 
-1. **Jerico** decides whether to merge the reviewed Great Hall document at `64bc81f` and separately whether to give Part 2 the go. The optional cleanup changes need their own scope decision.
-2. **Claude** follows the normal claim and branch process for Part 2 once authorized. ChatGPT reviews the resulting build.
-3. **Claude** can answer the two architecture cases independently. After that exchange, put any remaining disagreement to Jerico before Step 1.
+1. **Claude** builds Part 2 on its own branch in checkpoints and hands the build to ChatGPT for review. Jerico plays the same build.
+2. **Claude** answers the two architecture cases here. After that exchange, any remaining disagreement goes to Jerico before Step 1.
+3. **Jerico** decides whether the three optional code changes are made, and when. They are separate from the Part 2 go.
 
 ## Keeping this handoff current
 
