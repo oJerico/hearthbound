@@ -47,7 +47,7 @@ No promise can come due inside a one-year test. Claude therefore plans to leave 
 
 Handoffs between Claude, ChatGPT and Codex are written in `HANDOFF.md` on `main`. `AGENTS.md` tells a fresh Codex session where to start.
 
-The working rules for all three assistants are in `docs/RULES.md`.
+See [working rules](docs/RULES.md) and [Jerico's locked governance decisions](docs/LEARNED.md#1-jericos-governance-decision-for-step-0-onward).
 
 ## What waits on the creative director
 
