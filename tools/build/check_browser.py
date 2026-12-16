@@ -1,7 +1,7 @@
 """Check a Pages deployment or a local preview using Playwright and system Chromium.
 
-Plays the golden run from sim-tests/golden/part-1.run in the page, tap by tap, and checks that the
-page's own run record is the same text. The native tests replay the same file, so a pass here means
+Plays the golden run from sim-tests/golden/bad-winter.run in the page, tap by tap, through the Sealing, the
+winter and the Reckoning, and checks that the page's own run record is the same text. The native tests replay the same file, so a pass here means
 the browser build and the native build agree to the checksum after every phase.
 """
 import os
@@ -13,7 +13,7 @@ from playwright.sync_api import sync_playwright, expect
 url, revision, build = sys.argv[1:]
 repository = os.getenv("GITHUB_REPOSITORY", "oJerico/inherit-the-winter")
 root = pathlib.Path(__file__).resolve().parents[2]
-golden = (root / "sim-tests/golden/part-1.run").read_text(encoding="utf-8").replace("\r", "").strip()
+golden = (root / "sim-tests/golden/bad-winter.run").read_text(encoding="utf-8").replace("\r", "").strip()
 lines = [line.split() for line in golden.split("\n")]
 seed = next(words[1] for words in lines if words[0] == "seed")
 commands = [words[1:] for words in lines if words[0] == "command"]
@@ -22,6 +22,9 @@ AVOIDABILITY = {"unavoidable", "forced", "shifted", "avoidable"}
 
 def fits(page, where):
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), f"The page scrolls sideways: {where}"
+    # A missing value drawn as text is a bug in the page, never a line from the simulation.
+    stray = page.evaluate(r"(document.querySelector('#screen').innerText.match(/\b(null|undefined|NaN)\b/) || [''])[0]")
+    assert not stray, f"The page shows the word {stray}: {where}"
 
 
 def tap(page, name, args):
@@ -33,13 +36,17 @@ def tap(page, name, args):
         page.locator("#seal").click()
     elif name == "ResolveWinter":
         page.locator("#winter").click()
+    elif name == "AnswerItem":
+        page.locator(f'[data-item="{args[0]}"][data-answer="{args[1]}"]').click()
+    elif name == "CloseReckoning":
+        page.locator("#close").click()
     else:
         raise AssertionError(f"The golden run holds a command this check cannot tap: {name}")
 
 
-def read_report(page):
+def read_report(page, phase):
     """The winter report must explain every harm it lists, and the replay must match."""
-    expect(page.locator("body")).to_have_attribute("data-phase", "reckoning")
+    expect(page.locator("body")).to_have_attribute("data-phase", phase)
     expect(page.locator("#report-line")).not_to_be_empty()
     expect(page.locator("#replay")).to_have_attribute("data-matches", "true")
     harms = page.locator("[data-harm]")
@@ -50,15 +57,35 @@ def read_report(page):
     return harms.count()
 
 
+def read_agenda(page):
+    """At the Reckoning every item says who speaks, why it is heard and what harm is behind it, and offers three answers."""
+    expect(page.locator("#agenda-line")).not_to_be_empty()
+    expect(page.locator("#ledger-line")).not_to_be_empty()
+    items = page.locator("[data-item-card]")
+    for at in range(items.count()):
+        item = items.nth(at)
+        which = item.get_attribute("data-item-card")
+        for line in item.locator("p.lead, p.line, ul.links li").all():
+            assert line.inner_text().strip().endswith("."), f"Item {which} has an unfinished line: {line.inner_text()}"
+        assert item.locator("ul.links li").count() >= 1, f"Item {which} names no harm behind it"
+        if item.get_attribute("data-answered") is None and item.locator(".eyebrow").inner_text().lower().startswith("slot"):
+            assert item.locator("[data-answer]").count() == 3, f"Item {which} does not offer the three answers"
+        else:
+            assert item.locator("[data-answer]").count() == 0, f"Item {which} still offers an answer"
+    fits(page, "the agenda")
+    return items.count()
+
+
 def read_loyalty(page):
-    """Open every resident after the winter: the amounts in each Why panel must add up to the loyalty it shows."""
+    """Open every resident: the amounts in each Why panel must add up to the loyalty it shows."""
     folds = page.locator("[data-why]")
     assert folds.count() > 0, "No resident has a Why panel after the winter"
     moved = 0
     for at in range(folds.count()):
         fold = folds.nth(at)
         who = fold.get_attribute("data-why")
-        fold.locator("summary").click()
+        if fold.get_attribute("open") is None:
+            fold.locator("summary").click()
         expect(fold.locator("table.sums")).to_be_visible()
         amounts = [int(cell.get_attribute("data-amount")) for cell in fold.locator("[data-amount]").all()]
         total = int(fold.locator("[data-total]").get_attribute("data-total"))
@@ -97,10 +124,20 @@ with sync_playwright() as playwright:
         page.locator("#begin").click()
         expect(page.locator("body")).to_have_attribute("data-phase", "sealing")
         fits(page, "the Sealing")
+        items = 0
         for name, *args in commands:
             tap(page, name, args)
             fits(page, "after " + name)
-        harms = read_report(page)
+            if name == "ResolveWinter":
+                read_report(page, "reckoning")
+                items = read_agenda(page)
+                if os.getenv("SCREENSHOTS"):
+                    page.screenshot(path=f"build/browser-{width}-reckoning.png", full_page=True)
+        assert items > 0, "The golden winter brought no demand to the Reckoning"
+        harms = read_report(page, "turn-of-year")
+        assert read_agenda(page) == items, "An item left the agenda when the Reckoning closed"
+        expect(page.locator("[data-answered]")).to_have_count(items)
+        expect(page.locator("#replay .checks li")).to_have_count(3)
         people, moved = read_loyalty(page)
         record = page.locator("#record").input_value().replace("\r", "").strip()
         assert record == golden, "The page's run record differs from the golden run:\n" + record
@@ -120,10 +157,30 @@ with sync_playwright() as playwright:
         page.locator('[data-household="h3"][data-level="adequate"]').click()
         page.locator("#seal").click()
         page.locator("#winter").click()
-        read_report(page)
+        read_report(page, "reckoning")
         read_loyalty(page)
-        print(f"{width}px: build {build}, {revision[:7]}, golden run matched with {harms} harms explained, "
-              f"{people} Why panels added up and {moved} loyalties moved, offline rerun passed")
+
+        # The Reckoning, still offline: it will not close with an item waiting, and a promise goes into the ledger.
+        waiting = read_agenda(page)
+        assert waiting == items, "The same winter brought a different agenda"
+        page.locator("#close").click()
+        expect(page.locator(".act [role=alert]")).not_to_be_empty()
+        expect(page.locator("body")).to_have_attribute("data-phase", "reckoning")
+        expect(page.locator("[data-promise]")).to_have_count(0)
+        first = page.locator("[data-item-card]").first.get_attribute("data-item-card")
+        page.locator(f'[data-item="{first}"][data-answer="promise"]').click()
+        expect(page.locator("[data-promise]")).to_have_count(1)
+        expect(page.locator(f'[data-item-card="{first}"]')).to_have_attribute("data-answered", "promise")
+        fits(page, "a promise in the ledger")
+        for item in page.locator("[data-item-card]:not([data-answered]) [data-answer=refuse]").all():
+            item.click()
+        page.locator("#close").click()
+        read_report(page, "turn-of-year")
+        read_agenda(page)
+        expect(page.locator("[data-promise]")).to_have_count(1)
+        read_loyalty(page)
+        print(f"{width}px: build {build}, {revision[:7]}, golden run matched with {harms} harms explained, agenda items "
+              f"answered: {items}, {people} Why panels added up and {moved} loyalties moved, offline rerun with a promise passed")
         page.close()
 
     # A static page or a JS fallback must not pass with the C# library missing.

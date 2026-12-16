@@ -113,11 +113,25 @@ internal sealed class State
     /// <summary>Every change to loyalty that is not a memory, in the order they were recorded. Only <see cref="Bonds"/> adds to it.</summary>
     public List<LoyaltyFact> LoyaltyChanges { get; } = new();
 
+    /// <summary>
+    /// Every demand brought to a Reckoning, with or without a slot, in ID order. Only <see cref="Reckoning"/> changes it.
+    /// </summary>
+    public List<AgendaItemFact> Agenda { get; } = new();
+
+    /// <summary>The promise ledger, in the order the promises were made. Only <see cref="Reckoning"/> adds to it.</summary>
+    public List<PromiseFact> Promises { get; } = new();
+
     /// <summary>The number the next event's ID will carry.</summary>
     public int NextEvent { get; set; } = 1;
 
     /// <summary>The number the next memory's ID will carry.</summary>
     public int NextMemory { get; set; } = 1;
+
+    /// <summary>The number the next agenda item's ID will carry.</summary>
+    public int NextItem { get; set; } = 1;
+
+    /// <summary>The number the next promise's ID will carry.</summary>
+    public int NextPromise { get; set; } = 1;
 
     /// <summary>How many draws the <c>winter</c> stream has given this run.</summary>
     public int WinterDraws { get; set; }
@@ -132,6 +146,9 @@ internal sealed class State
     public HouseholdState HomeOf(ResidentState resident) => Household(resident.Household)!;
 
     public HarmFact? Harm(string @event) => Harms.Find(harm => harm.Event == @event);
+
+    /// <summary>An item of this year's agenda, with or without a slot.</summary>
+    public AgendaItemFact? Item(string id) => Agenda.Find(item => item.Id == id && item.Year == Year);
 
     /// <summary>Heat drafted so far. A household with no level yet counts for nothing.</summary>
     public int DraftedHeat(HouseholdState? except = null)
@@ -211,12 +228,30 @@ internal sealed class State
         foreach (LoyaltyFact change in LoyaltyChanges)
         {
             Line($"loyalty-change resident={change.Resident} source={change.Source} kind={change.Kind} event={change.Event}"
-                + $" year={Digits.Of(change.Year)} amount={Digits.Of(change.Amount)} household={change.Household} level={Names.Of(change.Level)}"
-                + $" other={Dash(change.Other)} other-level={Names.Of(change.OtherLevel)}");
+                + $" year={Digits.Of(change.Year)} amount={Digits.Of(change.Amount)} household={Dash(change.Household)} level={Dash(Names.Of(change.Level))}"
+                + $" other={Dash(change.Other)} other-level={Dash(Names.Of(change.OtherLevel))} item={Dash(change.Item)}");
+        }
+        foreach (AgendaItemFact item in Agenda)
+        {
+            Line($"item {item.Id} year={Digits.Of(item.Year)} kind={item.Kind} demand={item.Demand} household={Dash(item.Household)}"
+                + $" level={Dash(Names.Of(item.Level))} due={Digits.Of(item.DueYear)} ground={item.Ground} speaker={item.Speaker}"
+                + $" backers={Dash(string.Join(",", item.Backers.Select(backer => backer.Resident + ":" + backer.Ground + ":" + Dash(backer.Event))))}"
+                + $" events={string.Join(",", item.Events)} lead={item.LeadEvent} severity={Digits.Of(item.Severity)}"
+                + $" slot={Digits.Of(item.Slot)} reason={item.SlotReason} rank={Digits.Of(item.Rank)}"
+                + $" answer={Dash(item.Answer)} promise={Dash(item.Promise)}");
+        }
+        foreach (PromiseFact promise in Promises)
+        {
+            Line($"promise {promise.Id} maker={promise.Maker} binds={promise.Binds} beneficiaries={Dash(string.Join(",", promise.Beneficiaries))}"
+                + $" kind={promise.Kind} household={Dash(promise.Household)} level={Dash(Names.Of(promise.Level))}"
+                + $" made={Digits.Of(promise.YearMade)} due={Digits.Of(promise.YearDue)} witnesses={Dash(string.Join(",", promise.Witnesses))}"
+                + $" state={promise.State} settled={Digits.Of(promise.YearSettled)} item={Dash(promise.Item)}");
         }
         Line($"stream winter draws={Digits.Of(WinterDraws)}");
         Line($"counter event={Digits.Of(NextEvent)}");
         Line($"counter memory={Digits.Of(NextMemory)}");
+        Line($"counter item={Digits.Of(NextItem)}");
+        Line($"counter promise={Digits.Of(NextPromise)}");
         return text.ToString();
     }
 

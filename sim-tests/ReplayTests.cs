@@ -138,11 +138,12 @@ public static class ReplayTests
         var commands = typeof(Simulation).GetMethods(BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly)
             .Where(method => method.ReturnType == typeof(CommandResult) && method.Name != nameof(Simulation.StartRun))
             .OrderBy(method => method.Name, StringComparer.Ordinal).ToList();
-        Check.That(commands.Count >= 4, "the test found the simulation's commands");
+        Check.That(commands.Count >= 6, "the test found the simulation's commands");
 
-        // One run that uses every command, replayed.
-        Simulation sim = Play.Start(3);
-        Play.Winter(sim, "warm,cold,adequate", "r6");
+        // One run that uses every command, replayed. Seed 1 brings a demand to the Reckoning, so an item is answered.
+        Simulation sim = Play.Start(1);
+        Play.Winter(sim, "warm,cold,adequate", "none");
+        Play.Reckon(sim, Play.Promise);
         RunRecord record = sim.RunRecord();
         foreach (MethodInfo command in commands)
         {
@@ -188,7 +189,7 @@ public static class ReplayTests
         Check.Same(record.Commands.Count, back.Commands.Count, "the commands");
         Check.That(Simulation.Replay(text).Matches, "the text form replays and matches");
         Check.That(Simulation.Replay(text.Replace("\n", "\r\n")).Matches, "a copy with Windows line endings replays too");
-        Check.That(text.StartsWith("inherit-the-winter-run 1\nscenario bad-winter\nrules 2\ndata ", StringComparison.Ordinal), "the text starts with the starting state and the versions");
+        Check.That(text.StartsWith("inherit-the-winter-run 1\nscenario bad-winter\nrules 3\ndata ", StringComparison.Ordinal), "the text starts with the starting state and the versions");
     }
 
     public static void AChangedRecordNoLongerMatches()
@@ -258,23 +259,26 @@ public static class ReplayTests
     }
 
     /// <summary>
-    /// One fixed run, kept as a file. The tests replay it here, and the browser check plays the same commands in the
-    /// page and compares the page's record with the same file. That is how the browser build and the tests are shown
-    /// to agree. When the rules or the data change on purpose, run the tests once with WRITE_GOLDEN=1.
+    /// One fixed run of the bad winter, from the Sealing to the end of the Reckoning, kept as a file. The tests
+    /// replay it here, and the browser check plays the same commands in the page and compares the page's record with
+    /// the same file. That is how the browser build and the tests are shown to agree. When the rules or the data
+    /// change on purpose, run the tests once with WRITE_GOLDEN=1.
     /// </summary>
     public static void TheGoldenRunStillGivesItsRecordedChecksums()
     {
         string path = GoldenPath();
         Simulation sim = Play.Start(1);
         Play.Winter(sim, "warm,cold,adequate", "none");
+        Play.Reckon(sim, Play.Grant);
         string now = sim.RunRecord().ToText();
         if (Environment.GetEnvironmentVariable("WRITE_GOLDEN") == "1") File.WriteAllText(path, now);
 
         string golden = File.ReadAllText(path).Replace("\r", "");
-        Check.Same(golden, now, "the golden run's record (sim-tests/golden/part-1.run)");
+        Check.Same(golden, now, "the golden run's record (sim-tests/golden/bad-winter.run)");
+        Check.That(golden.Contains("\ncommand AnswerItem a1 grant\ncommand CloseReckoning\n"), "the golden run answers a demand and closes the Reckoning");
         ReplayResult replay = Simulation.Replay(golden);
-        Check.That(replay.Accepted && replay.Matches && replay.Phases.Count == 2, "the golden record replays and matches after both phases");
+        Check.That(replay.Accepted && replay.Matches && replay.Phases.Count == 3, "the golden record replays and matches after all three phases");
     }
 
-    private static string GoldenPath([CallerFilePath] string here = "") => Path.Combine(Path.GetDirectoryName(here)!, "golden", "part-1.run");
+    private static string GoldenPath([CallerFilePath] string here = "") => Path.Combine(Path.GetDirectoryName(here)!, "golden", "bad-winter.run");
 }

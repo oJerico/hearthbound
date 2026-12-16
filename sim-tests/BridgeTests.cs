@@ -22,6 +22,12 @@ public static class BridgeTests
         ReadAll(bridge, "in Winter");
         Accepted(bridge.ResolveWinter(), "ResolveWinter");
         ReadAll(bridge, "at the Reckoning");
+        using JsonDocument agenda = JsonDocument.Parse(bridge.Agenda());
+        string item = agenda.RootElement.GetProperty("items")[0].GetProperty("id").GetString()!;
+        Accepted(bridge.AnswerItem(item, "promise"), "AnswerItem");
+        ReadAll(bridge, "with an item answered");
+        Accepted(bridge.CloseReckoning(), "CloseReckoning");
+        ReadAll(bridge, "at the Turn of the year");
     }
 
     public static void TheBridgeSaysWhatTheSimulationSays()
@@ -94,6 +100,72 @@ public static class BridgeTests
         using JsonDocument replay = JsonDocument.Parse(bridge.Replay(text));
         Check.That(replay.RootElement.GetProperty("matches").GetBoolean(), "the bridge's replay of its own record matches");
         Check.Same(2, replay.RootElement.GetProperty("phases").GetArrayLength(), "after both phases");
+
+        // The agenda and the ledger, before an answer and after: the page is sent the simulation's own facts and lines.
+        SameAgendaAndLedger(bridge, sim, "at the Reckoning");
+        string item = sim.Agenda().Items[0].Id;
+        Accepted(bridge.AnswerItem(item, "promise"), "AnswerItem");
+        Play.Accepted(sim.AnswerItem(item, "promise"), "AnswerItem");
+        SameAgendaAndLedger(bridge, sim, "with a promise made");
+        using JsonDocument again = JsonDocument.Parse(bridge.AnswerItem(item, "grant"));
+        Check.Same("already-answered", again.RootElement.GetProperty("reason").GetString(), "a second answer is rejected through the bridge too");
+        Check.Same(sim.AnswerItem(item, "grant").Line, again.RootElement.GetProperty("line").GetString(), "with the simulation's line");
+        Accepted(bridge.CloseReckoning(), "CloseReckoning");
+        Play.Accepted(sim.CloseReckoning(), "CloseReckoning");
+        SameAgendaAndLedger(bridge, sim, "after the Reckoning");
+        using JsonDocument closed = JsonDocument.Parse(bridge.Run());
+        Check.Same("turn-of-year", closed.RootElement.GetProperty("phase").GetString(), "the phase after the Reckoning");
+        Check.That(closed.RootElement.GetProperty("complete").GetBoolean(), "and the scenario is complete");
+        Check.Same(sim.RunRecord().ToText(), JsonDocument.Parse(bridge.RunRecord()).RootElement.GetProperty("text").GetString(), "the record after the Reckoning");
+    }
+
+    private static void SameAgendaAndLedger(Bridge bridge, Simulation sim, string when)
+    {
+        AgendaReadout expected = sim.Agenda();
+        using JsonDocument agenda = JsonDocument.Parse(bridge.Agenda());
+        JsonElement root = agenda.RootElement;
+        Check.Same($"{expected.Set},{expected.Year},{expected.Slots},{expected.Closed},{expected.Unanswered},{expected.Line}",
+            $"{root.GetProperty("set").GetBoolean()},{root.GetProperty("year").GetInt32()},{root.GetProperty("slots").GetInt32()},"
+            + $"{root.GetProperty("closed").GetBoolean()},{root.GetProperty("unanswered").GetInt32()},{root.GetProperty("line").GetString()}", $"{when}: the agenda's own fields");
+        Check.That(expected.Items.Count > 0, $"{when}: the run compared here has an agenda item to compare");
+        foreach ((string name, IReadOnlyList<AgendaItemReadout> items) in new[] { ("items", expected.Items), ("withoutSlot", expected.WithoutSlot) })
+        {
+            Check.Same(string.Join("|", items.Select(one =>
+                    $"{one.Id},{one.Year},{one.Slot},{one.SlotReason},{one.Rank},{one.SlotLine},{one.Kind},{one.Demand},{one.Household},{one.Level},{one.DueYear},{one.DemandLine},"
+                    + $"{one.Ground},{one.Speaker},{one.Backing},{one.Severity},{one.LeadEvent},{one.Line},{one.Answer},{one.AnswerLine},{one.Promise},"
+                    + string.Join(";", one.Backers.Select(backer => $"{backer.Resident}:{backer.Ground}:{backer.Line}")) + ","
+                    + string.Join(";", one.Harms.Select(harm => $"{harm.Event}:{harm.Line}:{harm.AvoidabilityLine}")))),
+                string.Join("|", root.GetProperty(name).EnumerateArray().Select(one =>
+                    $"{one.GetProperty("id").GetString()},{one.GetProperty("year").GetInt32()},{one.GetProperty("slot").GetInt32()},{one.GetProperty("slotReason").GetString()},"
+                    + $"{one.GetProperty("rank").GetInt32()},{one.GetProperty("slotLine").GetString()},{one.GetProperty("kind").GetString()},{one.GetProperty("demand").GetString()},"
+                    + $"{one.GetProperty("household").GetString()},{one.GetProperty("level").GetString()},{one.GetProperty("dueYear").GetInt32()},{one.GetProperty("demandLine").GetString()},"
+                    + $"{one.GetProperty("ground").GetString()},{one.GetProperty("speaker").GetString()},{one.GetProperty("backing").GetInt32()},{one.GetProperty("severity").GetInt32()},"
+                    + $"{one.GetProperty("leadEvent").GetString()},{one.GetProperty("line").GetString()},{one.GetProperty("answer").GetString()},{one.GetProperty("answerLine").GetString()},"
+                    + $"{one.GetProperty("promise").GetString()},"
+                    + string.Join(";", one.GetProperty("backers").EnumerateArray().Select(backer =>
+                        $"{backer.GetProperty("resident").GetString()}:{backer.GetProperty("ground").GetString()}:{backer.GetProperty("line").GetString()}")) + ","
+                    + string.Join(";", one.GetProperty("harms").EnumerateArray().Select(harm =>
+                        $"{harm.GetProperty("event").GetString()}:{harm.GetProperty("line").GetString()}:{harm.GetProperty("avoidabilityLine").GetString()}")))),
+                $"{when}: every agenda item under {name}");
+        }
+
+        LedgerReadout expectedLedger = sim.Ledger();
+        using JsonDocument ledger = JsonDocument.Parse(bridge.Ledger());
+        Check.Same($"{expectedLedger.Line},{expectedLedger.DueLine}",
+            $"{ledger.RootElement.GetProperty("line").GetString()},{ledger.RootElement.GetProperty("dueLine").GetString()}", $"{when}: the ledger's lines");
+        foreach ((string name, IReadOnlyList<PromiseReadout> promises) in new[] { ("promises", expectedLedger.Promises), ("due", expectedLedger.Due), ("pending", expectedLedger.Pending) })
+        {
+            Check.Same(string.Join("|", promises.Select(one =>
+                    $"{one.Id},{one.Maker},{one.Binds},{one.BindsName},{string.Join(";", one.Beneficiaries)},{one.Kind},{one.Household},{one.Level},{one.YearMade},{one.YearDue},"
+                    + $"{string.Join(";", one.Witnesses)},{one.State},{one.StateName},{one.YearSettled},{one.Item},{one.Line}")),
+                string.Join("|", ledger.RootElement.GetProperty(name).EnumerateArray().Select(one =>
+                    $"{one.GetProperty("id").GetString()},{one.GetProperty("maker").GetString()},{one.GetProperty("binds").GetString()},{one.GetProperty("bindsName").GetString()},"
+                    + $"{string.Join(";", one.GetProperty("beneficiaries").EnumerateArray().Select(who => who.GetString()))},{one.GetProperty("kind").GetString()},"
+                    + $"{one.GetProperty("household").GetString()},{one.GetProperty("level").GetString()},{one.GetProperty("yearMade").GetInt32()},{one.GetProperty("yearDue").GetInt32()},"
+                    + $"{string.Join(";", one.GetProperty("witnesses").EnumerateArray().Select(who => who.GetString()))},{one.GetProperty("state").GetString()},"
+                    + $"{one.GetProperty("stateName").GetString()},{one.GetProperty("yearSettled").GetInt32()},{one.GetProperty("item").GetString()},{one.GetProperty("line").GetString()}")),
+                $"{when}: every promise under {name}");
+        }
     }
 
     public static void ARejectedStartKeepsTheRunThePageHas()
@@ -125,6 +197,7 @@ public static class BridgeTests
         {
             ("Scenarios", bridge.Scenarios), ("Run", bridge.Run), ("Settlement", bridge.Settlement), ("Households", bridge.Households),
             ("Residents", bridge.Residents), ("Forecast", bridge.Forecast), ("WinterReport", bridge.WinterReport), ("RunRecord", bridge.RunRecord),
+            ("Agenda", bridge.Agenda), ("Ledger", bridge.Ledger),
             ("Why of a resident", () => bridge.Why("r5")), ("Why of the Keeper", () => bridge.Why("r1")), ("Why of nobody", () => bridge.Why("r0")),
             ("Memories of a resident", () => bridge.Memories("r5")), ("Memories of nobody", () => bridge.Memories("r0")),
         };

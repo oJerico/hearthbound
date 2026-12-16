@@ -33,6 +33,8 @@ internal static class Bonds
     public const string Comparison = "comparison";
     public const string Expectation = "expectation";
     public const string Limit = "limit";
+    public const string DemandGranted = "demand-granted";
+    public const string DemandRefused = "demand-refused";
 
     // The two comparisons a household makes (docs/DESIGN.md section 3).
     public const string BestTreated = "best-treated";
@@ -70,14 +72,14 @@ internal static class Bonds
             {
                 if (member == state.Keeper) continue;
                 Change(state, member, Comparison, BestTreated, sealing,
-                    Rules.LevelsAbove(level, bestLevel) * Rules.BestTreatedPoints, home.Id, level, best.Id, bestLevel);
+                    Rules.LevelsAbove(level, bestLevel) * Rules.BestTreatedPoints, home.Id, level, best.Id, bestLevel, "");
                 Change(state, member, Comparison, KeepersOwn, sealing,
-                    Rules.LevelsAbove(level, keepersLevel) * Rules.KeepersOwnPoints, home.Id, level, keepers.Id, keepersLevel);
+                    Rules.LevelsAbove(level, keepersLevel) * Rules.KeepersOwnPoints, home.Id, level, keepers.Id, keepersLevel, "");
                 if (home.LastWinter is Heat last)
                 {
                     Heat expected = Rules.Expected(last);
                     Change(state, member, Expectation, Expectation, sealing,
-                        Rules.LevelsAbove(level, expected) * Rules.ExpectationPoints, home.Id, level, "", expected);
+                        Rules.LevelsAbove(level, expected) * Rules.ExpectationPoints, home.Id, level, "", expected, "");
                 }
             }
         }
@@ -116,12 +118,25 @@ internal static class Bonds
     /// </summary>
     public static bool Change(
         State state, string resident, string source, string kind, string @event, int amount,
-        string household, Heat level, string other, Heat otherLevel)
+        string household, Heat? level, string other, Heat? otherLevel, string item)
     {
         if (amount == 0) return false;
         if (state.LoyaltyChanges.Exists(change => change.Resident == resident && change.Event == @event && change.Kind == kind)) return false;
-        state.LoyaltyChanges.Add(new LoyaltyFact(resident, source, kind, @event, state.Year, amount, household, level, other, otherLevel));
+        state.LoyaltyChanges.Add(new LoyaltyFact(resident, source, kind, @event, state.Year, amount, household, level, other, otherLevel, item));
         return true;
+    }
+
+    /// <summary>
+    /// Marks every memory of these events as made right. The memories stay, and from now on they add nothing to
+    /// their holders' loyalty (docs/DESIGN.md section 3, "The Reckoning").
+    /// </summary>
+    public static void MakeRight(State state, IReadOnlyList<string> events)
+    {
+        for (int at = 0; at < state.Memories.Count; at++)
+        {
+            MemoryFact memory = state.Memories[at];
+            if (!memory.MadeRight && events.Contains(memory.Event)) state.Memories[at] = memory with { MadeRight = true };
+        }
     }
 
     /// <summary>Whether this resident has a loyalty to the Keeper at all. The Keeper has none.</summary>
@@ -139,17 +154,18 @@ internal static class Bonds
         if (!HasLoyalty(state, resident)) return shares;
         shares.Add(new Share(Standing, Standing, "", state.Scenario.Year, resident.StartingLoyalty!.Value, null, null));
 
+        // A memory of an event comes before the Keeper's answer about it.
         var since = new List<(int Event, Share Share)>();
-        foreach (LoyaltyFact change in state.LoyaltyChanges)
-        {
-            if (change.Resident != resident.Id) continue;
-            since.Add((EventNumber(change.Event), new Share(change.Source, change.Kind, change.Event, change.Year, change.Amount, null, change)));
-        }
         foreach (MemoryFact memory in state.Memories)
         {
             if (memory.Holder != resident.Id) continue;
             int amount = Rules.MemoryLoyalty(memory.Weight, memory.Strength, memory.MadeRight);
             since.Add((EventNumber(memory.Event), new Share(Memory, memory.Type, memory.Event, memory.Year, amount, memory, null)));
+        }
+        foreach (LoyaltyFact change in state.LoyaltyChanges)
+        {
+            if (change.Resident != resident.Id) continue;
+            since.Add((EventNumber(change.Event), new Share(change.Source, change.Kind, change.Event, change.Year, change.Amount, null, change)));
         }
         // OrderBy keeps equal events in the order they stand in, so the whole order is fixed.
         shares.AddRange(since.OrderBy(one => one.Event).Select(one => one.Share));

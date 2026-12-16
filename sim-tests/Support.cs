@@ -50,6 +50,25 @@ internal static class Play
         return sim.WinterReport();
     }
 
+    public const string Grant = "grant", Promise = "promise", Refuse = "refuse";
+
+    /// <summary>
+    /// Answers every item on the agenda that still waits, in slot order, and closes the Reckoning. The answers are
+    /// taken in turn from the list and the last one is repeated. A grant that does not fit next winter's heat becomes a promise.
+    /// </summary>
+    public static void Reckon(Simulation sim, params string[] answers)
+    {
+        List<AgendaItemReadout> items = sim.Agenda().Items.Where(item => item.Answer == "").ToList();
+        for (int at = 0; at < items.Count; at++)
+        {
+            string answer = answers.Length == 0 ? Refuse : answers[Math.Min(at, answers.Length - 1)];
+            CommandResult result = sim.AnswerItem(items[at].Id, answer);
+            if (!result.Accepted && result.Reason == "grant-impossible") result = sim.AnswerItem(items[at].Id, Promise);
+            Accepted(result, $"AnswerItem {items[at].Id} {answer}");
+        }
+        Accepted(sim.CloseReckoning(), "CloseReckoning");
+    }
+
     /// <summary>A finished line has no template brace left in it and starts with a capital letter or a digit.</summary>
     public static void Finished(string line, string where)
     {
@@ -98,6 +117,8 @@ internal static class Play
         Dump(text, "Residents", sim.Residents());
         Dump(text, "Forecast", sim.Forecast());
         Dump(text, "WinterReport", sim.WinterReport());
+        Dump(text, "Agenda", sim.Agenda());
+        Dump(text, "Ledger", sim.Ledger());
         // One Why and one list of memories for each resident, and one for a resident nobody knows.
         foreach (string resident in sim.Residents().Select(one => one.Id).Append("r0"))
         {

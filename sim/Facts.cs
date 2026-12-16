@@ -56,9 +56,40 @@ internal sealed record MemoryFact(
 
 /// <summary>
 /// A change to one resident's loyalty that is not a memory: how their household's winter compared with another
-/// household's, or with what they expected. <see cref="Other"/> is the household compared with and is empty for an
-/// expectation, where <see cref="OtherLevel"/> is the level they expected.
+/// household's or with what they expected, or the Keeper's answer to a demand they stood behind.
+/// <see cref="Other"/> is the household compared with and is empty for an expectation, where
+/// <see cref="OtherLevel"/> is the level they expected. For an answer, <see cref="Item"/> is the agenda item and the
+/// household fields are empty.
 /// </summary>
 internal sealed record LoyaltyFact(
     string Resident, string Source, string Kind, string Event, int Year, int Amount,
-    string Household, Heat Level, string Other, Heat OtherLevel);
+    string Household, Heat? Level, string Other, Heat? OtherLevel, string Item);
+
+/// <summary>
+/// One resident who stands behind a demand beside its speaker, and on what ground. <see cref="Event"/> is the harm
+/// to their own household that a backer from another household answers for, and is empty for a member of the
+/// speaker's household.
+/// </summary>
+internal sealed record BackerFact(string Resident, string Ground, string Event);
+
+/// <summary>
+/// One demand brought to a Reckoning. <see cref="Demand"/> says what is asked for: heat for
+/// <see cref="Household"/> at <see cref="Level"/> or better in the winter of <see cref="DueYear"/>, or the
+/// apprentice place filled by the Sealing of that year. <see cref="Events"/> are the harms behind it, in the order
+/// they were recorded, and <see cref="LeadEvent"/> is the longest of them, whose days are the
+/// <see cref="Severity"/>. <see cref="Slot"/> is 0 for a demand that got no slot. <see cref="Answer"/> is empty
+/// until the Keeper answers, and <see cref="Promise"/> is the ledger entry a promise made.
+/// </summary>
+internal sealed record AgendaItemFact(
+    string Id, int Year, string Kind, string Demand, string Household, Heat? Level, int DueYear, string Ground,
+    string Speaker, IReadOnlyList<BackerFact> Backers, IReadOnlyList<string> Events, string LeadEvent, int Severity,
+    int Slot, string SlotReason, int Rank, string Answer, string Promise);
+
+/// <summary>
+/// One promise in the ledger (docs/CONTRACT.md, "Promise"). <see cref="Kind"/> names what counts as keeping it:
+/// <see cref="Household"/> has <see cref="Level"/> or better in the winter of <see cref="YearDue"/>, or the
+/// apprentice place is held at the Sealing of that year. <see cref="Item"/> is the agenda item it answered.
+/// </summary>
+internal sealed record PromiseFact(
+    string Id, string Maker, string Binds, IReadOnlyList<string> Beneficiaries, string Kind, string Household, Heat? Level,
+    int YearMade, int YearDue, IReadOnlyList<string> Witnesses, string State, int YearSettled, string Item);

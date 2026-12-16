@@ -2,7 +2,7 @@
 
 Every client uses the simulation only through what this page lists: commands that change it, readouts that show it, and records that explain it. The clients are the Step 0 browser prototype, the automated runs and, from Step 1, the Godot game.
 
-**Status:** agreed by Claude and ChatGPT on 2026-12-13. It covers Step 0. Entries marked for Parts 3 to 6 are provisional and are confirmed at the start of their part. Claude filled in the Part 1 details while building Part 1, on 2026-12-14, and they stand once ChatGPT's review of Part 1 accepts them. They are listed under "Filled in during Part 1".
+**Status:** agreed by Claude and ChatGPT on 2026-12-13. It covers Step 0. Entries marked for Parts 3 to 6 are provisional and are confirmed at the start of their part. Claude filled in the Part 1 details while building Part 1, on 2026-12-14, and they stand once ChatGPT's review of Part 1 accepts them. They are listed under "Filled in during Part 1". The details Claude filled in while building Part 2 are listed under "Filled in during Part 2" and stand once the Part 2 review accepts them.
 
 ## Ground rules
 
@@ -25,11 +25,11 @@ Every client uses the simulation only through what this page lists: commands tha
 | `Appoint(post, resident)` | Sealing | Drafts who holds a post | The resident cannot hold the post | 3 |
 | `SealDoors()` | Sealing | Fixes the allocations, records the Sealing as an event, stores a copy of the forecast and moves to Winter | A household has no heat level | 1 |
 | `ResolveWinter()` | Winter | Runs the winter in one step, records every harm with its causes, records the memories and loyalty changes the winter leaves, settles the due promises that winter or the Sealing can fulfil, builds the agenda and moves to the Reckoning | Never | 1 |
-| `AnswerItem(item, answer)` | Reckoning | Grants, promises or refuses an agenda item. A promise goes into the ledger. | The item is already answered, or the grant is impossible | 2 |
+| `AnswerItem(item, answer)` | Reckoning | Grants, promises or refuses an agenda item that has a slot. An answer is final. A promise goes into the ledger at once. A grant is a commitment the next Sealing is held to. | The item is unknown, has no slot or is already answered, the answer is not one of the three, or the grant cannot be met next winter together with what is already granted | 2 |
 | `TableProposal(kind, target)` | Reckoning | Puts the Keeper's own proposal on the agenda | No slot is free | 3 |
 | `MakePromise(to, kind, target)` | Reckoning | Makes a promise outside an agenda answer, such as matching a challenger's offer | The promise is not the Keeper's to make: a person's consent, or the result of a vote | 3 |
 | `CallVote(request)` | Reckoning | Puts an admission request to the residents and records every vote with its reasons | The request is not open | 3 |
-| `CloseReckoning()` | Reckoning | Settles the due promises that only a Reckoning action can fulfil, then applies loyalty changes, holds any leadership challenge, applies a succession and moves to Turn of year | An agenda item is unanswered | 2, challenge and succession in 4 |
+| `CloseReckoning()` | Reckoning | Settles the due promises that only a Reckoning action can fulfil, then applies loyalty changes, holds any leadership challenge, applies a succession and moves to Turn of year | An agenda item with a slot is unanswered | 2, challenge and succession in 4 |
 | `AdvanceYear()` | Turn of year | Opens the next year at the Sealing with everything carried over | The scenario ends after this year | 5 |
 
 Every command is also rejected in the wrong phase, and when it names a household, a resident or a heat level that does not exist.
@@ -46,7 +46,7 @@ Every command is also rejected in the wrong phase, and when it names a household
 | `Forecast` | For the current draft: each household's expected outcome and warnings, each member's risk with its causes, the warnings that concern everyone, and whether a shortage is unavoidable. From Part 2, each resident's compliance with its reason and demand. After `SealDoors`, the stored copy. | 1 |
 | `WinterReport` | A summary line, every harm with its cause record, and the residents who came through unharmed | 1 |
 | `Ledger` | Every promise record, a summary of which promises came due and whether each was kept or broken, and the promises still pending in this meeting. None of these takes an agenda slot. | 2 |
-| `Agenda` | Up to three items, each with speaker, backers, demand, the facts behind it, its finished line and why it has its slot. Also the eligible demands that got no slot, and thanks and milestones. | 2, proposals and thanks in 3 |
+| `Agenda` | Up to three items in slot order, each with speaker, backers and why each backs, demand, the harms behind it, its finished line, why it has its slot and the answer it was given. Also the eligible demands that got no slot, and thanks and milestones. Before the winter has passed it says the agenda is not set. | 2, proposals and thanks in 3 |
 | `Why(resident)` | The loyalty total, where the resident stood when the run began, how far the total has moved since, and every contribution with its amount, its source and its finished line. The contributions always add up to the total. When the sum falls outside 0 to 100, a line named `limit` carries the difference. The Keeper has no loyalty, and a resident nobody knows is answered as not found. | 2 |
 | `Memories(resident)` | Each memory: year, event, type, whom the event befell, who it is held against, strength, whether it is secondhand, whether it was made right, what it adds to loyalty now and its finished line | 2 |
 | `Dials(resident)` | Affection, Trust and Respect toward each other resident | 2 |
@@ -119,9 +119,31 @@ A renewed promise is a new record. The broken one stays broken.
 
 Promises are settled at two points. The first two tests are settled in `ResolveWinter`. The third needs a Reckoning action, so it is settled in `CloseReckoning`, before any leadership vote. The player always has the chance to keep a promise before it is judged.
 
+What Part 2 builds of this: a promise is made by answering an agenda item with `promise`. It goes into the ledger at once, open, due next year, binding the office of Keeper, with the item it answered. A promise of heat is made to the members of the household it names. A promise about the apprentice place is made to the speaker and the backers. The witnesses are every resident old enough to speak at the Reckoning, the Keeper aside. Making a promise changes nobody's loyalty. It is judged when it comes due, which is Part 5, since no Step 0 scenario before then has a second year.
+
+### Agenda item
+
+`ResolveWinter` builds the agenda from the winter's harms. The agenda, like the forecast, uses no dice.
+
+- **Which harms.** A grievance comes only from a harm that is `avoidable` or `shifted`. A `forced` or `unavoidable` harm brings none. The grievance's ground is `the-choice` when any harm behind it is avoidable, and `who-bore-it` when all of them are shifted.
+- **What is asked.** Each harm asks for one remedy: the one that answers the decision link whose cause added the most risk points, heat before the Furnace on a tie. For the heat level it is one level more than the household was given, for next winter: `adequate` after a cold winter, `warm` after an adequate one. For the empty apprentice place it is that the place be filled by the next Sealing. A remedy nobody could give alone, such as a warm place where there is none, is passed over for the next link, so no demand is impossible to meet. Harms that ask for the same remedy share one demand, so no agenda holds the same demand twice.
+- **Who speaks.** The resident the longest harm befell, if they are 14 or older and not the Keeper. Otherwise the eldest member of their household who is, the lower ID on a tie. If the household has nobody, the next-longest harm is tried, and if no harm yields a speaker the demand is not brought. The Keeper answers demands and never brings or backs one.
+- **Who backs.** Each backer is counted once, is 14 or older and is not the Keeper. The record gives one of two grounds. `household`: the backer lives in the speaker's household. `shared-sealing`: the backer lives elsewhere and holds a memory from this year that is held against the Keeper, unless the demand comes at their own household's expense. A demand comes at a household's expense when that household has a heat demand of its own and next winter cannot meet both. Backing is the speaker and the backers together.
+- **Severity.** The length in days of the longest harm behind the demand. That harm's event is the demand's lead event.
+
 ### Agenda slot
 
-Each item records why it has its slot: `most-severe-unresolved` for the reserved slot, or `backing` with its rank. The agenda also lists every eligible demand that got no slot, with the reason.
+Step 0 has three slots. The first is reserved for the most severe demand, the lower ID on a tie, with the reason `most-severe-unresolved`. The others go by backing, then by severity, then by ID, with the reason `backing` and a rank. Every eligible demand gets an item ID, in the order its first harm was recorded. The agenda lists every demand that got no slot with the reason `no-slot-left`, and such a demand cannot be answered at this Reckoning.
+
+### Answers
+
+An answer is one of `grant`, `promise` and `refuse`, and it is final. Nothing an answer does to loyalty happens until `CloseReckoning`.
+
+- **Grant.** The demand is met: the next Sealing is held to it. A grant is rejected as `grant-impossible` when next winter's heat budget or warm places could not meet it together with everything already granted at this Reckoning. Next winter is taken to have this winter's budget. When the Reckoning closes, every memory of the harms behind the demand is marked made right, and the speaker and each backer gain 2 points, from the source `demand-granted`.
+- **Promise.** A promise record goes into the ledger. See Promise.
+- **Refuse.** When the Reckoning closes, the speaker and each backer lose 4 points, from the source `demand-refused`.
+
+Each of these changes cites the demand's lead event and names the item. The numbers live in `sim/Rules.cs` and are a first tuning.
 
 ### Vote
 
@@ -140,8 +162,8 @@ The record also holds the checksum after each finished phase, and it has a text 
 ```
 inherit-the-winter-run 1
 scenario bad-winter
-rules 1
-data bcc5cb919f3058d5
+rules 3
+data a1d643650bff00fa
 seed 1
 command SetHeat h1 warm
 command SetHeat h2 cold
@@ -149,11 +171,14 @@ command SetHeat h3 adequate
 command AssignApprentice none
 command SealDoors
 command ResolveWinter
-checksum 9 sealing 7da7f99f82ec4ea5
-checksum 9 winter f196541cbae5a7cc
+command AnswerItem a1 grant
+command CloseReckoning
+checksum 9 sealing d8c20a06a1c52d83
+checksum 9 winter 95fc3bef93d115ee
+checksum 9 reckoning ad99682a4bc2b455
 ```
 
-That one is the golden run the tests and the page check both play, kept in `sim-tests/golden/part-1.run`.
+That one is the golden run the tests and the page check both play, kept in `sim-tests/golden/bad-winter.run`.
 
 `Replay(record)` is the replay check. It runs the record's commands on a fresh simulation and compares the checksum after every phase with the record's, phase by phase. It never touches a run in progress. It refuses a record it cannot read and a record with a command the fresh simulation rejects.
 
@@ -173,10 +198,14 @@ Part 1 builds five commands, eight readouts and the replay check.
 
 ## What Part 2 adds
 
-This list grows as Part 2 is built. Checkpoint 2 adds two readouts and no command.
+This list grows as Part 2 is built. Checkpoints 2 and 3 add two commands and four readouts.
 
-- Readouts: `Why(resident)` and `Memories(resident)`. `Residents` now shows each resident's loyalty as it stands, not as it started.
-- `SealDoors` records the Sealing as an event. `ResolveWinter` records memories and loyalty changes.
+- Commands: `AnswerItem(item, answer)` and `CloseReckoning()`.
+- Readouts: `Why(resident)`, `Memories(resident)`, `Agenda` and `Ledger`. `Residents` shows each resident's loyalty as it stands, not as it started.
+- `SealDoors` records the Sealing as an event. `ResolveWinter` records memories and loyalty changes and builds the agenda.
+- `Run` says a one-year scenario is complete once the Reckoning is closed, and the record holds a third checksum, after the Reckoning.
+
+Part 2 leaves these parts of the Reckoning to later parts: settling a promise that has come due and what a kept or broken promise does to loyalty (Part 5), the Keeper's own proposals, thanks and milestones (Part 3), and holding the next Sealing to what was granted (Part 5, when there is a next Sealing).
 
 ## Filled in during Part 1
 
@@ -210,10 +239,23 @@ Each of these was open or unstated in the agreed contract. Claude settled it whi
 | The two comparisons and the expectation, at 3, 3 and 2 points for each heat level | Loyalty change |
 | "One event changes one resident's loyalty once" is counted for each kind of change | Loyalty change |
 | `Memories` gives both whom the event befell and who the memory is held against | Readouts |
+| A grievance comes from an avoidable or shifted harm, and each harm asks for one remedy: the one that answers the decision that added the most | Agenda item |
+| The remedies: one heat level more next winter, or the apprentice place filled by the next Sealing. A remedy nobody could give is passed over. | Agenda item |
+| Who speaks: the harmed resident if 14 or older, otherwise the eldest of the household. The Keeper never brings or backs a demand. | Agenda item |
+| Who backs: the speaker's household, and residents of other households the same Sealing harmed, unless the demand comes at their own household's expense. The agreed design said "shared event". Harm events befall one resident, so the Sealing is taken as the event they share. | Agenda item |
+| Severity is the longest harm in days. The tie-breaks for slots are backing, then severity, then ID. | Agenda item, Agenda slot |
+| A demand without a slot cannot be answered | Agenda slot |
+| What grant, promise and refuse do, that an answer is final, and that loyalty moves when the Reckoning closes | Answers |
+| A grant must fit next winter's heat and warm places with everything already granted. A promise has no such check: the Keeper may promise more than can be kept. | Answers |
+| Granted adds 2 points and refused takes 4, for the speaker and each backer | Answers |
+| Who a promise is made to, who witnesses it, and that it binds the office | Promise |
+| A one-year scenario is complete when the Reckoning closes | What Part 2 adds |
 
 Two questions are left for the Part 2 review.
 
 - Do a year's comparisons and expectation keep counting in later years, or fade? Step 0 has two years, so Part 5 needs the answer.
+- A grant is recorded as an answer on its item and nothing yet enforces it, because no scenario has a next Sealing. Part 5 must hold that Sealing to it, or the grant must be judged like a promise.
+- A promise changes nobody's loyalty when it is made. Should people believe a first promise for nothing, or should a Keeper's credibility discount it from the start?
 - `Dials(resident)` is marked Part 2 in the readout table and is in none of Part 2's four checkpoints.
 
 ## Settled in review

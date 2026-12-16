@@ -16,6 +16,8 @@ public static class GroundRuleTests
         Unchanged(sim, () => sim.AssignApprentice("r6"), "no-run");
         Unchanged(sim, () => sim.SealDoors(), "no-run");
         Unchanged(sim, () => sim.ResolveWinter(), "no-run");
+        Unchanged(sim, () => sim.AnswerItem("a1", "grant"), "no-run");
+        Unchanged(sim, () => sim.CloseReckoning(), "no-run");
         Unchanged(sim, () => sim.StartRun("nowhere", 5), "unknown-scenario");
 
         Play.Accepted(sim.StartRun(Play.BadWinter, 11), "StartRun");
@@ -33,6 +35,8 @@ public static class GroundRuleTests
         Unchanged(sim, () => sim.AssignApprentice("nobody"), "unknown-resident");
         Unchanged(sim, () => sim.SealDoors(), "household-without-heat");
         Unchanged(sim, () => sim.ResolveWinter(), "wrong-phase");
+        Unchanged(sim, () => sim.AnswerItem("a1", "grant"), "wrong-phase");
+        Unchanged(sim, () => sim.CloseReckoning(), "wrong-phase");
 
         Play.Accepted(sim.SetHeat("h3", "cold"), "SetHeat h3 cold");
         Play.Accepted(sim.SealDoors(), "SealDoors");
@@ -40,10 +44,32 @@ public static class GroundRuleTests
         Unchanged(sim, () => sim.SetHeat("h3", "cold"), "wrong-phase");
         Unchanged(sim, () => sim.AssignApprentice("none"), "wrong-phase");
         Unchanged(sim, () => sim.SealDoors(), "wrong-phase");
+        Unchanged(sim, () => sim.AnswerItem("a1", "grant"), "wrong-phase");
+        Unchanged(sim, () => sim.CloseReckoning(), "wrong-phase");
 
         Play.Accepted(sim.ResolveWinter(), "ResolveWinter");
         Unchanged(sim, () => sim.SetHeat("h1", "cold"), "wrong-phase");
         Unchanged(sim, () => sim.AssignApprentice("r6"), "wrong-phase");
+        Unchanged(sim, () => sim.SealDoors(), "wrong-phase");
+        Unchanged(sim, () => sim.ResolveWinter(), "wrong-phase");
+        Unchanged(sim, () => sim.StartRun(Play.BadWinter, 12), "run-already-started");
+
+        // The Reckoning. Seed 11 with this allocation brings a demand, so there is an item to answer wrongly.
+        string item = sim.Agenda().Items[0].Id;
+        Unchanged(sim, () => sim.AnswerItem("a9", "grant"), "unknown-item");
+        Unchanged(sim, () => sim.AnswerItem("", "grant"), "unknown-item");
+        Unchanged(sim, () => sim.AnswerItem(item, "shrug"), "unknown-answer");
+        Unchanged(sim, () => sim.AnswerItem(item, ""), "unknown-answer");
+        Unchanged(sim, () => sim.CloseReckoning(), "items-unanswered");
+        Play.Accepted(sim.AnswerItem(item, "promise"), "AnswerItem");
+        Unchanged(sim, () => sim.AnswerItem(item, "refuse"), "already-answered");
+        Unchanged(sim, () => sim.AnswerItem(item, "promise"), "already-answered");
+        foreach (AgendaItemReadout other in sim.Agenda().Items.Where(one => one.Answer == "")) Play.Accepted(sim.AnswerItem(other.Id, "refuse"), "AnswerItem");
+
+        Play.Accepted(sim.CloseReckoning(), "CloseReckoning");
+        Unchanged(sim, () => sim.AnswerItem(item, "grant"), "wrong-phase");
+        Unchanged(sim, () => sim.CloseReckoning(), "wrong-phase");
+        Unchanged(sim, () => sim.SetHeat("h1", "cold"), "wrong-phase");
         Unchanged(sim, () => sim.SealDoors(), "wrong-phase");
         Unchanged(sim, () => sim.ResolveWinter(), "wrong-phase");
         Unchanged(sim, () => sim.StartRun(Play.BadWinter, 12), "run-already-started");
@@ -66,6 +92,7 @@ public static class GroundRuleTests
     /// </summary>
     public static void AnAcceptedCommandNeedsNoTemplate()
     {
+        int answered = 0;
         for (int seed = 1; seed <= 10; seed++)
         {
             Simulation usual = Play.Start(seed);
@@ -80,9 +107,21 @@ public static class GroundRuleTests
                 Play.Accepted(sim.SealDoors(), "SealDoors");
                 Play.Accepted(sim.ResolveWinter(), "ResolveWinter");
             }
+            // The Reckoning too. The usual run says which items there are, and the bare run is given the same answers.
+            string[] answers = { Play.Grant, Play.Promise, Play.Refuse };
+            foreach (AgendaItemReadout item in usual.Agenda().Items)
+            {
+                string answer = answers[(seed + item.Slot) % answers.Length];
+                if (!usual.AnswerItem(item.Id, answer).Accepted) Play.Accepted(usual.AnswerItem(item.Id, answer = Play.Promise), "AnswerItem");
+                Play.Accepted(bare.AnswerItem(item.Id, answer), "AnswerItem without templates");
+                answered++;
+            }
+            Play.Accepted(usual.CloseReckoning(), "CloseReckoning");
+            Play.Accepted(bare.CloseReckoning(), "CloseReckoning without templates");
             Check.Same(Play.Facts(usual), Play.Facts(bare), $"seed {seed}: the run with templates and the run without");
             Check.That(Simulation.Replay(bare.RunRecord()).Matches, $"seed {seed}: the record made without templates replays on the built-in data");
         }
+        Check.That(answered >= 5, $"ten winters should bring demands to answer, and brought {answered}");
     }
 
     /// <summary>
@@ -111,7 +150,20 @@ public static class GroundRuleTests
         Fails(bare, () => bare.ResolveWinter(), "the winter twice");
 
         Play.Winter(usual, "warm,adequate,cold");
-        Check.Same(Play.Facts(usual), Play.Facts(bare), "the run that met nine failures ends where the usual run ends");
+        string item = usual.Agenda().Items[0].Id;
+        Fails(bare, () => bare.AnswerItem("a9", "grant"), "an unknown item");
+        Fails(bare, () => bare.AnswerItem(item, "shrug"), "an unknown answer");
+        Fails(bare, () => bare.CloseReckoning(), "closing with an item unanswered");
+        foreach (AgendaItemReadout one in usual.Agenda().Items)
+        {
+            Play.Accepted(usual.AnswerItem(one.Id, "refuse"), "AnswerItem");
+            Play.Accepted(bare.AnswerItem(one.Id, "refuse"), "AnswerItem without templates");
+        }
+        Fails(bare, () => bare.AnswerItem(item, "grant"), "a second answer");
+        Play.Accepted(usual.CloseReckoning(), "CloseReckoning");
+        Play.Accepted(bare.CloseReckoning(), "CloseReckoning");
+        Fails(bare, () => bare.CloseReckoning(), "closing twice");
+        Check.Same(Play.Facts(usual), Play.Facts(bare), "the run that met fourteen failures ends where the usual run ends");
 
         static void Fails(Simulation sim, Func<CommandResult> command, string what)
         {
@@ -143,6 +195,11 @@ public static class GroundRuleTests
         ReadEverythingTwiceAndCompare(sim, "in Winter");
         Play.Accepted(sim.ResolveWinter(), "ResolveWinter");
         ReadEverythingTwiceAndCompare(sim, "at the Reckoning");
+        Check.That(sim.Agenda().Items.Count > 0, "seed 21 brings a demand to the Reckoning");
+        Play.Accepted(sim.AnswerItem(sim.Agenda().Items[0].Id, "promise"), "AnswerItem");
+        ReadEverythingTwiceAndCompare(sim, "with a promise in the ledger");
+        Play.Reckon(sim, Play.Grant);
+        ReadEverythingTwiceAndCompare(sim, "at the Turn of the year");
     }
 
     /// <summary>The forecast uses no dice, and looking at it, or at anything else, cannot change what the winter does.</summary>
@@ -214,6 +271,8 @@ public static class GroundRuleTests
             Play.Accepted(sim.SealDoors(), "SealDoors");
             checkedLines += CheckLines(sim);
             Play.Accepted(sim.ResolveWinter(), "ResolveWinter");
+            checkedLines += CheckLines(sim);
+            Play.Reckon(sim, Play.Grant, Play.Promise, Play.Refuse);
             checkedLines += CheckLines(sim);
         }
         Check.That(checkedLines > 1000, "the readouts hold plenty of text to check");
@@ -303,6 +362,9 @@ public static class GroundRuleTests
         string first = Play.Readouts(sim);
         // Again, in another order, and some of them several times.
         sim.WinterReport();
+        sim.Ledger();
+        sim.Agenda();
+        sim.Agenda();
         sim.Memories("r7");
         sim.Why("r8");
         sim.Why("r7");

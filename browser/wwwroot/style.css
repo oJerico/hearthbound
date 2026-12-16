@@ -29,7 +29,7 @@ body:not([data-phase="before-run"])[data-phase] .top h1 { font-size: 28px; margi
 body:not([data-phase="before-run"])[data-phase] .top .motto { display: none }
 
 main { width: min(100% - 2 * max(16px, 4vw), 1120px); margin: 0 auto; padding: 22px 0 8px; display: grid; gap: 16px }
-.panel, .household, .harm { background: var(--panel); border-radius: 12px; padding: 18px 20px; min-width: 0 }
+.panel, .household, .harm, .item { background: var(--panel); border-radius: 12px; padding: 18px 20px; min-width: 0 }
 h2 { font: normal clamp(28px, 5vw, 38px)/1.15 Georgia, serif; letter-spacing: -.02em; margin: 2px 0 8px }
 h3 { font: normal 21px/1.25 Georgia, serif }
 h4 { color: var(--muted); margin: 16px 0 6px }
@@ -129,6 +129,24 @@ code { font: 13px monospace; color: var(--text) }
 .divider { margin-top: 12px; color: var(--soft) }
 .level-name { text-transform: capitalize }
 
+/* The Reckoning: one card for each demand, with its three answers, and the promise ledger */
+.jump { color: var(--ember-soft); text-underline-offset: 4px; display: inline-block; margin-top: 10px; padding: 6px 0 }
+.meeting { display: grid; gap: 8px; border-left: 4px solid var(--ember) }
+.items { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)) }
+.item { border-top: 4px solid var(--ember) }
+.item.answer-grant { border-top-color: var(--good) }
+.item.answer-promise { border-top-color: var(--cold) }
+.item.answer-refuse { border-top-color: var(--bad) }
+.item header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px; margin-bottom: 8px }
+.item header .eyebrow { flex-basis: 100% }
+.answers { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 16px }
+.answers .choice { padding-left: 4px; padding-right: 4px }
+.ledger { display: grid; gap: 8px }
+.promises { display: grid; gap: 12px }
+.promises li { display: grid; gap: 4px; border-top: 1px solid var(--rule); padding-top: 10px }
+.tags { display: flex; flex-wrap: wrap; gap: 6px }
+.tags .tag { margin-left: 0 }
+
 /* Loyalty after the winter: one fold for each resident, with the sum behind their loyalty inside */
 .loyalty { display: grid; gap: 8px }
 .why { border-top: 1px solid var(--rule); padding-top: 8px }
@@ -165,7 +183,7 @@ footer { width: min(100% - 2 * max(16px, 4vw), 1120px); margin: 8px auto 0; padd
 
 @media (max-width: 670px) {
   .top { padding-top: 26px; padding-bottom: 28px; background: linear-gradient(#071521ec, #09172191 42%, transparent 70%), url('./winter.svg') 83% center / cover }
-  .panel, .household, .harm { padding: 16px }
+  .panel, .household, .harm, .item { padding: 16px }
   .label { font-size: 10px }
   .act .primary, .again > button, .begin .primary { width: 100% }
   .act, .again { justify-items: stretch; width: 100% }

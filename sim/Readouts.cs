@@ -80,9 +80,9 @@ public sealed record WinterReportReadout(
 
 /// <summary>
 /// One part of a resident's loyalty. <see cref="Source"/> is <c>standing</c> for where they stood when the run began,
-/// <c>memory</c>, <c>comparison</c>, <c>expectation</c>, or <c>limit</c> when the sum fell outside 0 to 100.
-/// <see cref="Kind"/> says which memory type or which comparison. <see cref="Event"/> is the event behind it and
-/// <see cref="Memory"/> the memory, where there is one.
+/// <c>memory</c>, <c>comparison</c>, <c>expectation</c>, <c>demand-granted</c>, <c>demand-refused</c>, or <c>limit</c>
+/// when the sum fell outside 0 to 100. <see cref="Kind"/> says which memory type or which comparison.
+/// <see cref="Event"/> is the event behind it and <see cref="Memory"/> the memory, where there is one.
 /// </summary>
 public sealed record ContributionReadout(
     string Source, string SourceName, string Kind, string Event, int Year, string Memory, int Amount, string Line);
@@ -105,6 +105,57 @@ public sealed record WhyReadout(
 public sealed record MemoryReadout(
     string Id, string Resident, int Year, string Event, string Type, string Victim, string About,
     int Strength, bool Secondhand, bool MadeRight, int Loyalty, string Line);
+
+/// <summary>
+/// One resident who stands behind a demand beside its speaker. <see cref="Ground"/> is <c>household</c> for a member
+/// of the speaker's household and <c>shared-sealing</c> for a resident of another household that the same Sealing harmed.
+/// </summary>
+public sealed record BackerReadout(string Resident, string Ground, string Line);
+
+/// <summary>
+/// One demand brought to the Reckoning. <see cref="Demand"/> is <c>heat</c>, for <see cref="Household"/> at
+/// <see cref="Level"/> or better in the winter of <see cref="DueYear"/>, or <c>apprentice-place</c>, to be filled by
+/// the Sealing of that year. <see cref="Ground"/> is <c>the-choice</c> when another choice would have prevented a harm
+/// behind it, and <c>who-bore-it</c> when the cold could only have been moved. <see cref="Harms"/> are the facts
+/// behind it, and <see cref="Severity"/> is the longest of them in days. <see cref="Backing"/> counts the speaker
+/// and the backers. <see cref="Slot"/> is 0 for a demand without a slot, and <see cref="SlotReason"/> is
+/// <c>most-severe-unresolved</c>, <c>backing</c> or <c>no-slot-left</c>. <see cref="Answer"/> is empty until the
+/// Keeper answers with <c>grant</c>, <c>promise</c> or <c>refuse</c>.
+/// </summary>
+public sealed record AgendaItemReadout(
+    string Id, int Year, int Slot, string SlotReason, int Rank, string SlotLine,
+    string Kind, string Demand, string Household, string Level, int DueYear, string DemandLine,
+    string Ground, string Speaker, IReadOnlyList<BackerReadout> Backers, int Backing,
+    int Severity, string LeadEvent, IReadOnlyList<HarmReadout> Harms,
+    string Line, string Answer, string AnswerLine, string Promise);
+
+/// <summary>
+/// The Reckoning's agenda. <see cref="Items"/> hold a slot and come in slot order, the reserved slot first.
+/// <see cref="WithoutSlot"/> are the eligible demands that got none, in ID order. <see cref="Set"/> is false until
+/// the winter has passed. An empty agenda is allowed.
+/// </summary>
+public sealed record AgendaReadout(
+    bool Set, int Year, int Slots, bool Closed, int Unanswered, string Line,
+    IReadOnlyList<AgendaItemReadout> Items, IReadOnlyList<AgendaItemReadout> WithoutSlot);
+
+/// <summary>
+/// One promise in the ledger. <see cref="Kind"/> names what counts as keeping it: <c>heat</c> means
+/// <see cref="Household"/> has <see cref="Level"/> or better in the winter of <see cref="YearDue"/>, and
+/// <c>apprentice-place</c> means the place is held at the Sealing of that year. <see cref="State"/> is
+/// <c>open</c>, <c>kept</c> or <c>broken</c>, and <see cref="YearSettled"/> is 0 while it is open.
+/// </summary>
+public sealed record PromiseReadout(
+    string Id, string Maker, string Binds, string BindsName, IReadOnlyList<string> Beneficiaries,
+    string Kind, string Household, string Level, int YearMade, int YearDue, IReadOnlyList<string> Witnesses,
+    string State, string StateName, int YearSettled, string Item, string Line);
+
+/// <summary>
+/// The promise ledger: every promise, the ones that came due this year with how each was judged, and the ones
+/// that are due at this meeting and still open. None of them takes an agenda slot.
+/// </summary>
+public sealed record LedgerReadout(
+    string Line, string DueLine, IReadOnlyList<PromiseReadout> Promises,
+    IReadOnlyList<PromiseReadout> Due, IReadOnlyList<PromiseReadout> Pending);
 
 /// <summary>One accepted command, as the replay record keeps it.</summary>
 public sealed record LoggedCommand(string Name, IReadOnlyList<string> Arguments);

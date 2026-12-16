@@ -118,6 +118,99 @@ internal static class Describe
         return shown;
     }
 
+    public static AgendaReadout Agenda(State state, Templates text)
+    {
+        if (!state.WinterResolved)
+        {
+            return new AgendaReadout(false, state.Year, Rules.AgendaSlots, false, 0, text.Line("agenda.pending"),
+                Array.Empty<AgendaItemReadout>(), Array.Empty<AgendaItemReadout>());
+        }
+        List<AgendaItemFact> seated = Reckoning.Seated(state);
+        var withoutSlot = state.Agenda.Where(item => item.Year == state.Year && item.Slot == 0).ToList();
+        int unanswered = seated.Count(item => item.Answer == "");
+        bool closed = state.Phase != Phase.Reckoning;
+        string line = closed ? text.Line("agenda.closed", ("year", Digits.Of(state.Year)))
+            : seated.Count == 0 ? text.Line("agenda.empty")
+            : text.Line("agenda.summary", ("items", Digits.Of(seated.Count)), ("waiting", Digits.Of(unanswered)));
+        return new AgendaReadout(true, state.Year, Rules.AgendaSlots, closed, unanswered, line,
+            seated.Select(item => Item(state, text, item)).ToList(), withoutSlot.Select(item => Item(state, text, item)).ToList());
+    }
+
+    private static AgendaItemReadout Item(State state, Templates text, AgendaItemFact item)
+    {
+        string speaker = state.Resident(item.Speaker)!.Name;
+        string due = Digits.Of(item.DueYear);
+        var harms = new List<HarmFact>();
+        foreach (string @event in item.Events) harms.Add(state.Harm(@event)!);
+        string victims = text.List(harms.Select(harm => state.Resident(harm.Resident)!.Name).ToList());
+
+        string line, demandLine, answerLine;
+        if (item.Demand == Reckoning.HeatDemand)
+        {
+            string household = HouseholdName(text, state.Household(item.Household)!);
+            string wanted = text.Fill("level.asked." + Names.Of(item.Level));
+            string given = state.Harm(item.LeadEvent)!.Links.First(link => link.Kind == Winter.HeatLevelLink).Level;
+            line = text.Line("agenda.speak.heat." + item.Ground,
+                ("speaker", speaker), ("household", household), ("kept", text.Fill("level.kept." + given)),
+                ("victims", victims), ("wanted", wanted), ("due", due));
+            demandLine = text.Line("agenda.demand.heat", ("household", household), ("wanted", wanted), ("due", due));
+            answerLine = item.Answer == Reckoning.Grant
+                ? text.Line("agenda.answer.grant.heat", ("household", household), ("wanted", wanted), ("due", due))
+                : "";
+        }
+        else
+        {
+            WarningFact? warned = harms.SelectMany(harm => harm.Warnings).FirstOrDefault(warning => warning.Kind == Winter.NoApprentice);
+            string engineer = state.Resident(warned?.Engineer ?? state.FurnaceEngineer)!.Name;
+            line = text.Line("agenda.speak.apprentice-place", ("speaker", speaker), ("victims", victims), ("engineer", engineer), ("due", due));
+            demandLine = text.Line("agenda.demand.apprentice-place", ("due", due));
+            answerLine = item.Answer == Reckoning.Grant ? text.Line("agenda.answer.grant.apprentice-place", ("due", due)) : "";
+        }
+        if (item.Answer == Reckoning.Promise) answerLine = text.Line("agenda.answer.promise", ("promise", item.Promise), ("due", due));
+        if (item.Answer == Reckoning.Refuse) answerLine = text.Line("agenda.answer.refuse");
+
+        var backers = new List<BackerReadout>(item.Backers.Count);
+        foreach (BackerFact backer in item.Backers)
+        {
+            ResidentState resident = state.Resident(backer.Resident)!;
+            backers.Add(new BackerReadout(backer.Resident, backer.Ground, text.Line("agenda.backer." + backer.Ground,
+                ("name", resident.Name), ("speaker", speaker), ("household", HouseholdName(text, state.HomeOf(resident))))));
+        }
+
+        int backing = item.Backers.Count + 1;
+        string slotLine = text.Line("agenda.slot." + item.SlotReason,
+            ("slot", Digits.Of(item.Slot)), ("slots", Digits.Of(Rules.AgendaSlots)),
+            ("backing", Digits.Of(backing)), ("days", Digits.Of(item.Severity)));
+        return new AgendaItemReadout(
+            item.Id, item.Year, item.Slot, item.SlotReason, item.Rank, slotLine,
+            item.Kind, item.Demand, item.Household, Names.Of(item.Level), item.DueYear, demandLine,
+            item.Ground, item.Speaker, backers, backing, item.Severity, item.LeadEvent,
+            harms.Select(harm => Harm(state, text, harm)).ToList(), line, item.Answer, answerLine, item.Promise);
+    }
+
+    public static LedgerReadout Ledger(State state, Templates text)
+    {
+        List<PromiseReadout> promises = state.Promises.Select(promise => Promise(state, text, promise)).ToList();
+        int open = state.Promises.Count(promise => promise.State == Reckoning.Open);
+        string line = promises.Count == 0 ? text.Line("ledger.empty")
+            : text.Line("ledger.summary", ("promises", Digits.Of(promises.Count)), ("open", Digits.Of(open)));
+        // Judging a promise kept or broken arrives with the second year, in Part 5. Until then none comes due.
+        return new LedgerReadout(line, text.Line("ledger.due.none"), promises, Array.Empty<PromiseReadout>(), Array.Empty<PromiseReadout>());
+    }
+
+    private static PromiseReadout Promise(State state, Templates text, PromiseFact promise)
+    {
+        string maker = state.Resident(promise.Maker)!.Name;
+        string line = promise.Kind == Reckoning.HeatDemand
+            ? text.Line("promise.heat", ("maker", maker), ("household", HouseholdName(text, state.Household(promise.Household)!)),
+                ("wanted", text.Fill("level.asked." + Names.Of(promise.Level))), ("made", Digits.Of(promise.YearMade)), ("due", Digits.Of(promise.YearDue)))
+            : text.Line("promise.apprentice-place", ("maker", maker), ("made", Digits.Of(promise.YearMade)), ("due", Digits.Of(promise.YearDue)));
+        return new PromiseReadout(
+            promise.Id, promise.Maker, promise.Binds, text.Fill("promise.binds." + promise.Binds), promise.Beneficiaries.ToList(),
+            promise.Kind, promise.Household, Names.Of(promise.Level), promise.YearMade, promise.YearDue, promise.Witnesses.ToList(),
+            promise.State, text.Fill("promise.state." + promise.State), promise.YearSettled, promise.Item, line);
+    }
+
     /// <summary>What a memory says. Every memory in Step 0 so far is of a harm, and says what the harm record holds.</summary>
     private static string Memory(State state, Templates text, MemoryFact memory)
     {
@@ -130,6 +223,16 @@ internal static class Describe
     private static string ShareLine(State state, Templates text, ResidentState resident, Bonds.Share share)
     {
         if (share.Memory is MemoryFact memory) return Memory(state, text, memory);
+        if (share.Change is LoyaltyFact { Item: not "" } answered)
+        {
+            // The Keeper's answer to a demand this resident stood behind.
+            AgendaItemFact item = state.Agenda.Find(one => one.Id == answered.Item)!;
+            string speaker = state.Resident(item.Speaker)!.Name;
+            return item.Demand == Reckoning.HeatDemand
+                ? text.Line("why." + answered.Kind + ".heat", ("year", Digits.Of(answered.Year)), ("speaker", speaker),
+                    ("household", HouseholdName(text, state.Household(item.Household)!)), ("wanted", text.Fill("level.asked." + Names.Of(item.Level))))
+                : text.Line("why." + answered.Kind + ".apprentice-place", ("year", Digits.Of(answered.Year)), ("speaker", speaker));
+        }
         if (share.Change is LoyaltyFact change)
         {
             string household = HouseholdName(text, state.Household(change.Household)!);

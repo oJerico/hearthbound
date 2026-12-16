@@ -93,6 +93,8 @@ function render() {
             residents: read('Residents'),
             forecast: read('Forecast'),
             report: read('WinterReport'),
+            agenda: read('Agenda'),
+            ledger: read('Ledger'),
             record: read('RunRecord'),
         };
         view.person = id => view.residents.find(resident => resident.id === id);
@@ -145,15 +147,16 @@ function runScreen(view) {
         el('section', { class: 'where' },
             el('ol', { class: 'steps', 'aria-label': 'The year so far' },
                 step('The Sealing', run.phase === 'sealing', run.phase !== 'sealing'),
-                step('Winter', run.phase === 'winter', run.phase === 'reckoning'),
-                step('The Reckoning', run.phase === 'reckoning', false)),
+                step('Winter', run.phase === 'winter', run.phase === 'reckoning' || run.phase === 'turn-of-year'),
+                step('The Reckoning', run.phase === 'reckoning', run.phase === 'turn-of-year')),
             el('p', { class: 'eyebrow', text: 'Year ' + run.year + ' · ' + run.phaseName }),
             el('h2', { text: run.title }),
             run.phase === 'sealing' ? el('p', { class: 'lead', text: run.intro }) : null),
     ];
     if (run.phase === 'sealing') parts.push(...sealing(view));
     else if (run.phase === 'winter') parts.push(...sealed(view));
-    else parts.push(...afterWinter(view));
+    else if (run.phase === 'reckoning') parts.push(...reckoning(view));
+    else parts.push(...yearEnd(view));
     parts.push(people(view), record(view));
     return parts;
 }
@@ -274,36 +277,144 @@ function furnaceFacts(view) {
 
 // ---------------------------------------------------------------- after the winter
 
-function afterWinter(view) {
-    const { report, run } = view;
-    const replay = read('Replay', view.record.text);
+// The winter report comes first, because the Reckoning answers for it. Then the agenda, the ledger and the close.
+function reckoning(view) {
+    const { agenda } = view;
+    return [
+        ...winterReport(view, agenda.items.length ? el('a', { class: 'jump', href: '#reckoning', text: 'Go to the Reckoning' }) : null),
+        loyalty(view, 'Loyalty after the winter'),
+        el('section', { class: 'panel meeting', id: 'reckoning' },
+            el('h3', { text: 'The Reckoning of year ' + agenda.year }),
+            el('p', { class: 'lead', id: 'agenda-line', text: agenda.line }),
+            agenda.items.length
+                ? el('p', { class: 'hint', text: 'Every item needs an answer, and an answer is final. Grant it and the next Sealing is held to it. Promise it and it goes into the ledger, to be judged when it comes due. Refuse it and the Keeper loses loyalty with everyone behind it.' })
+                : null),
+        ...agendaCards(view, true),
+        ledgerPanel(view),
+        el('section', { class: 'panel act' },
+            refusalFor('close'),
+            el('button', { class: 'primary', id: 'close', 'data-key': 'close', text: 'Close the Reckoning', onclick: () => {
+                if (send('close', 'CloseReckoning')) window.scrollTo(0, 0);
+            } })),
+        replayPanel(view),
+        ...whatWasSealed(view),
+    ];
+}
+
+// The Turn of the year: what the Reckoning decided and what it did to loyalty, then the winter behind it.
+function yearEnd(view) {
+    const { agenda, run } = view;
+    return [
+        el('section', { class: 'panel meeting', id: 'reckoning' },
+            el('h3', { text: 'The Reckoning of year ' + agenda.year }),
+            el('p', { class: 'lead', id: 'agenda-line', text: agenda.line })),
+        ...agendaCards(view, false),
+        ledgerPanel(view),
+        loyalty(view, 'Loyalty after the Reckoning'),
+        el('section', { class: 'panel act' },
+            el('p', { class: 'line', text: 'The Turn of the year, and the years after it, are not built yet. This run ends here.' }),
+            el('div', { class: 'again' },
+                el('button', { class: 'primary', id: 'again', 'data-key': 'again', text: 'Same winter, choose again', onclick: () => begin(run.scenario, String(run.seed)) }),
+                el('button', { class: 'choice', id: 'new-winter', 'data-key': 'new-winter', text: 'A different winter', onclick: () => begin(run.scenario, String(Math.floor(Math.random() * 1000000))) })),
+            el('p', { class: 'hint', text: 'Same winter keeps seed ' + run.seed + ', so the luck is the same and only your choices change.' })),
+        replayPanel(view),
+        el('h3', { class: 'divider', text: 'The winter behind it' }),
+        ...winterReport(view, null),
+        ...whatWasSealed(view),
+    ];
+}
+
+function winterReport(view, jump) {
+    const { report } = view;
     return [
         el('section', { class: 'panel report' },
             el('h3', { text: 'The winter of year ' + report.year }),
             el('p', { class: 'lead', id: 'report-line', text: report.line }),
             report.unharmed.length && report.harms.length
                 ? el('p', { class: 'fact' }, el('span', { class: 'key', text: 'Unharmed' }), report.unharmed.map(id => view.person(id).name).join(', '))
-                : null),
+                : null,
+            jump),
         el('section', { class: 'harms' }, report.harms.map(harm => harmCard(view, harm))),
-        loyalty(view),
-        el('section', { class: 'panel act' },
-            el('p', { class: 'line', text: 'The Reckoning, where the residents answer for this winter, is not built yet. This run ends here.' }),
-            el('div', { class: 'again' },
-                el('button', { class: 'primary', id: 'again', 'data-key': 'again', text: 'Same winter, choose again', onclick: () => begin(run.scenario, String(run.seed)) }),
-                el('button', { class: 'choice', id: 'new-winter', 'data-key': 'new-winter', text: 'A different winter', onclick: () => begin(run.scenario, String(Math.floor(Math.random() * 1000000))) })),
-            el('p', { class: 'hint', text: 'Same winter keeps seed ' + run.seed + ', so the luck is the same and only your choices change.' })),
-        el('section', { class: 'panel replay', id: 'replay', 'data-matches': String(replay.accepted && replay.matches) },
-            el('h3', { text: 'Replay check' }),
-            el('p', { class: 'line ' + (replay.accepted && replay.matches ? 'good' : 'refusal'), text: replay.line }),
-            el('ul', { class: 'checks' }, replay.phases.map(phase => el('li', { class: phase.matches ? 'same' : 'differs' },
-                el('b', { text: 'After year ' + phase.year + ', ' + phase.phaseName }),
-                el('span', {}, el('span', { class: 'key', text: 'This run' }), el('code', { text: phase.recorded || 'none' })),
-                el('span', {}, el('span', { class: 'key', text: 'The replay' }), el('code', { text: phase.replayed || 'none' })))))),
+    ];
+}
+
+function replayPanel(view) {
+    const replay = read('Replay', view.record.text);
+    return el('section', { class: 'panel replay', id: 'replay', 'data-matches': String(replay.accepted && replay.matches) },
+        el('h3', { text: 'Replay check' }),
+        el('p', { class: 'line ' + (replay.accepted && replay.matches ? 'good' : 'refusal'), text: replay.line }),
+        el('ul', { class: 'checks' }, replay.phases.map(phase => el('li', { class: phase.matches ? 'same' : 'differs' },
+            el('b', { text: 'After year ' + phase.year + ', ' + phase.phaseName }),
+            el('span', {}, el('span', { class: 'key', text: 'This run' }), el('code', { text: phase.recorded || 'none' })),
+            el('span', {}, el('span', { class: 'key', text: 'The replay' }), el('code', { text: phase.replayed || 'none' }))))));
+}
+
+function whatWasSealed(view) {
+    return [
         el('h3', { class: 'divider', text: 'What you sealed, and what the forecast said' }),
         heatPanel(view),
         el('section', { class: 'households' }, view.households.map(household => householdCard(view, household, false))),
         furnaceFacts(view),
     ];
+}
+
+// ---------------------------------------------------------------- the agenda and the ledger
+
+const ANSWERS = [['grant', 'Grant'], ['promise', 'Promise'], ['refuse', 'Refuse']];
+
+function agendaCards(view, open) {
+    const { agenda } = view;
+    const cards = [];
+    if (agenda.items.length) cards.push(el('section', { class: 'items' }, agenda.items.map(item => itemCard(view, item, open))));
+    if (agenda.withoutSlot.length) {
+        cards.push(el('h3', { class: 'divider', text: 'Demands that found no slot' }),
+            el('section', { class: 'items' }, agenda.withoutSlot.map(item => itemCard(view, item, false))));
+    }
+    return cards;
+}
+
+// One demand: who speaks and what they ask, why it has its slot, who stands behind it and the harm it answers for.
+function itemCard(view, item, open) {
+    const speaker = view.person(item.speaker);
+    return el('article', { class: 'item answer-' + (item.answer || 'none'), 'data-item-card': item.id, 'data-answered': item.answer || null },
+        el('header', {},
+            el('p', { class: 'eyebrow', text: item.slot ? 'Slot ' + item.slot + ' of ' + view.agenda.slots : 'No slot' }),
+            el('h3', { text: speaker.name }),
+            el('p', { class: 'fact', text: speaker.age + ' · ' + view.home(speaker.household).name })),
+        el('p', { class: 'lead', text: item.line }),
+        el('h4', { text: 'Why it is heard' }),
+        el('p', { class: 'line', text: item.slotLine }),
+        el('h4', { text: 'Who stands behind it' }),
+        item.backers.length
+            ? el('ul', { class: 'links' }, item.backers.map(backer => el('li', { text: backer.line })))
+            : el('p', { class: 'line quiet', text: 'The speaker alone.' }),
+        el('h4', { text: 'The harm behind it' }),
+        el('ul', { class: 'links' }, item.harms.map(harm => el('li', { text: harm.line + ' ' + harm.avoidabilityLine }))),
+        item.answer ? el('h4', { text: 'The Keeper\'s answer' }) : null,
+        item.answer ? el('p', { class: 'line verdict', 'data-answer-line': item.answer, text: item.answerLine }) : null,
+        open && !item.answer
+            ? el('div', { class: 'answers', role: 'group', 'aria-label': 'Answer ' + speaker.name },
+                ANSWERS.map(([answer, name]) => el('button', {
+                    class: 'choice', 'data-item': item.id, 'data-answer': answer, 'data-key': item.id + '-' + answer, text: name,
+                    onclick: () => send('item-' + item.id, 'AnswerItem', item.id, answer),
+                })))
+            : null,
+        refusalFor('item-' + item.id));
+}
+
+function ledgerPanel(view) {
+    const { ledger } = view;
+    return el('section', { class: 'panel ledger', id: 'ledger' },
+        el('h3', { text: 'The promise ledger' }),
+        el('p', { class: 'line', id: 'ledger-line', text: ledger.line }),
+        ledger.promises.length ? el('ul', { class: 'promises' }, ledger.promises.map(promise => el('li', { 'data-promise': promise.id },
+            el('p', { class: 'line verdict', text: promise.line }),
+            el('p', { class: 'fact' }, el('span', { class: 'key', text: 'Made to' }), promise.beneficiaries.map(id => view.person(id).name).join(', ')),
+            el('p', { class: 'fact' }, el('span', { class: 'key', text: 'Witnessed by' }), promise.witnesses.map(id => view.person(id).name).join(', ')),
+            el('p', { class: 'tags' },
+                el('em', { class: 'tag', text: promise.stateName }),
+                el('em', { class: 'tag', text: 'Due in year ' + promise.yearDue }),
+                el('em', { class: 'tag', text: promise.bindsName }))))) : null);
 }
 
 function harmCard(view, harm) {
@@ -334,9 +445,9 @@ function harmCard(view, harm) {
 
 // One fold for each resident who has a loyalty to the Keeper. Inside is the simulation's own sum: every part
 // with its amount, and the total they add up to.
-function loyalty(view) {
+function loyalty(view, title) {
     return el('section', { class: 'panel loyalty', id: 'loyalty' },
-        el('h3', { text: 'Loyalty after the winter' }),
+        el('h3', { text: title }),
         el('p', { class: 'hint', text: 'Open anyone to read why their loyalty to the Keeper stands where it does.' }),
         view.residents.filter(person => person.loyalty !== null).map(person => whyFold(view, person)));
 }

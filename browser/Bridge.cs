@@ -35,6 +35,10 @@ public sealed class Bridge
 
     public string ResolveWinter() => Result(sim.ResolveWinter());
 
+    public string AnswerItem(string item, string answer) => Result(sim.AnswerItem(item, answer));
+
+    public string CloseReckoning() => Result(sim.CloseReckoning());
+
     // ---------------------------------------------------------------- readouts
 
     public string Scenarios() => Json(json =>
@@ -201,38 +205,37 @@ public sealed class Bridge
         json.WriteBoolean("resolved", report.Resolved);
         json.WriteNumber("year", report.Year);
         json.WriteString("line", report.Line);
-        json.WriteStartArray("harms");
-        foreach (HarmReadout harm in report.Harms)
-        {
-            json.WriteStartObject();
-            json.WriteString("event", harm.Event);
-            json.WriteString("resident", harm.Resident);
-            json.WriteString("kind", harm.Kind);
-            json.WriteString("kindName", harm.KindName);
-            json.WriteNumber("days", harm.Days);
-            json.WriteString("line", harm.Line);
-            json.WriteNumber("risk", harm.Risk);
-            json.WriteNumber("draw", harm.Draw);
-            json.WriteString("riskLine", harm.RiskLine);
-            Causes(json, harm.Causes);
-            json.WriteStartArray("decisionLinks");
-            foreach (DecisionLink link in harm.DecisionLinks)
-            {
-                json.WriteStartObject();
-                json.WriteString("kind", link.Kind);
-                json.WriteString("household", link.Household);
-                json.WriteString("level", link.Level);
-                json.WriteString("line", link.Line);
-                json.WriteEndObject();
-            }
-            json.WriteEndArray();
-            json.WriteString("avoidability", harm.Avoidability);
-            json.WriteString("avoidabilityLine", harm.AvoidabilityLine);
-            Warnings(json, harm.Warnings);
-            json.WriteEndObject();
-        }
-        json.WriteEndArray();
+        Harms(json, report.Harms);
         Words(json, "unharmed", report.Unharmed);
+        json.WriteEndObject();
+    });
+
+    /// <summary>The Reckoning's agenda: the items that hold a slot, in slot order, and the demands that got none.</summary>
+    public string Agenda() => Json(json =>
+    {
+        AgendaReadout agenda = sim.Agenda();
+        json.WriteStartObject();
+        json.WriteBoolean("set", agenda.Set);
+        json.WriteNumber("year", agenda.Year);
+        json.WriteNumber("slots", agenda.Slots);
+        json.WriteBoolean("closed", agenda.Closed);
+        json.WriteNumber("unanswered", agenda.Unanswered);
+        json.WriteString("line", agenda.Line);
+        Items(json, "items", agenda.Items);
+        Items(json, "withoutSlot", agenda.WithoutSlot);
+        json.WriteEndObject();
+    });
+
+    /// <summary>The promise ledger.</summary>
+    public string Ledger() => Json(json =>
+    {
+        LedgerReadout ledger = sim.Ledger();
+        json.WriteStartObject();
+        json.WriteString("line", ledger.Line);
+        json.WriteString("dueLine", ledger.DueLine);
+        Promises(json, "promises", ledger.Promises);
+        Promises(json, "due", ledger.Due);
+        Promises(json, "pending", ledger.Pending);
         json.WriteEndObject();
     });
 
@@ -362,6 +365,111 @@ public sealed class Bridge
     {
         json.WriteStartArray(name);
         foreach (string word in words) json.WriteStringValue(word);
+        json.WriteEndArray();
+    }
+
+    private static void Harms(Utf8JsonWriter json, IReadOnlyList<HarmReadout> harms)
+    {
+        json.WriteStartArray("harms");
+        foreach (HarmReadout harm in harms)
+        {
+            json.WriteStartObject();
+            json.WriteString("event", harm.Event);
+            json.WriteString("resident", harm.Resident);
+            json.WriteString("kind", harm.Kind);
+            json.WriteString("kindName", harm.KindName);
+            json.WriteNumber("days", harm.Days);
+            json.WriteString("line", harm.Line);
+            json.WriteNumber("risk", harm.Risk);
+            json.WriteNumber("draw", harm.Draw);
+            json.WriteString("riskLine", harm.RiskLine);
+            Causes(json, harm.Causes);
+            json.WriteStartArray("decisionLinks");
+            foreach (DecisionLink link in harm.DecisionLinks)
+            {
+                json.WriteStartObject();
+                json.WriteString("kind", link.Kind);
+                json.WriteString("household", link.Household);
+                json.WriteString("level", link.Level);
+                json.WriteString("line", link.Line);
+                json.WriteEndObject();
+            }
+            json.WriteEndArray();
+            json.WriteString("avoidability", harm.Avoidability);
+            json.WriteString("avoidabilityLine", harm.AvoidabilityLine);
+            Warnings(json, harm.Warnings);
+            json.WriteEndObject();
+        }
+        json.WriteEndArray();
+    }
+
+    private static void Items(Utf8JsonWriter json, string name, IReadOnlyList<AgendaItemReadout> items)
+    {
+        json.WriteStartArray(name);
+        foreach (AgendaItemReadout item in items)
+        {
+            json.WriteStartObject();
+            json.WriteString("id", item.Id);
+            json.WriteNumber("year", item.Year);
+            json.WriteNumber("slot", item.Slot);
+            json.WriteString("slotReason", item.SlotReason);
+            json.WriteNumber("rank", item.Rank);
+            json.WriteString("slotLine", item.SlotLine);
+            json.WriteString("kind", item.Kind);
+            json.WriteString("demand", item.Demand);
+            json.WriteString("household", item.Household);
+            json.WriteString("level", item.Level);
+            json.WriteNumber("dueYear", item.DueYear);
+            json.WriteString("demandLine", item.DemandLine);
+            json.WriteString("ground", item.Ground);
+            json.WriteString("speaker", item.Speaker);
+            json.WriteStartArray("backers");
+            foreach (BackerReadout backer in item.Backers)
+            {
+                json.WriteStartObject();
+                json.WriteString("resident", backer.Resident);
+                json.WriteString("ground", backer.Ground);
+                json.WriteString("line", backer.Line);
+                json.WriteEndObject();
+            }
+            json.WriteEndArray();
+            json.WriteNumber("backing", item.Backing);
+            json.WriteNumber("severity", item.Severity);
+            json.WriteString("leadEvent", item.LeadEvent);
+            Harms(json, item.Harms);
+            json.WriteString("line", item.Line);
+            json.WriteString("answer", item.Answer);
+            json.WriteString("answerLine", item.AnswerLine);
+            json.WriteString("promise", item.Promise);
+            json.WriteEndObject();
+        }
+        json.WriteEndArray();
+    }
+
+    private static void Promises(Utf8JsonWriter json, string name, IReadOnlyList<PromiseReadout> promises)
+    {
+        json.WriteStartArray(name);
+        foreach (PromiseReadout promise in promises)
+        {
+            json.WriteStartObject();
+            json.WriteString("id", promise.Id);
+            json.WriteString("maker", promise.Maker);
+            json.WriteString("binds", promise.Binds);
+            json.WriteString("bindsName", promise.BindsName);
+            Words(json, "beneficiaries", promise.Beneficiaries);
+            json.WriteString("kind", promise.Kind);
+            json.WriteString("household", promise.Household);
+            json.WriteString("level", promise.Level);
+            json.WriteNumber("yearMade", promise.YearMade);
+            json.WriteNumber("yearDue", promise.YearDue);
+            Words(json, "witnesses", promise.Witnesses);
+            json.WriteString("state", promise.State);
+            json.WriteString("stateName", promise.StateName);
+            json.WriteNumber("yearSettled", promise.YearSettled);
+            json.WriteString("item", promise.Item);
+            json.WriteString("line", promise.Line);
+            json.WriteEndObject();
+        }
         json.WriteEndArray();
     }
 

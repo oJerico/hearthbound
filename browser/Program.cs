@@ -16,6 +16,8 @@ public static partial class Program
     [JSExport] public static string AssignApprentice(string resident) => bridge.AssignApprentice(resident);
     [JSExport] public static string SealDoors() => bridge.SealDoors();
     [JSExport] public static string ResolveWinter() => bridge.ResolveWinter();
+    [JSExport] public static string AnswerItem(string item, string answer) => bridge.AnswerItem(item, answer);
+    [JSExport] public static string CloseReckoning() => bridge.CloseReckoning();
 
     [JSExport] public static string Scenarios() => bridge.Scenarios();
     [JSExport] public static string Run() => bridge.Run();
@@ -24,6 +26,8 @@ public static partial class Program
     [JSExport] public static string Residents() => bridge.Residents();
     [JSExport] public static string Forecast() => bridge.Forecast();
     [JSExport] public static string WinterReport() => bridge.WinterReport();
+    [JSExport] public static string Agenda() => bridge.Agenda();
+    [JSExport] public static string Ledger() => bridge.Ledger();
     [JSExport] public static string Why(string resident) => bridge.Why(resident);
     [JSExport] public static string Memories(string resident) => bridge.Memories(resident);
     [JSExport] public static string RunRecord() => bridge.RunRecord();

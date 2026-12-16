@@ -1,0 +1,320 @@
+namespace InheritTheWinter.Sim;
+
+/// <summary>
+/// The Reckoning's rules (docs/CONTRACT.md, "Agenda item", "Agenda slot", "Answers" and "Promise"): which demands the winter's harms give
+/// rise to, who speaks for each and who stands behind it, which of them get a slot, and what the Keeper's three
+/// answers do. Everything here works in facts. No sentence is built in this file.
+/// </summary>
+internal static class Reckoning
+{
+    /// <summary>The one kind of agenda item so far. The Keeper's own proposals arrive in Part 3.</summary>
+    public const string Grievance = "grievance";
+
+    // What a demand asks for.
+    public const string HeatDemand = "heat";
+    public const string ApprenticeDemand = "apprentice-place";
+
+    // What a grievance is about: a choice that could have gone otherwise, or who bore a cold that had to fall somewhere.
+    public const string TheChoice = "the-choice";
+    public const string WhoBoreIt = "who-bore-it";
+
+    // The two grounds on which a resident stands behind another's demand.
+    public const string ByHousehold = "household";
+    public const string BySharedSealing = "shared-sealing";
+
+    // Why an item has its slot, or has none.
+    public const string MostSevere = "most-severe-unresolved";
+    public const string ByBacking = "backing";
+    public const string NoSlotLeft = "no-slot-left";
+
+    // The Keeper's three answers.
+    public const string Grant = "grant";
+    public const string Promise = "promise";
+    public const string Refuse = "refuse";
+    public static readonly IReadOnlyList<string> Answers = new[] { Grant, Promise, Refuse };
+
+    public const string Open = "open";
+    public const string Office = "office";
+
+    /// <summary>What stands in the way of a grant of heat: too little heat, or too few warm places.</summary>
+    public const string WarmPlaces = "warm-places";
+
+    /// <summary>A demand while the agenda is being built, before it has a speaker, an ID or a slot.</summary>
+    private sealed class Draft
+    {
+        public Draft(string demand, string household, Heat? level)
+        {
+            Demand = demand;
+            Household = household;
+            Level = level;
+        }
+
+        public string Demand { get; }
+        public string Household { get; }
+        public Heat? Level { get; }
+        public List<HarmFact> Harms { get; } = new();
+    }
+
+    /// <summary>
+    /// Builds the agenda from the winter's harms. A harm the Keeper could have prevented, or could only have moved
+    /// to another household, gives rise to one demand: the remedy for the decision that added most to it. Harms
+    /// that ask for the same remedy share one demand, so no agenda holds the same demand twice. Every demand is
+    /// listed, and at most <see cref="Rules.AgendaSlots"/> of them get a slot.
+    /// </summary>
+    public static void BuildAgenda(State state, IReadOnlyList<HarmFact> harms)
+    {
+        var drafts = new List<Draft>();
+        foreach (HarmFact harm in harms)
+        {
+            if (harm.Avoidability is not (Winter.Avoidable or Winter.Shifted)) continue;
+            if (Remedy(state, harm) is not { } remedy) continue;
+            Draft? draft = drafts.Find(one => one.Demand == remedy.Demand && one.Household == remedy.Household);
+            if (draft is null)
+            {
+                draft = new Draft(remedy.Demand, remedy.Household, remedy.Level);
+                drafts.Add(draft);
+            }
+            draft.Harms.Add(harm);
+        }
+
+        // Each demand gets its speaker and its ID in the order the demands arose, so the IDs are stable.
+        var items = new List<(AgendaItemFact Item, Draft Draft)>();
+        foreach (Draft draft in drafts)
+        {
+            // The longest harm leads. OrderBy keeps equal harms in the order they were recorded.
+            List<HarmFact> bySeverity = draft.Harms.OrderByDescending(harm => harm.Days).ToList();
+            string speaker = "";
+            foreach (HarmFact harm in bySeverity)
+            {
+                speaker = SpeakerFor(state, harm);
+                if (speaker != "") break;
+            }
+            // A demand nobody is old enough to bring is not brought.
+            if (speaker == "") continue;
+
+            string ground = draft.Harms.Exists(harm => harm.Avoidability == Winter.Avoidable) ? TheChoice : WhoBoreIt;
+            items.Add((new AgendaItemFact(
+                "a" + Digits.Of(state.NextItem++), state.Year, Grievance, draft.Demand, draft.Household, draft.Level, state.Year + 1, ground,
+                speaker, Array.Empty<BackerFact>(), draft.Harms.Select(harm => harm.Event).ToList(), bySeverity[0].Event, bySeverity[0].Days,
+                0, NoSlotLeft, 0, "", ""), draft));
+        }
+
+        for (int at = 0; at < items.Count; at++)
+        {
+            (AgendaItemFact item, Draft draft) = items[at];
+            items[at] = (item with { Backers = Backers(state, item, draft, drafts) }, draft);
+        }
+
+        // The first slot is kept for the most severe grievance, whatever its backing. Of equals, the lower ID.
+        int reserved = -1;
+        for (int at = 0; at < items.Count; at++)
+        {
+            if (reserved < 0 || items[at].Item.Severity > items[reserved].Item.Severity) reserved = at;
+        }
+        // The rest go by backing, then by severity, then by ID. OrderBy keeps equals in ID order.
+        List<int> ranked = Enumerable.Range(0, items.Count).Where(at => at != reserved)
+            .OrderByDescending(at => items[at].Item.Backers.Count)
+            .ThenByDescending(at => items[at].Item.Severity).ToList();
+
+        for (int at = 0; at < items.Count; at++)
+        {
+            AgendaItemFact item = items[at].Item;
+            if (at == reserved)
+            {
+                state.Agenda.Add(item with { Slot = 1, SlotReason = MostSevere });
+                continue;
+            }
+            int rank = ranked.IndexOf(at) + 1;
+            bool seated = rank + 1 <= Rules.AgendaSlots;
+            state.Agenda.Add(item with { Slot = seated ? rank + 1 : 0, SlotReason = seated ? ByBacking : NoSlotLeft, Rank = rank });
+        }
+    }
+
+    /// <summary>
+    /// The remedy a harm asks for: the answer to the decision that added the most risk to it. Insufficient heat
+    /// asks for the level above the one the household was given, and a Furnace fault after a warning asks for the
+    /// apprentice place to be filled. Of equal decisions heat comes first. A remedy nobody could give is passed
+    /// over, so no demand is impossible to meet. Null when the harm asks for nothing.
+    /// </summary>
+    private static (string Demand, string Household, Heat? Level)? Remedy(State state, HarmFact harm)
+    {
+        (string Demand, string Household, Heat? Level)? best = null;
+        int bestPoints = 0;
+        foreach (LinkFact link in harm.Links)
+        {
+            bool heat = link.Kind == Winter.HeatLevelLink;
+            string cause = heat ? Winter.InsufficientHeat : Winter.FurnaceFault;
+            int points = harm.Causes.FirstOrDefault(one => one.Kind == cause)?.Points ?? 0;
+            (string Demand, string Household, Heat? Level) remedy;
+            if (heat)
+            {
+                if (!Names.TryLevel(link.Level, out Heat given)) continue;
+                Heat wanted = Rules.LevelAbove(given);
+                if (HeatProblem(state, new[] { (link.Household, wanted) }) is not null) continue;
+                remedy = (HeatDemand, link.Household, wanted);
+            }
+            else
+            {
+                if (!state.AnyoneCanBeApprentice()) continue;
+                remedy = (ApprenticeDemand, "", null);
+            }
+            if (best is null || points > bestPoints)
+            {
+                best = remedy;
+                bestPoints = points;
+            }
+        }
+        return best;
+    }
+
+    /// <summary>Whether a resident can bring a demand or stand behind one. The Keeper answers demands and brings none.</summary>
+    public static bool CanSpeak(State state, ResidentState resident) =>
+        resident.Id != state.Keeper && resident.Age >= Rules.SpeakingAge;
+
+    /// <summary>
+    /// Who speaks about a harm: the resident it befell, or for one too young, and for the Keeper, the eldest of
+    /// their household who can speak. Of equal ages, the lower ID. Empty when nobody can.
+    /// </summary>
+    private static string SpeakerFor(State state, HarmFact harm)
+    {
+        ResidentState victim = state.Resident(harm.Resident)!;
+        if (CanSpeak(state, victim)) return victim.Id;
+        ResidentState? eldest = null;
+        foreach (string id in state.HomeOf(victim).Members)
+        {
+            ResidentState member = state.Resident(id)!;
+            if (CanSpeak(state, member) && (eldest is null || member.Age > eldest.Age)) eldest = member;
+        }
+        return eldest?.Id ?? "";
+    }
+
+    /// <summary>
+    /// Everyone who stands behind a demand beside its speaker, in ID order, each counted once. A member of the
+    /// speaker's household does. So does a resident of another household that the same Sealing harmed, unless the
+    /// demand comes at their own household's expense: unless their household asks for heat of its own that could
+    /// not be given together with this.
+    /// </summary>
+    private static List<BackerFact> Backers(State state, AgendaItemFact item, Draft draft, List<Draft> drafts)
+    {
+        var backers = new List<BackerFact>();
+        string speakersHome = state.Resident(item.Speaker)!.Household;
+        foreach (ResidentState resident in state.Residents)
+        {
+            if (resident.Id == item.Speaker || !CanSpeak(state, resident)) continue;
+            if (resident.Household == speakersHome)
+            {
+                backers.Add(new BackerFact(resident.Id, ByHousehold, ""));
+                continue;
+            }
+            MemoryFact? shared = state.Memories.Find(memory =>
+                memory.Holder == resident.Id && memory.Year == state.Year && memory.About == state.Keeper);
+            if (shared is null) continue;
+            bool atTheirExpense = draft.Demand == HeatDemand && drafts.Exists(own =>
+                own != draft && own.Demand == HeatDemand && own.Household == resident.Household
+                && HeatProblem(state, new[] { (draft.Household, draft.Level!.Value), (own.Household, own.Level!.Value) }) is not null);
+            if (!atTheirExpense) backers.Add(new BackerFact(resident.Id, BySharedSealing, shared.Event));
+        }
+        return backers;
+    }
+
+    /// <summary>
+    /// Whether next winter's heat could give these households at least these levels, with every other household
+    /// left cold. Null when it could, and otherwise what runs out, how much would be needed and how much there is.
+    /// Step 0's second year has the first year's heat.
+    /// </summary>
+    public static (string Kind, int Need, int Have)? HeatProblem(State state, IReadOnlyList<(string Household, Heat Level)> wanted)
+    {
+        ScenarioData scenario = state.Scenario;
+        int cost = 0, warm = 0;
+        foreach (HouseholdState home in state.Households)
+        {
+            Heat level = Heat.Cold;
+            foreach ((string household, Heat asked) in wanted)
+            {
+                if (household == home.Id && asked > level) level = asked;
+            }
+            cost += scenario.Cost(level);
+            if (level == Heat.Warm) warm++;
+        }
+        if (warm > scenario.WarmPlaces) return (WarmPlaces, warm, scenario.WarmPlaces);
+        if (cost > scenario.HeatBudget) return (HeatDemand, cost, scenario.HeatBudget);
+        return null;
+    }
+
+    /// <summary>
+    /// What stands in the way of granting an item, or null when it can be granted. A grant is a commitment the
+    /// next Sealing is held to, so it must fit next winter's heat together with everything already granted.
+    /// </summary>
+    public static (string Kind, int Need, int Have)? GrantProblem(State state, AgendaItemFact item)
+    {
+        if (item.Demand != HeatDemand) return null;
+        var wanted = new List<(string Household, Heat Level)> { (item.Household, item.Level!.Value) };
+        foreach (AgendaItemFact other in state.Agenda)
+        {
+            if (other.Year == state.Year && other.Answer == Grant && other.Demand == HeatDemand) wanted.Add((other.Household, other.Level!.Value));
+        }
+        return HeatProblem(state, wanted);
+    }
+
+    /// <summary>
+    /// Records the Keeper's answer to an item. A promise goes into the ledger at once. What the answer does to
+    /// anyone's loyalty waits for <see cref="Close"/>.
+    /// </summary>
+    public static void Answer(State state, AgendaItemFact item, string answer)
+    {
+        string promise = "";
+        if (answer == Promise)
+        {
+            promise = "p" + Digits.Of(state.NextPromise++);
+            // A promise given from the chair about an allocation binds the office, so it would outlast this Keeper.
+            state.Promises.Add(new PromiseFact(
+                promise, state.Keeper, Office, Beneficiaries(state, item), item.Demand, item.Household, item.Level,
+                state.Year, item.DueYear, state.Residents.Where(resident => CanSpeak(state, resident)).Select(resident => resident.Id).ToList(),
+                Open, 0, item.Id));
+        }
+        state.Agenda[state.Agenda.FindIndex(one => one.Id == item.Id)] = item with { Answer = answer, Promise = promise };
+    }
+
+    /// <summary>
+    /// Whom a promise is made to, in ID order: for heat, the household it names, and for the apprentice place,
+    /// everyone who asked for it. The Keeper is never a beneficiary of the Keeper's own promise.
+    /// </summary>
+    private static List<string> Beneficiaries(State state, AgendaItemFact item)
+    {
+        var named = new List<string>();
+        foreach (ResidentState resident in state.Residents)
+        {
+            if (resident.Id == state.Keeper) continue;
+            bool included = item.Demand == HeatDemand
+                ? resident.Household == item.Household
+                : resident.Id == item.Speaker || item.Backers.Any(backer => backer.Resident == resident.Id);
+            if (included) named.Add(resident.Id);
+        }
+        return named;
+    }
+
+    /// <summary>This year's items that hold a slot, in slot order.</summary>
+    public static List<AgendaItemFact> Seated(State state) =>
+        state.Agenda.Where(item => item.Year == state.Year && item.Slot > 0).OrderBy(item => item.Slot).ToList();
+
+    /// <summary>
+    /// Applies what the Reckoning changes, item by item in slot order. A granted demand is met: every memory of the
+    /// harms behind it is marked made right, and its speaker and backers gain a little. A refused demand costs the
+    /// Keeper with its speaker and backers. A promise changes nothing now: it is judged when it comes due.
+    /// </summary>
+    public static void Close(State state)
+    {
+        foreach (AgendaItemFact item in Seated(state))
+        {
+            if (item.Answer == Grant) Bonds.MakeRight(state, item.Events);
+            if (item.Answer is not (Grant or Refuse)) continue;
+            string kind = item.Answer == Grant ? Bonds.DemandGranted : Bonds.DemandRefused;
+            int amount = item.Answer == Grant ? Rules.GrantedPoints : -Rules.RefusedPoints;
+            foreach (ResidentState resident in state.Residents)
+            {
+                if (resident.Id != item.Speaker && !item.Backers.Any(backer => backer.Resident == resident.Id)) continue;
+                Bonds.Change(state, resident.Id, kind, kind, item.LeadEvent, amount, "", null, "", null, item.Id);
+            }
+        }
+    }
+}

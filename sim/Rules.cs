@@ -7,7 +7,7 @@ namespace InheritTheWinter.Sim;
 internal static class Rules
 {
     /// <summary>Goes up with every change that can alter an outcome.</summary>
-    public const string Version = "2";
+    public const string Version = "3";
 
     /// <summary>A resident this young or younger is frail.</summary>
     public const int FrailChildAge = 5;
@@ -92,6 +92,23 @@ internal static class Rules
 
     /// <summary>How many levels one heat level stands above another. Below zero means it stands below.</summary>
     public static int LevelsAbove(Heat level, Heat other) => (int)level - (int)other;
+
+    // ---------------------------------------------------------------- the Reckoning
+
+    /// <summary>How many demands a Reckoning hears. The first slot is kept for the most severe grievance.</summary>
+    public const int AgendaSlots = 3;
+
+    /// <summary>The youngest age at which a resident can bring a demand to the Reckoning or stand behind one.</summary>
+    public const int SpeakingAge = 14;
+
+    /// <summary>Loyalty gained by the speaker and each backer of a demand the Keeper grants.</summary>
+    public const int GrantedPoints = 2;
+
+    /// <summary>Loyalty lost by the speaker and each backer of a demand the Keeper refuses.</summary>
+    public const int RefusedPoints = 4;
+
+    /// <summary>The heat a household asks for after a winter that harmed it: one level above what it was given.</summary>
+    public static Heat LevelAbove(Heat level) => level == Heat.Cold ? Heat.Adequate : Heat.Warm;
 
     /// <summary>
     /// What a memory adds to its holder's loyalty now: its type's loyalty in proportion to its strength, with any

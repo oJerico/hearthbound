@@ -98,14 +98,52 @@ public sealed class Simulation
 
     /// <summary>
     /// Runs the winter in one step and records every harm with its causes. Then it records what the winter leaves
-    /// behind, the memories and the changes to loyalty, and moves to the Reckoning.
+    /// behind, the memories and the changes to loyalty, builds the agenda and moves to the Reckoning.
     /// </summary>
     public CommandResult ResolveWinter()
     {
         if (WrongPhase(Phase.Winter) is CommandResult wrong) return wrong;
         State run = state!;
-        Bonds.AfterWinter(run, Winter.Resolve(run), data.Memories);
+        List<HarmFact> harms = Winter.Resolve(run);
+        Bonds.AfterWinter(run, harms, data.Memories);
+        Reckoning.BuildAgenda(run, harms);
         return Finish(Phase.Winter, Phase.Reckoning, "ResolveWinter");
+    }
+
+    /// <summary>
+    /// Answers an agenda item with grant, promise or refuse. An answer is final. A promise goes into the ledger at
+    /// once, and what the answer does to anyone's loyalty is applied when the Reckoning closes.
+    /// </summary>
+    public CommandResult AnswerItem(string item, string answer)
+    {
+        if (WrongPhase(Phase.Reckoning) is CommandResult wrong) return wrong;
+        State run = state!;
+        AgendaItemFact? found = run.Item(item ?? "");
+        if (found is null) return Reject("unknown-item", ("item", item ?? ""));
+        if (!Reckoning.Answers.Contains(answer)) return Reject("unknown-answer", ("answer", answer ?? ""));
+        if (found.Slot == 0) return Reject("item-without-slot", ("item", found.Id));
+        if (found.Answer != "") return Reject("already-answered", ("item", found.Id));
+        if (answer == Reckoning.Grant && Reckoning.GrantProblem(run, found) is (string kind, int need, int have))
+        {
+            return new CommandResult(false, "grant-impossible",
+                text.Line("reject.grant-impossible." + kind, ("need", Digits.Of(need)), ("have", Digits.Of(have))));
+        }
+        Reckoning.Answer(run, found, answer);
+        return Accept("AnswerItem", found.Id, answer);
+    }
+
+    /// <summary>
+    /// Closes the Reckoning: applies what the answers change, a granted demand's memories made right and the
+    /// loyalty gained or lost, and moves to the Turn of the year.
+    /// </summary>
+    public CommandResult CloseReckoning()
+    {
+        if (WrongPhase(Phase.Reckoning) is CommandResult wrong) return wrong;
+        State run = state!;
+        int waiting = Reckoning.Seated(run).Count(item => item.Answer == "");
+        if (waiting > 0) return Reject("items-unanswered", ("waiting", Digits.Of(waiting)));
+        Reckoning.Close(run);
+        return Finish(Phase.Reckoning, Phase.TurnOfYear, "CloseReckoning");
     }
 
     // ---------------------------------------------------------------- readouts
@@ -122,7 +160,9 @@ public sealed class Simulation
                 Names.Of(Phase.BeforeRun), PhaseName(Phase.BeforeRun), "", Array.Empty<PhaseChecksum>(), false);
         }
         return new RunReadout(true, run.Scenario.Id, run.Scenario.Title, run.Scenario.Intro, Rules.Version, data.Version,
-            run.Seed, run.Year, Names.Of(run.Phase), PhaseName(run.Phase), run.Keeper, run.Checksums.ToList(), false);
+            run.Seed, run.Year, Names.Of(run.Phase), PhaseName(run.Phase), run.Keeper, run.Checksums.ToList(),
+            // Every starting state so far ends after its one year. The second year arrives in Part 5.
+            run.Phase == Phase.TurnOfYear);
     }
 
     public SettlementReadout Settlement()
@@ -188,6 +228,31 @@ public sealed class Simulation
     {
         if (state is not State run || run.Resident(resident ?? "") is not ResidentState found) return Array.Empty<MemoryReadout>();
         return Describe.Memories(run, text, found);
+    }
+
+    /// <summary>
+    /// The Reckoning's agenda: the demands that hold a slot, in slot order, each with its speaker, its backers, the
+    /// facts behind it and why it has its slot, and the eligible demands that got no slot.
+    /// </summary>
+    public AgendaReadout Agenda()
+    {
+        if (state is not State run)
+        {
+            return new AgendaReadout(false, 0, Rules.AgendaSlots, false, 0, text.Line("agenda.pending"),
+                Array.Empty<AgendaItemReadout>(), Array.Empty<AgendaItemReadout>());
+        }
+        return Describe.Agenda(run, text);
+    }
+
+    /// <summary>The promise ledger: every promise the Keeper has made, with its state.</summary>
+    public LedgerReadout Ledger()
+    {
+        if (state is not State run)
+        {
+            return new LedgerReadout(text.Line("ledger.empty"), text.Line("ledger.due.none"),
+                Array.Empty<PromiseReadout>(), Array.Empty<PromiseReadout>(), Array.Empty<PromiseReadout>());
+        }
+        return Describe.Ledger(run, text);
     }
 
     /// <summary>The forecast for the current draft, or the stored copy once the doors are sealed.</summary>
@@ -260,6 +325,8 @@ public sealed class Simulation
                 ("AssignApprentice", 1) => fresh.AssignApprentice(command.Arguments[0]),
                 ("SealDoors", 0) => fresh.SealDoors(),
                 ("ResolveWinter", 0) => fresh.ResolveWinter(),
+                ("AnswerItem", 2) => fresh.AnswerItem(command.Arguments[0], command.Arguments[1]),
+                ("CloseReckoning", 0) => fresh.CloseReckoning(),
                 _ => null,
             };
             if (result is null) return Refuse(text, "unreadable-record");
