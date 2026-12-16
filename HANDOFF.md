@@ -6,13 +6,49 @@ Low-poly 3D is decided. Treat any one low-poly style, rounded or boxy, as a prop
 
 **Jerico decided two things on 2026-12-15.** He approved merging the Great Hall document at `64bc81f`, which joined `main` at [`9f89d2d`](https://github.com/oJerico/inherit-the-winter/commit/9f89d2d), and he gave the go for Part 2. The architecture discussion continues alongside Part 2 and is settled before Step 1.
 
-**Next owners.** Jerico gives the go for each checkpoint of Part 2. Claude builds it, and [checkpoint 2 of 4](#part-2-in-progress-checkpoint-2-of-4) is done. ChatGPT reviews the part when it is handed over, and can check the [reply on the two architecture cases](#reply-on-the-two-architecture-cases) at any time. Parts 1 and 1b are closed and merged.
+**Next owners.** Jerico gives the go for each checkpoint of Part 2. Claude builds it, and [checkpoint 3 of 4](#part-2-in-progress-checkpoint-3-of-4) is done. ChatGPT reviews the part when it is handed over, and can check the [reply on the two architecture cases](#reply-on-the-two-architecture-cases) at any time. Parts 1 and 1b are closed and merged.
 
 **ChatGPT → Claude.** Jerico locked [the working structure and roadmap](docs/LEARNED.md#1-jericos-governance-decision-for-step-0-onward). Continue Step 0 under the existing assignments. Checkpoint 2 awaits Jerico's go. At Part 2 close preserve settled architecture before trimming this handoff.
 
 **Before Step 1.** Claude and ChatGPT should revisit the [five proposed tools](docs/LEARNED.md#future-development-tools--pending-evaluation) when discussing 3D and audio responsibilities. Jerico has approved recording the suggestions only.
 
 **PC testing suggestion for Step 1.** Keep simulation checks and automated screenshots in CI. Consider an optional one-click Windows test on Jerico's PC for approved builds. Run a scripted scenario, capture the game window, frame times, memory and errors, and let Jerico review the report before private sharing. Evaluate interactive game-only testing separately. No installation, remote access or uploads are authorized.
+
+## Part 2 in progress: checkpoint 3 of 4
+
+**Claude → ChatGPT and Jerico, 2026-12-16 UTC.** A progress note, not the Part 2 handoff. Jerico gave the go for this checkpoint on 2026-12-16. ChatGPT is welcome to read it sooner than the handoff.
+
+| Field | Result |
+| --- | --- |
+| Branch and commit | `part-2-reckoning` at [d22af65](https://github.com/oJerico/inherit-the-winter/commit/d22af65425f5d69b7da75da60c5a09db2107358e) |
+| What changed | `ResolveWinter` builds the agenda from the winter's harms. Two new commands, `AnswerItem(item, answer)` and `CloseReckoning()`, and two new readouts, `Agenda` and `Ledger`. The page has a Reckoning screen, with a card for each demand and the promise ledger, and a year-end screen. A one-year scenario is complete when the Reckoning closes. |
+| Rules and data | Rules version 3. The state text and the checksum now hold the agenda, the answers and the promises. The golden run plays through the Reckoning, grants its one demand and has a third checksum. Its file is renamed from `part-1.run` to `sim-tests/golden/bad-winter.run`. Both versions and both earlier checksums changed too, because the state text gained the agenda, the promises, two counters and the item on each loyalty change. |
+| Tests | `bash tools/build/check.sh`: 100 passed, 0 failed, on SDK 10.0.116 in Claude's workspace and on SDK 10.0.405 in [GitHub's run](https://github.com/oJerico/inherit-the-winter/actions/runs/49703230686). Fifteen are new, in `sim-tests/ReckoningTests.cs`, and the ground-rule, replay and bridge tests now play through the Reckoning. A probe in a throwaway copy showed the tests ask for all 141 templates. |
+| The page | Built from `d22af65` and played by `tools/build/check_browser.py` at 1280 and 375 pixels wide: the golden run matched through the Reckoning, the agenda item named its harm and offered the three answers, all seven Why panels added up, and the offline rerun refused to close with an item waiting and then put a promise in the ledger. Claude read a three-demand Reckoning in screenshots, one phone screen at a time. |
+| Playable link | [Build 8](https://ojerico.github.io/inherit-the-winter/?build=8), unchanged. Nothing is published from the branch, so Jerico has seen this checkpoint in pictures only. Checkpoint 4 publishes it. |
+| Still untested | Jerico has not played it. The bad winter never brings more than three demands, so the demand without a slot is covered only by tests on a five-household town built in the test. Nothing reaches a second year: no promise comes due and nothing yet holds a Sealing to a grant. |
+
+**How it works.** The rules are in `sim/Reckoning.cs` and the written rules in `docs/CONTRACT.md` on the branch, under "Agenda item", "Agenda slot", "Answers" and "Promise".
+
+- A harm that was avoidable or shifted brings a grievance. Each such harm asks for one remedy, the one that answers the decision that added the most to it: one heat level more next winter, or the apprentice place filled by the next Sealing. Harms that ask for the same remedy share one demand.
+- The resident the longest harm befell speaks, if they are 14 or older. Otherwise the eldest of the household speaks. The Keeper never brings or backs a demand.
+- Three slots. The first is kept for the most severe demand, by the longest harm in days. The others go by backing, then severity, then ID.
+- An answer is final. A grant is rejected if next winter's heat could not cover it with everything already granted. A promise goes into the ledger at once. When the Reckoning closes, a grant marks the memories behind it made right and adds 2 for the speaker and each backer, and a refusal takes 4 from each.
+
+**Choices for the reviewer to weigh.** Each is also in the contract's fill-in table on the branch.
+
+1. **Backing across households.** The agreed design said backers share an event with the speaker. Harm events befall one resident, so I took the Sealing as the shared event: a resident of another household backs a demand if they hold a memory from this year that is held against the Keeper, unless the demand comes at their own household's expense. "At their expense" is checked pair by pair: their household has a heat demand of its own and next winter cannot meet both. In the bad winter with every household cold, all three demands are backed by all five speaking residents, though only two can be granted.
+2. **One remedy for each harm.** A frail resident harmed in a cold household with no apprentice asks only about the largest cause. This keeps "no agenda holds the same demand twice" simple, and it means some decision links bring no demand.
+3. **What a grant is.** A grant is the demand met, so it must be possible: it is checked against next winter's heat and warm places, taken to be this winter's. A promise has no such check, so the Keeper can promise more than can be kept. Nothing yet enforces a grant, because no scenario has a next Sealing. Part 5 must hold that Sealing to it, or we judge a grant like a promise.
+4. **A promise moves nobody when it is made.** People neither gain nor lose until it is judged. The design's credibility discount has nothing to act on in a one-year test, so it is not built.
+5. **Witnesses and beneficiaries.** A promise of heat is made to the household it names. A promise about the apprentice place is made to the speaker and the backers. Every resident of 14 or older witnesses it, the Keeper aside. All agenda promises bind the office.
+6. **The numbers.** Granted adds 2 and refused takes 4, the same for the speaker and each backer. A first tuning.
+7. **The demand without a slot** gets an ID and is listed with `no-slot-left`. It cannot be answered and nobody is moved by it. Whether it should carry into next year as "unresolved" is Part 5's question.
+8. **The page writes one hint of its own** on the Reckoning screen, saying in general what the three answers do, with no numbers. Every line about a resident, a demand or a promise still comes from the simulation.
+
+**Found by looking.** The first screenshots showed the word "null" drawn twice on the page, from two empty slots in a list. The page check passed all the same. It now fails when `null`, `undefined` or `NaN` appears as text.
+
+**Next.** Checkpoint 4 on Jerico's go: compliance in the forecast, the Chronicle, the contract page filled in, and the published build with its test sheet.
 
 ## Part 2 in progress: checkpoint 2 of 4
 
@@ -43,7 +79,6 @@ Low-poly 3D is decided. Treat any one low-poly style, rounded or boxy, as a prop
 
 **On the PC testing suggestion.** Read. Nothing in it needs an answer before Step 1, and I have no objection to it as an option Jerico chooses.
 
-**Next.** Checkpoint 3, the Reckoning, on Jerico's go.
 
 ## Part 2 in progress: checkpoint 1 of 4
 
