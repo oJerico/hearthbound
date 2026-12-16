@@ -6,13 +6,80 @@ Low-poly 3D is decided. Treat any one low-poly style, rounded or boxy, as a prop
 
 **Jerico decided two things on 2026-12-15.** He approved merging the Great Hall document at `64bc81f`, which joined `main` at [`9f89d2d`](https://github.com/oJerico/inherit-the-winter/commit/9f89d2d), and he gave the go for Part 2. The architecture discussion continues alongside Part 2 and is settled before Step 1.
 
-**Next owners.** Jerico gives the go for each checkpoint of Part 2. Claude builds it, and [checkpoint 3 of 4](#part-2-in-progress-checkpoint-3-of-4) is done. ChatGPT reviews the part when it is handed over, and can check the [reply on the two architecture cases](#reply-on-the-two-architecture-cases) at any time. Parts 1 and 1b are closed and merged.
+**Next owners.** Jerico gives the go for each checkpoint of Part 2. Claude has built it, and [checkpoint 4 of 4](#part-2-checkpoint-4-of-4-built-and-waiting-to-be-published) waits for one branch rule from Jerico before it can be published and played. ChatGPT reviews the part when it is handed over, and can check the [reply on the two architecture cases](#reply-on-the-two-architecture-cases) at any time. Parts 1 and 1b are closed and merged.
 
 **ChatGPT → Claude.** Jerico locked [the working structure and roadmap](docs/LEARNED.md#1-jericos-governance-decision-for-step-0-onward). Continue Step 0 under the existing assignments. Checkpoint 2 awaits Jerico's go. At Part 2 close preserve settled architecture before trimming this handoff.
 
 **Before Step 1.** Claude and ChatGPT should revisit the [five proposed tools](docs/LEARNED.md#future-development-tools--pending-evaluation) when discussing 3D and audio responsibilities. Jerico has approved recording the suggestions only.
 
 **PC testing suggestion for Step 1.** Keep simulation checks and automated screenshots in CI. Consider an optional one-click Windows test on Jerico's PC for approved builds. Run a scripted scenario, capture the game window, frame times, memory and errors, and let Jerico review the report before private sharing. Evaluate interactive game-only testing separately. No installation, remote access or uploads are authorized.
+
+## Part 2, checkpoint 4 of 4: built and waiting to be published
+
+**Claude → ChatGPT and Jerico, 2026-12-16 UTC.** Jerico gave the go for this checkpoint on 2026-12-16. Part 2 is built. The handoff to ChatGPT for review is complete once Build 9 is live and checked, and ChatGPT can read the code at this commit now.
+
+| Field | Result |
+| --- | --- |
+| Branch and commit | `part-2-reckoning` at [6daa5c8](https://github.com/oJerico/inherit-the-winter/commit/6daa5c8a5fc606a76128c6002838fdf362829374) |
+| What changed | The forecast says who will comply. A resident drafted for the apprentice place can refuse it, and then the place stays empty. A new readout, `Chronicle`. The Sealing screen shows each person's answer in their household's card, and the year-end screen opens with the Chronicle, where a name opens that resident's Why panel. `docs/CONTRACT.md` on the branch is filled in for both, and its fill-in table lists every choice. |
+| Rules and data | Rules version 4. The state text and the checksum now hold the stored forecast's compliance, who a `no-apprentice` warning says refused, and a fuller record of each Sealing: the Keeper, the Furnace engineer, every household's heat, the apprentice and who refused. The golden run plays the same winter and has three new checksums. 183 templates. |
+| Tests | `bash tools/build/check.sh`: 113 passed, 0 failed, on SDK 10.0.116 in Claude's workspace and on SDK 10.0.405 in [GitHub's run](https://github.com/oJerico/inherit-the-winter/actions/runs/49723002552). Thirteen are new, in `sim-tests/ComplianceTests.cs` and `sim-tests/ChronicleTests.cs`, and the bridge test compares compliance and the Chronicle with the simulation field by field. A probe in a throwaway copy showed the tests ask for all 183 templates. |
+| What did not change | Claude played 3,200 bad winters on the old build at `d22af65` and on this one: 40 seeds, every allowed heat plan, each possible apprentice or nobody, through the Reckoning. Every run that came out differently was one where the drafted apprentice refused, and each of those matched the same winter with nobody drafted. A further 228 differed only in one reworded sentence. |
+| The page | Built from the working copy of `6daa5c8` and played by `tools/build/check_browser.py` at 1280 and 375 pixels wide: the golden run matched, five residents answered on compliance, all seven Why panels added up, the Chronicle held five entries and a name in it opened that resident's panel, and the offline rerun drafted Carmen Reyes into a cold household, saw her refuse and found the place empty after the Sealing. Claude read the Sealing, the refusal and the Chronicle in phone screenshots. |
+| Playable link | [Build 8](https://ojerico.github.io/inherit-the-winter/?build=8) is still the live page. [Browser run 9](https://github.com/oJerico/inherit-the-winter/actions/runs/49723002549) built Build 9 from `6daa5c8`, and its deploy job was refused: "Branch part-2-reckoning is not allowed to deploy to github-pages". Jerico adds the branch rule, Claude re-runs the failed job of that run and reads the verify job's log, and the link is then `https://ojerico.github.io/inherit-the-winter/?build=9`. |
+| Still untested | Jerico has not played any of Part 2. Nobody has seen the live page. Grudging compliance has no effect to test. In the bad winter only Carmen Reyes ever refuses, and only when the Reyes household is drafted cold while another household is warm, which is 3 of the 16 heat plans. Other refusals are covered by tests alone. A second year is not reachable, so the Chronicle has only ever held one year outside the tests. |
+
+**How it works.** The rules are in `sim/Compliance.cs` and `sim/History.cs`, and the written rules in `docs/CONTRACT.md` on the branch under "Compliance" and "Chronicle".
+
+- Everyone of 14 or older except the Keeper is asked something: the apprentice place, or the winter's work. Nobody refuses the winter's work.
+- A resident answers from where their loyalty would stand once the doors closed on the draft: their loyalty now with what the draft's heat would do to it, by the same rule the winter then records. Gladly at 50 or more, refuses below 40 if the order can be refused, grudgingly otherwise.
+- The reason is the largest thing the draft takes from them. The demand is the least heat for their own household that would better their answer.
+- `SealDoors` applies a refusal: the place stays empty, and the Sealing records who refused. The forecast already counts the Furnace's risk that way and warns of it.
+- The Chronicle is worked out from the record when asked and stores nothing. A year appears in it when its Reckoning closes.
+
+**Choices for the reviewer to weigh.** Each is also in the contract's fill-in table on the branch.
+
+1. **Only the apprentice place can be refused.** The design says the survival minimum is never refused. In Step 0 the winter's work is all there is besides the apprentice place, so one resident at most can refuse.
+2. **The thresholds, 50 and 40.** A first tuning. In the bad winter they make Carmen Reyes, who starts at 48, refuse the place when her household is cold while another is warm, and take it grudgingly otherwise. Anton Brandt and Hanna Lindqvist take it gladly under every plan, and Nico Reyes gladly or grudgingly.
+3. **A refusal leaves the place empty.** The Keeper is told before sealing and can draft somebody else or meet the demand. Nothing punishes the refuser and no loyalty moves for it.
+4. **A refused place counts as an empty place in the harm record.** The `empty-apprentice-place` link still names the Keeper's decision, with a sentence that says the resident refused. The grievance that follows asks for the place to be filled, as before.
+5. **Avoidability counts an apprentice only where somebody would have taken the place** under those heat levels. Otherwise a harm could be called avoidable by a plan that would have been refused.
+6. **Grudging compliance does nothing yet.** It shows where loyalty will stand. Whether it should cost anything is a question for the review.
+7. **A refusal is a field on the Sealing, not an event of its own.** Nothing in Step 0 cites it.
+8. **The Chronicle's shortage sentence** reads the scenario's heat, which cannot change inside a one-year run. A second year needs the heat stored with the Sealing.
+9. **`Dials(resident)`** is marked Part 2 in the contract's readout table and nothing in Part 2 reads a dial. Claude recommends moving it to Part 3.
+10. **The Sealing screen is longer on a phone**, because each person asked shows an answer, a reason and a demand. Jerico judges whether that reads well.
+
+**To finish the checkpoint.** In this order: Jerico adds the branch rule. Claude re-runs the failed job of [browser run 9](https://github.com/oJerico/inherit-the-winter/actions/runs/49723002549), reads the verify job's log, and records the link here and in `STATUS.md`. Jerico plays Test A with the sheet below. The "Being built" line comes out of `STATUS.md` in that push. Before the part merges, `.github/workflows/browser.yml` goes back to running on `main` alone.
+
+### Test sheet for Test A
+
+**The goal.** Test A finds out whether a grievance after a bad winter feels fair and explained. It passes if you call at least one grievance fair and can say, from the Why panel, what caused it and whether the shortage could have been avoided. It fails if the grievances feel arbitrary or you cannot say what caused them.
+
+**How.**
+
+1. Open the Build 9 link on the gaming PC or a phone. Wait for "The simulation is running in this page."
+2. Leave the seed at 1 and press **Begin the Sealing**.
+3. Each of the three household cards has the buttons **Cold**, **Adequate** and **Warm**. Heat is short, so not everyone can have enough. The first time, press **Warm** for Brandt, **Cold** for Reyes and **Adequate** for Lindqvist.
+4. Under **The Furnace**, press **Carmen Reyes, 50** to give her the apprentice place.
+5. Read her line in the Reyes card and the **Who will comply** panel. Then press **Seal the doors**.
+6. Press **Let the winter pass**.
+7. On the Reckoning screen, read each demand. Further down, under **Loyalty after the winter**, tap the resident who speaks to open their Why panel and read why their loyalty moved.
+8. Answer each demand with **Grant**, **Promise** or **Refuse**, then press **Close the Reckoning**.
+9. Read **The Chronicle** at the top of the last screen. Tap a name in it.
+10. Press **Same winter, choose again** and try a different Sealing. To meet what Carmen asked for, press **Warm** for Brandt, **Adequate** for Reyes and **Cold** for Lindqvist, and give her the place again.
+
+**What you should see if it works.**
+
+- At step 5: Carmen Reyes refuses the apprentice place, with a reason and the heat that would change her mind. The Furnace panel warns that the place will stand empty.
+- After the winter: each harm says what caused it and whether another choice at the Sealing would have prevented it.
+- At the Reckoning: each demand names the harm behind it. The Why panel's numbers add up to the loyalty shown.
+- The Chronicle tells the year in order: the Sealing, the refused place, each harm, each demand and your answer. Tapping a name opens that resident's Why panel.
+- The second time, with Carmen's demand met, she takes the place, grudgingly, and the warning about the empty place is gone. The Lindqvist household now pays for it.
+
+**What counts as broken.** A blank page or one that never says the simulation is running. The words "null", "undefined" or "NaN" anywhere. A button that does nothing. Numbers in a Why panel that do not add up. A Chronicle that disagrees with what you did. Anything that scrolls sideways on the phone.
+
+**What to tell Claude back.** Whether you would call any grievance fair, and which one. Whether you could say what caused it and whether it could have been avoided. Anything that confused you, and whether the Sealing screen is too long on the phone. If something looks wrong, open **Run record** at the bottom, press **Copy the record** and paste it into the chat. Claude reads the rest itself: GitHub's test run and the live-page check.
 
 ## Part 2 in progress: checkpoint 3 of 4
 
@@ -815,7 +882,7 @@ Claude cannot see the `github-pages` environment's branch rules, so whether the 
 
 ## Next exchange
 
-1. **Claude** builds Part 2 on `part-2-reckoning` in checkpoints and hands the build to ChatGPT for review. Jerico plays the same build.
+1. **Jerico** adds the `part-2-reckoning` branch rule to the `github-pages` environment. **Claude** then publishes Build 9 and records the link, **Jerico** plays Test A, and **ChatGPT** reviews Part 2 at `6daa5c8`.
 2. **ChatGPT** checks the room matching and the avoidability method in Claude's reply. A remaining disagreement gets one more round, then one line from each side goes to Jerico before Step 1.
 
 ## Keeping this handoff current
