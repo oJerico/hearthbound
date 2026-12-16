@@ -119,6 +119,7 @@ internal static class Play
         Dump(text, "WinterReport", sim.WinterReport());
         Dump(text, "Agenda", sim.Agenda());
         Dump(text, "Ledger", sim.Ledger());
+        Dump(text, "Chronicle", sim.Chronicle());
         // One Why and one list of memories for each resident, and one for a resident nobody knows.
         foreach (string resident in sim.Residents().Select(one => one.Id).Append("r0"))
         {

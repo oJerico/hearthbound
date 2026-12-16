@@ -371,7 +371,7 @@ public static class BondsTests
         Check.That(sim.CanonicalText().Contains("\ncounter event=1\ncounter memory=1\n"), "both counters start at 1");
         Play.Heat(sim, "warm,cold,adequate");
         Play.Accepted(sim.SealDoors(), "SealDoors");
-        Check.That(sim.CanonicalText().Contains("\nsealing e1 year=9\n"), "the Sealing is an event");
+        Check.That(sim.CanonicalText().Contains("\nsealing e1 year=9 keeper=r1 engineer=r4 levels=h1:warm,h2:cold,h3:adequate apprentice=- refused=-\n"), "the Sealing is an event");
         Check.That(sim.CanonicalText().Contains("\ncounter event=2\n"), "and took the first event ID");
         Play.Accepted(sim.ResolveWinter(), "ResolveWinter");
         string text = sim.CanonicalText();

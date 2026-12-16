@@ -28,6 +28,7 @@ public static partial class Program
     [JSExport] public static string WinterReport() => bridge.WinterReport();
     [JSExport] public static string Agenda() => bridge.Agenda();
     [JSExport] public static string Ledger() => bridge.Ledger();
+    [JSExport] public static string Chronicle() => bridge.Chronicle();
     [JSExport] public static string Why(string resident) => bridge.Why(resident);
     [JSExport] public static string Memories(string resident) => bridge.Memories(resident);
     [JSExport] public static string RunRecord() => bridge.RunRecord();

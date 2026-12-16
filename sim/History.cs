@@ -1,0 +1,132 @@
+namespace InheritTheWinter.Sim;
+
+/// <summary>
+/// The Chronicle (docs/CONTRACT.md, "Chronicle"): the settlement's history, written from the facts the run
+/// recorded. It stores nothing of its own, so it can never disagree with them, and it is a readout like any other:
+/// it changes nothing. A year is written at the Turn of the year, when its Reckoning has closed.
+/// </summary>
+internal static class History
+{
+    // The kinds of entry.
+    public const string Sealing = "sealing";
+    public const string Apprentice = "apprentice";
+    public const string Harm = "harm";
+    public const string QuietWinter = "quiet-winter";
+    public const string Demand = "demand";
+    public const string QuietReckoning = "quiet-reckoning";
+
+    /// <summary>What became of a demand that got no slot.</summary>
+    public const string Unheard = "unheard";
+
+    public static ChronicleReadout Chronicle(State state, Templates text)
+    {
+        var years = new List<ChronicleYear>();
+        foreach (SealingFact sealing in state.Sealings)
+        {
+            if (Closed(state, sealing.Year)) years.Add(Year(state, text, sealing));
+        }
+        string line = years.Count == 0 ? text.Line("chronicle.empty") : text.Line("chronicle.summary", ("years", Digits.Of(years.Count)));
+        return new ChronicleReadout(line, years);
+    }
+
+    /// <summary>Whether a year's Reckoning has closed.</summary>
+    private static bool Closed(State state, int year) => year < state.Year || state.Phase == Phase.TurnOfYear;
+
+    private static ChronicleYear Year(State state, Templates text, SealingFact sealing)
+    {
+        string Name(string id) => state.Resident(id)!.Name;
+        string keeper = Name(sealing.Keeper);
+        string engineer = Name(sealing.Engineer);
+        var entries = new List<ChronicleEntry>();
+        void Add(string kind, string @event, string item, string line, params string[] people) =>
+            entries.Add(new ChronicleEntry(sealing.Year, kind, @event, item, people.Where(id => id != "").Distinct().ToList(), line));
+
+        // The Sealing: who sealed the doors, on how much heat, and what each household was given.
+        var kept = new List<string>(sealing.Levels.Count);
+        foreach (SealedHeat one in sealing.Levels)
+        {
+            kept.Add(text.Fill("chronicle.kept",
+                ("household", Describe.HouseholdName(text, state.Household(one.Household)!)), ("kept", text.Fill("level.kept." + Names.Of(one.Level)))));
+        }
+        string allocation = Templates.Sentence(text.List(kept));
+        ScenarioData scenario = state.Scenario;
+        int need = scenario.CostAdequate * sealing.Levels.Count;
+        Add(Sealing, sealing.Event, "", scenario.HeatBudget < need
+            ? text.Line("chronicle.sealing.shortage", ("keeper", keeper), ("budget", Digits.Of(scenario.HeatBudget)), ("need", Digits.Of(need)), ("allocation", allocation))
+            : text.Line("chronicle.sealing", ("keeper", keeper), ("allocation", allocation)), sealing.Keeper);
+
+        // The apprentice place: held, empty, or given and refused.
+        if (sealing.Refused != "")
+        {
+            Add(Apprentice, sealing.Event, "", text.Line("chronicle.apprentice.refused", ("name", Name(sealing.Refused)), ("engineer", engineer)), sealing.Refused, sealing.Engineer);
+        }
+        else if (sealing.Apprentice != "")
+        {
+            Add(Apprentice, sealing.Event, "", text.Line("chronicle.apprentice.held", ("name", Name(sealing.Apprentice)), ("engineer", engineer)), sealing.Apprentice, sealing.Engineer);
+        }
+        else
+        {
+            Add(Apprentice, sealing.Event, "", text.Line("chronicle.apprentice.empty", ("engineer", engineer)), sealing.Engineer);
+        }
+
+        // The winter: every harm with whether it could have been prevented, in the order they were recorded.
+        List<HarmFact> harms = state.Harms.Where(harm => Follows(state, sealing, harm.Event)).ToList();
+        foreach (HarmFact harm in harms)
+        {
+            string line = text.Line("harm.line." + harm.Kind, ("name", Name(harm.Resident)), ("days", Digits.Of(harm.Days)));
+            Add(Harm, harm.Event, "", text.Line("chronicle.harm." + harm.Avoidability, ("harm", line)), harm.Resident);
+        }
+        if (harms.Count == 0) Add(QuietWinter, "", "", text.Line("chronicle.quiet-winter"));
+
+        // The Reckoning: every demand with its answer, in ID order, or the count of years without one.
+        List<AgendaItemFact> items = state.Agenda.Where(item => item.Year == sealing.Year).ToList();
+        foreach (AgendaItemFact item in items)
+        {
+            string outcome = item.Slot == 0 ? Unheard : item.Answer;
+            string due = Digits.Of(item.DueYear);
+            string line = item.Demand == Reckoning.HeatDemand
+                ? text.Line("chronicle.demand.heat." + outcome, ("speaker", Name(item.Speaker)), ("keeper", keeper), ("due", due),
+                    ("household", Describe.HouseholdName(text, state.Household(item.Household)!)), ("wanted", text.Fill("level.asked." + Names.Of(item.Level))))
+                : text.Line("chronicle.demand.apprentice-place." + outcome, ("speaker", Name(item.Speaker)), ("keeper", keeper), ("due", due));
+            var people = new List<string> { item.Speaker };
+            foreach (BackerFact backer in item.Backers) people.Add(backer.Resident);
+            people.Add(sealing.Keeper);
+            Add(Demand, item.LeadEvent, item.Id, line, people.ToArray());
+        }
+        if (items.Count == 0)
+        {
+            Add(QuietReckoning, "", "", text.Line("chronicle.quiet-reckoning", ("streak", Digits.Of(QuietStreak(state, sealing.Year)))), sealing.Keeper);
+        }
+
+        return new ChronicleYear(sealing.Year, sealing.Keeper, text.Line("chronicle.year", ("year", Digits.Of(sealing.Year)), ("keeper", keeper)), entries);
+    }
+
+    /// <summary>Whether an event came after this Sealing and before the next one.</summary>
+    private static bool Follows(State state, SealingFact sealing, string @event)
+    {
+        int at = Number(@event), from = Number(sealing.Event);
+        if (at <= from) return false;
+        foreach (SealingFact later in state.Sealings)
+        {
+            int next = Number(later.Event);
+            if (next > from && next < at) return false;
+        }
+        return true;
+    }
+
+    /// <summary>How many years in a row, ending with this one, brought no demand to the Reckoning.</summary>
+    private static int QuietStreak(State state, int year)
+    {
+        int streak = 0;
+        for (int at = state.Sealings.Count - 1; at >= 0; at--)
+        {
+            int one = state.Sealings[at].Year;
+            if (one > year) continue;
+            if (state.Agenda.Exists(item => item.Year == one)) break;
+            streak++;
+        }
+        return streak;
+    }
+
+    private static int Number(string @event) => Ids.TryNumber(@event, 'e', out int number) ? number : 0;
+}

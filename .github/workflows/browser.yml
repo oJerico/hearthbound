@@ -1,7 +1,7 @@
 name: Browser page
 on:
   push:
-    branches: [main]
+    branches: [main, part-2-reckoning]
 permissions:
   contents: read
 concurrency:

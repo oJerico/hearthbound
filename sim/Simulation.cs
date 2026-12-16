@@ -89,10 +89,19 @@ public sealed class Simulation
             .Select(household => Describe.HouseholdName(text, household)).ToList();
         if (unset.Count > 0) return Reject("household-without-heat", ("households", text.List(unset)));
 
-        foreach (HouseholdState household in run.Households) household.Fixed = household.Draft;
-        run.Apprentice = run.DraftApprentice;
-        run.Sealings.Add(new SealingFact("e" + Digits.Of(run.NextEvent++), run.Year));
-        run.StoredForecast = Winter.Forecast(run);
+        // The forecast for the draft is the one that is kept, and it says who would refuse what. A resident given
+        // the apprentice place who refuses it does not take it, by the same answer the forecast showed.
+        ForecastFact forecast = Winter.Forecast(run);
+        string refused = Compliance.Refuser(forecast.Compliance);
+        var levels = new List<SealedHeat>(run.Households.Count);
+        foreach (HouseholdState household in run.Households)
+        {
+            household.Fixed = household.Draft;
+            levels.Add(new SealedHeat(household.Id, household.Draft!.Value));
+        }
+        run.Apprentice = refused == "" ? run.DraftApprentice : "";
+        run.Sealings.Add(new SealingFact("e" + Digits.Of(run.NextEvent++), run.Year, run.Keeper, run.FurnaceEngineer, levels, run.Apprentice, refused));
+        run.StoredForecast = forecast;
         return Finish(Phase.Sealing, Phase.Winter, "SealDoors");
     }
 
@@ -260,7 +269,8 @@ public sealed class Simulation
     {
         if (state is not State run)
         {
-            return new ForecastReadout(false, false, false, "", Array.Empty<HouseholdForecast>(), Array.Empty<WarningReadout>());
+            return new ForecastReadout(false, false, false, "", Array.Empty<HouseholdForecast>(), Array.Empty<WarningReadout>(),
+                "", Array.Empty<ComplianceReadout>());
         }
         return run.StoredForecast is ForecastFact kept
             ? Describe.Forecast(run, text, kept, stored: true)
@@ -279,6 +289,14 @@ public sealed class Simulation
         return new WinterReportReadout(true, run.Year, line, run.Harms.Select(harm => Describe.Harm(run, text, harm)).ToList(),
             run.Residents.Where(resident => !run.Harms.Exists(harm => harm.Resident == resident.Id)).Select(resident => resident.Id).ToList());
     }
+
+    /// <summary>
+    /// The Chronicle: every year whose Reckoning has closed, oldest first, each entry with the residents involved.
+    /// It is written from what the run recorded and holds nothing of its own.
+    /// </summary>
+    public ChronicleReadout Chronicle() => state is not State run
+        ? new ChronicleReadout(text.Line("chronicle.empty"), Array.Empty<ChronicleYear>())
+        : History.Chronicle(run, text);
 
     /// <summary>The replay record: enough to run this run again exactly.</summary>
     public RunRecord RunRecord() => state is not State run

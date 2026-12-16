@@ -61,43 +61,68 @@ internal static class Bonds
         }
 
         string sealing = state.Sealings[^1].Event;
-        HouseholdState best = BestTreatedHousehold(state);
-        HouseholdState keepers = state.HomeOf(state.Resident(state.Keeper)!);
-        Heat bestLevel = best.Fixed!.Value;
-        Heat keepersLevel = keepers.Fixed!.Value;
+        var levels = new List<Heat>(state.Households.Count);
+        foreach (HouseholdState home in state.Households) levels.Add(home.Fixed!.Value);
         foreach (HouseholdState home in state.Households)
         {
-            Heat level = home.Fixed!.Value;
+            List<SealingChange> changes = SealingChanges(state, home, levels);
             foreach (string member in home.Members)
             {
                 if (member == state.Keeper) continue;
-                Change(state, member, Comparison, BestTreated, sealing,
-                    Rules.LevelsAbove(level, bestLevel) * Rules.BestTreatedPoints, home.Id, level, best.Id, bestLevel, "");
-                Change(state, member, Comparison, KeepersOwn, sealing,
-                    Rules.LevelsAbove(level, keepersLevel) * Rules.KeepersOwnPoints, home.Id, level, keepers.Id, keepersLevel, "");
-                if (home.LastWinter is Heat last)
+                foreach (SealingChange change in changes)
                 {
-                    Heat expected = Rules.Expected(last);
-                    Change(state, member, Expectation, Expectation, sealing,
-                        Rules.LevelsAbove(level, expected) * Rules.ExpectationPoints, home.Id, level, "", expected, "");
+                    Change(state, member, change.Source, change.Kind, sealing, change.Amount, home.Id, home.Fixed, change.Other, change.OtherLevel, "");
                 }
             }
         }
     }
 
     /// <summary>
-    /// The household with the most heat. Of equal households one that is not the Keeper's is named, so that the two
-    /// comparisons name two households where they can, and then the lowest ID.
+    /// One thing a Sealing does to the loyalty of everyone in a household. For a comparison, <see cref="Other"/> is
+    /// the household compared with and <see cref="OtherLevel"/> its heat. For an expectation, <see cref="Other"/>
+    /// is empty and <see cref="OtherLevel"/> is the heat the household expected.
     /// </summary>
-    public static HouseholdState BestTreatedHousehold(State state)
+    public sealed record SealingChange(string Source, string Kind, int Amount, string Other, Heat? OtherLevel);
+
+    /// <summary>
+    /// What a set of heat levels, one for each household in order, does to the loyalty of one household's members:
+    /// the two comparisons and the gap from what they expected, in that order. A change of nothing is left out.
+    /// The winter records these for the sealed levels, and the forecast asks the same question of a draft, so the
+    /// two can never disagree.
+    /// </summary>
+    public static List<SealingChange> SealingChanges(State state, HouseholdState home, IReadOnlyList<Heat> levels)
+    {
+        Heat level = levels[state.Households.IndexOf(home)];
+        int best = BestTreatedAt(state, levels);
+        int keepers = state.Households.IndexOf(state.HomeOf(state.Resident(state.Keeper)!));
+        var changes = new List<SealingChange>(3);
+        void Add(string source, string kind, int amount, string other, Heat otherLevel)
+        {
+            if (amount != 0) changes.Add(new SealingChange(source, kind, amount, other, otherLevel));
+        }
+        Add(Comparison, BestTreated, Rules.LevelsAbove(level, levels[best]) * Rules.BestTreatedPoints, state.Households[best].Id, levels[best]);
+        Add(Comparison, KeepersOwn, Rules.LevelsAbove(level, levels[keepers]) * Rules.KeepersOwnPoints, state.Households[keepers].Id, levels[keepers]);
+        if (home.LastWinter is Heat last)
+        {
+            Heat expected = Rules.Expected(last);
+            Add(Expectation, Expectation, Rules.LevelsAbove(level, expected) * Rules.ExpectationPoints, "", expected);
+        }
+        return changes;
+    }
+
+    /// <summary>
+    /// Which household has the most heat under these levels, as its place in the list. Of equal households one that
+    /// is not the Keeper's is named, so that the two comparisons name two households where they can, and then the lowest ID.
+    /// </summary>
+    public static int BestTreatedAt(State state, IReadOnlyList<Heat> levels)
     {
         string keepers = state.Resident(state.Keeper)!.Household;
-        HouseholdState? best = null;
-        foreach (HouseholdState home in state.Households)
+        int best = 0;
+        for (int at = 1; at < levels.Count; at++)
         {
-            if (best is null || home.Fixed > best.Fixed || (home.Fixed == best.Fixed && best.Id == keepers)) best = home;
+            if (levels[at] > levels[best] || (levels[at] == levels[best] && state.Households[best].Id == keepers)) best = at;
         }
-        return best!;
+        return best;
     }
 
     /// <summary>

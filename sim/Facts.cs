@@ -13,10 +13,11 @@ internal sealed record CauseFact(string Kind, int Points);
 
 /// <summary>
 /// A warning the forecast showed. <see cref="Household"/> and <see cref="Resident"/> say whom it concerns and are
-/// empty when it concerns everyone. The last three fields are what its sentence needs.
+/// empty when it concerns everyone. The last four fields are what its sentence needs. <see cref="Refuser"/> is the
+/// resident drafted for the apprentice place who would refuse it, and is empty when the place was drafted empty.
 /// </summary>
 internal sealed record WarningFact(
-    string Kind, string Household, string Resident, int Age, IReadOnlyList<string> Frail, string Engineer);
+    string Kind, string Household, string Resident, int Age, IReadOnlyList<string> Frail, string Engineer, string Refuser);
 
 /// <summary>What the forecast expected for one resident.</summary>
 internal sealed record RiskFact(string Resident, int Risk, IReadOnlyList<CauseFact> Causes);
@@ -25,10 +26,27 @@ internal sealed record RiskFact(string Resident, int Risk, IReadOnlyList<CauseFa
 internal sealed record HouseholdForecastFact(
     string Household, Heat? Level, IReadOnlyList<RiskFact> Members, IReadOnlyList<WarningFact> Warnings);
 
-/// <summary>The forecast for one draft: the copy kept at the Sealing is one of these.</summary>
+/// <summary>
+/// How one resident would answer what a draft asks of them (docs/CONTRACT.md, "Compliance"). <see cref="Answer"/> is
+/// gladly, grudgingly or refuses. <see cref="Loyalty"/> is their loyalty as it stood, and <see cref="Outlook"/> is
+/// where it would stand once the doors were sealed on this draft. <see cref="Reason"/> names what weighs most.
+/// <see cref="Household"/> is their own and <see cref="Level"/> its drafted heat. For a comparison,
+/// <see cref="Other"/> is the household compared with and <see cref="OtherLevel"/> its heat. For an expectation,
+/// <see cref="OtherLevel"/> is what they expected. <see cref="Wanted"/> is the heat for their household that would
+/// change their answer, and is null when no heat would.
+/// </summary>
+internal sealed record ComplianceFact(
+    string Resident, string Order, string Answer, int Loyalty, int Outlook, string Reason,
+    string Household, Heat Level, string Other, Heat? OtherLevel, Heat? Wanted);
+
+/// <summary>
+/// The forecast for one draft: the copy kept at the Sealing is one of these. <see cref="Compliance"/> is empty
+/// until every household has a heat level.
+/// </summary>
 internal sealed record ForecastFact(
     bool Complete, bool ShortageUnavoidable, int Need, int Budget,
-    IReadOnlyList<HouseholdForecastFact> Households, IReadOnlyList<WarningFact> Warnings);
+    IReadOnlyList<HouseholdForecastFact> Households, IReadOnlyList<WarningFact> Warnings,
+    IReadOnlyList<ComplianceFact> Compliance);
 
 /// <summary>A decision of the player's that added to a harm.</summary>
 internal sealed record LinkFact(string Kind, string Household, string Level);
@@ -39,11 +57,17 @@ internal sealed record HarmFact(
     IReadOnlyList<CauseFact> Causes, IReadOnlyList<LinkFact> Links, string Avoidability,
     IReadOnlyList<WarningFact> Warnings);
 
+/// <summary>The heat one household was given at one Sealing.</summary>
+internal sealed record SealedHeat(string Household, Heat Level);
+
 /// <summary>
 /// The allocation fixed at one Sealing. It is the player's decision behind that winter's comparisons between
-/// households, so it is an event with an ID like any other.
+/// households, so it is an event with an ID like any other. It keeps who was Keeper and who was Furnace engineer,
+/// every household's heat, who held the apprentice place, and who was given the place and refused it, so that the
+/// Chronicle still says what was true in a later year.
 /// </summary>
-internal sealed record SealingFact(string Event, int Year);
+internal sealed record SealingFact(
+    string Event, int Year, string Keeper, string Engineer, IReadOnlyList<SealedHeat> Levels, string Apprentice, string Refused);
 
 /// <summary>
 /// One memory one resident holds of one event. <see cref="Victim"/> is whom the event befell. <see cref="About"/>

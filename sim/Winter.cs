@@ -47,7 +47,10 @@ internal static class Winter
     /// </summary>
     public static ForecastFact Forecast(State state)
     {
-        bool placeFilled = state.DraftApprentice != "";
+        // A resident drafted for the apprentice place who would refuse it leaves the place empty.
+        List<ComplianceFact> compliance = Compliance.Forecast(state);
+        string refuser = Compliance.Refuser(compliance);
+        bool placeFilled = state.DraftApprentice != "" && refuser == "";
         bool complete = true;
         var households = new List<HouseholdForecastFact>();
         foreach (HouseholdState household in state.Households)
@@ -71,10 +74,10 @@ internal static class Winter
                 frail.Add(id);
                 if (level == Heat.Adequate)
                 {
-                    warnings.Add(new WarningFact(FrailWithoutWarmPlace, household.Id, id, resident.Age, Nobody, ""));
+                    warnings.Add(new WarningFact(FrailWithoutWarmPlace, household.Id, id, resident.Age, Nobody, "", ""));
                 }
             }
-            if (level == Heat.Cold) warnings.Insert(0, new WarningFact(ColdHousehold, household.Id, "", 0, frail, ""));
+            if (level == Heat.Cold) warnings.Insert(0, new WarningFact(ColdHousehold, household.Id, "", 0, frail, "", ""));
             households.Add(new HouseholdForecastFact(household.Id, level, members, warnings));
         }
 
@@ -82,12 +85,12 @@ internal static class Winter
         var forEveryone = new List<WarningFact>();
         if (!placeFilled && state.AnyoneCanBeApprentice())
         {
-            forEveryone.Add(new WarningFact(NoApprentice, "", "", 0, Nobody, state.FurnaceEngineer));
+            forEveryone.Add(new WarningFact(NoApprentice, "", "", 0, Nobody, state.FurnaceEngineer, refuser));
         }
 
         ScenarioData scenario = state.Scenario;
         int need = scenario.CostAdequate * state.Households.Count;
-        return new ForecastFact(complete, scenario.HeatBudget < need, need, scenario.HeatBudget, households, forEveryone);
+        return new ForecastFact(complete, scenario.HeatBudget < need, need, scenario.HeatBudget, households, forEveryone, compliance);
     }
 
     /// <summary>
@@ -180,14 +183,14 @@ internal static class Winter
     }
 
     /// <summary>
-    /// Every allocation the Sealing would have accepted: a heat level for each household within the budget and the
-    /// warm places, with the apprentice place empty or, where somebody can hold it, filled. Who fills it does not
-    /// change anyone's risk, so one filled case stands for them all.
+    /// Every allocation the Sealing could have ended in: a heat level for each household within the budget and the
+    /// warm places, with the apprentice place empty or, where somebody who can hold it would take it under those
+    /// levels, filled. Who fills it does not change anyone's risk, so one filled case stands for them all.
     /// </summary>
     private static List<(Heat[] Levels, bool PlaceFilled)> AllowedAllocations(State state)
     {
         ScenarioData scenario = state.Scenario;
-        bool canFill = state.AnyoneCanBeApprentice();
+        List<ResidentState> candidates = state.Residents.Where(resident => state.ApprenticeBar(resident) == "").ToList();
         var allowed = new List<(Heat[] Levels, bool PlaceFilled)>();
         var levels = new Heat[state.Households.Count];
 
@@ -196,7 +199,7 @@ internal static class Winter
             if (at == levels.Length)
             {
                 allowed.Add(((Heat[])levels.Clone(), false));
-                if (canFill) allowed.Add(((Heat[])levels.Clone(), true));
+                if (candidates.Exists(candidate => !Compliance.RefusesPlace(state, candidate, levels))) allowed.Add(((Heat[])levels.Clone(), true));
                 return;
             }
             foreach (Heat level in Names.Levels)

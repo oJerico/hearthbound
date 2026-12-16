@@ -95,6 +95,7 @@ function render() {
             report: read('WinterReport'),
             agenda: read('Agenda'),
             ledger: read('Ledger'),
+            chronicle: read('Chronicle'),
             record: read('RunRecord'),
         };
         view.person = id => view.residents.find(resident => resident.id === id);
@@ -183,6 +184,11 @@ function sealing(view) {
             refusalFor('apprentice'),
             warnings(forecast.warnings)),
         el('section', { class: 'panel act' },
+            el('h3', { text: 'Who will comply' }),
+            el('p', { class: 'line', id: 'compliance-line', text: forecast.complianceLine }),
+            forecast.compliance.length
+                ? el('p', { class: 'hint', text: 'Each household above shows how its people will answer. Nobody refuses the winter\'s work. The apprentice place can be refused.' })
+                : null,
             refusalFor('seal'),
             el('button', { class: 'primary', id: 'seal', 'data-key': 'seal', text: 'Seal the doors', onclick: () => {
                 if (send('seal', 'SealDoors')) window.scrollTo(0, 0);
@@ -243,7 +249,19 @@ function member(view, person, forecast) {
         risk ? el('span', { class: 'risk' + (risk.risk === 0 ? ' none' : '') },
             el('span', { class: 'meter', 'aria-hidden': 'true' }, el('i', { style: 'width:' + risk.risk + '%' })),
             el('b', { text: risk.risk === 0 ? 'No risk' : 'Risk ' + risk.risk + ' in 100' }),
-            risk.causes.length ? el('small', { text: risk.causes.map(cause => cause.name + ' ' + cause.points).join(' · ') }) : null) : null);
+            risk.causes.length ? el('small', { text: risk.causes.map(cause => cause.name + ' ' + cause.points).join(' · ') }) : null) : null,
+        comply(view.forecast.compliance.find(one => one.resident === person.id)));
+}
+
+// How one resident will answer what the Sealing asks: the simulation's answer and line, then its reason and
+// the heat that would change it. A child and the Keeper are asked nothing, so they have none.
+function comply(answer) {
+    if (!answer) return null;
+    const why = answer.answer === 'gladly' ? answer.reasonLine : answer.reasonLine + ' ' + answer.demandLine;
+    return el('span', { class: 'comply answer-' + answer.answer, 'data-comply': answer.resident, 'data-answer': answer.answer },
+        el('b', { text: answer.answerName }),
+        el('span', { text: answer.line }),
+        el('small', { text: why }));
 }
 
 function warnings(list) {
@@ -305,6 +323,7 @@ function reckoning(view) {
 function yearEnd(view) {
     const { agenda, run } = view;
     return [
+        chroniclePanel(view),
         el('section', { class: 'panel meeting', id: 'reckoning' },
             el('h3', { text: 'The Reckoning of year ' + agenda.year }),
             el('p', { class: 'lead', id: 'agenda-line', text: agenda.line })),
@@ -356,6 +375,37 @@ function whatWasSealed(view) {
         el('section', { class: 'households' }, view.households.map(household => householdCard(view, household, false))),
         furnaceFacts(view),
     ];
+}
+
+// ---------------------------------------------------------------- the Chronicle
+
+// The year as the simulation wrote it down, entry by entry, each with the people involved. A name opens that
+// person's loyalty further down the page. The Keeper has no loyalty to open, so the Keeper's name is plain.
+function chroniclePanel(view) {
+    const { chronicle } = view;
+    return el('section', { class: 'panel chronicle', id: 'chronicle' },
+        el('h3', { text: 'The Chronicle' }),
+        chronicle.years.length ? null : el('p', { class: 'line', text: chronicle.line }),
+        chronicle.years.flatMap(year => [
+            el('p', { class: 'eyebrow', text: year.line }),
+            el('ol', { class: 'entries' }, year.entries.map((entry, at) => el('li', { 'data-entry': entry.kind },
+                el('p', { class: 'line', text: entry.line }),
+                entry.people.length ? el('p', { class: 'tags' }, entry.people.map(id => personLink(view, id, year.year + '-' + at))) : null))),
+        ]));
+}
+
+function personLink(view, id, where) {
+    const person = view.person(id);
+    if (person.loyalty === null) return el('em', { class: 'tag', text: person.name });
+    return el('button', {
+        class: 'tag person', 'data-person': id, 'data-key': 'entry-' + where + '-' + id, text: person.name,
+        onclick: () => {
+            unfolded.why[id] = true;
+            render();
+            const fold = document.querySelector('[data-why="' + id + '"]');
+            if (fold) fold.scrollIntoView({ block: 'start' });
+        },
+    });
 }
 
 // ---------------------------------------------------------------- the agenda and the ledger

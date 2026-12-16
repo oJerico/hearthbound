@@ -1,7 +1,8 @@
 """Check a Pages deployment or a local preview using Playwright and system Chromium.
 
 Plays the golden run from sim-tests/golden/bad-winter.run in the page, tap by tap, through the Sealing, the
-winter and the Reckoning, and checks that the page's own run record is the same text. The native tests replay the same file, so a pass here means
+winter and the Reckoning, reads who will comply before the doors are sealed and the Chronicle after the Reckoning
+closes, and checks that the page's own run record is the same text. The native tests replay the same file, so a pass here means
 the browser build and the native build agree to the checksum after every phase.
 """
 import os
@@ -18,6 +19,8 @@ lines = [line.split() for line in golden.split("\n")]
 seed = next(words[1] for words in lines if words[0] == "seed")
 commands = [words[1:] for words in lines if words[0] == "command"]
 AVOIDABILITY = {"unavoidable", "forced", "shifted", "avoidable"}
+COMPLIANCE = {"gladly", "grudgingly", "refuses"}
+ENTRIES = {"sealing", "apprentice", "harm", "quiet-winter", "demand", "quiet-reckoning"}
 
 
 def fits(page, where):
@@ -42,6 +45,38 @@ def tap(page, name, args):
         page.locator("#close").click()
     else:
         raise AssertionError(f"The golden run holds a command this check cannot tap: {name}")
+
+
+def read_compliance(page):
+    """With every household's heat set, each resident who is asked says how they will answer, and why."""
+    expect(page.locator("#compliance-line")).not_to_be_empty()
+    answers = page.locator("[data-comply]")
+    assert answers.count() > 0, "Nobody's compliance shows with every household's heat set"
+    for at in range(answers.count()):
+        answer = answers.nth(at)
+        who = answer.get_attribute("data-comply")
+        assert answer.get_attribute("data-answer") in COMPLIANCE, f"{who} gives an answer that is not one of the three"
+        for line in answer.locator("span, small").all():
+            assert line.inner_text().strip().endswith("."), f"The compliance of {who} has an unfinished line: {line.inner_text()}"
+    fits(page, "who will comply")
+    return answers.count()
+
+
+def read_chronicle(page):
+    """At the Turn of the year the Chronicle holds the year, and a name in it opens that resident's loyalty."""
+    entries = page.locator("#chronicle [data-entry]")
+    assert entries.count() >= 4, f"The Chronicle holds too little of the year: {entries.count()} entries"
+    for at in range(entries.count()):
+        entry = entries.nth(at)
+        assert entry.get_attribute("data-entry") in ENTRIES, "The Chronicle holds an entry of a kind this check does not know"
+        assert entry.locator("p.line").inner_text().strip().endswith("."), "A Chronicle entry has an unfinished line"
+    assert entries.first.get_attribute("data-entry") == "sealing", "The year in the Chronicle does not open with the Sealing"
+    link = page.locator("#chronicle [data-person]").first
+    who = link.get_attribute("data-person")
+    link.click()
+    expect(page.locator(f'[data-why="{who}"]')).to_have_attribute("open", "")
+    fits(page, "the Chronicle")
+    return entries.count()
 
 
 def read_report(page, phase):
@@ -125,7 +160,12 @@ with sync_playwright() as playwright:
         expect(page.locator("body")).to_have_attribute("data-phase", "sealing")
         fits(page, "the Sealing")
         items = 0
+        asked = 0
         for name, *args in commands:
+            if name == "SealDoors":
+                asked = read_compliance(page)
+                if os.getenv("SCREENSHOTS"):
+                    page.screenshot(path=f"build/browser-{width}-sealing.png", full_page=True)
             tap(page, name, args)
             fits(page, "after " + name)
             if name == "ResolveWinter":
@@ -139,6 +179,7 @@ with sync_playwright() as playwright:
         expect(page.locator("[data-answered]")).to_have_count(items)
         expect(page.locator("#replay .checks li")).to_have_count(3)
         people, moved = read_loyalty(page)
+        entries = read_chronicle(page)
         record = page.locator("#record").input_value().replace("\r", "").strip()
         assert record == golden, "The page's run record differs from the golden run:\n" + record
         if os.getenv("SCREENSHOTS"):
@@ -155,7 +196,15 @@ with sync_playwright() as playwright:
         fits(page, "a refused command")
         page.locator('[data-household="h2"][data-level="cold"]').click()
         page.locator('[data-household="h3"][data-level="adequate"]').click()
+
+        # Still offline: an apprentice whose household is left cold refuses the place, and the forecast says so first.
+        page.locator('[data-apprentice="r5"]').click()
+        expect(page.locator('[data-comply="r5"]')).to_have_attribute("data-answer", "refuses")
+        read_compliance(page)
+        if os.getenv("SCREENSHOTS"):
+            page.screenshot(path=f"build/browser-{width}-refusal.png", full_page=True)
         page.locator("#seal").click()
+        expect(page.locator(".furnace .fact").nth(1)).to_contain_text("Nobody")
         page.locator("#winter").click()
         read_report(page, "reckoning")
         read_loyalty(page)
@@ -179,8 +228,13 @@ with sync_playwright() as playwright:
         read_agenda(page)
         expect(page.locator("[data-promise]")).to_have_count(1)
         read_loyalty(page)
-        print(f"{width}px: build {build}, {revision[:7]}, golden run matched with {harms} harms explained, agenda items "
-              f"answered: {items}, {people} Why panels added up and {moved} loyalties moved, offline rerun with a promise passed")
+        read_chronicle(page)
+        expect(page.locator('#chronicle [data-entry="apprentice"]')).to_contain_text("refused it")
+        if os.getenv("SCREENSHOTS"):
+            page.screenshot(path=f"build/browser-{width}-refused-year.png", full_page=True)
+        print(f"{width}px: build {build}, {revision[:7]}, golden run matched with {asked} answers on who will comply, {harms} harms "
+              f"explained, agenda items answered: {items}, {people} Why panels added up and {moved} loyalties moved, "
+              f"{entries} Chronicle entries read, offline rerun with a refused apprentice place and a promise passed")
         page.close()
 
     # A static page or a JS fallback must not pass with the C# library missing.

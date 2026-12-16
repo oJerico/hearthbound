@@ -89,6 +89,12 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, summary:focus
 .risk small { color: var(--muted); flex-basis: 100% }
 .meter { width: 64px; height: 7px; border-radius: 4px; background: var(--night); border: 1px solid var(--rule); overflow: hidden }
 .meter i { display: block; height: 100%; background: currentColor }
+.comply { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 1px 8px; align-items: baseline; font-size: 14px; color: var(--soft) }
+.comply b { font-size: 12px; letter-spacing: .1em; text-transform: uppercase; font-weight: 650; color: var(--good) }
+.comply.answer-grudgingly b { color: var(--ember-soft) }
+.comply.answer-refuses b { color: var(--bad) }
+.comply.answer-refuses > span { color: var(--text); font-weight: 550 }
+.comply small { grid-column: 1 / -1; font-size: 13px; color: var(--muted) }
 .levels { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px }
 .level { display: grid; gap: 0; padding: 7px 4px; text-align: center }
 .level b { text-transform: capitalize; font-weight: 600 }
@@ -146,6 +152,16 @@ code { font: 13px monospace; color: var(--text) }
 .promises li { display: grid; gap: 4px; border-top: 1px solid var(--rule); padding-top: 10px }
 .tags { display: flex; flex-wrap: wrap; gap: 6px }
 .tags .tag { margin-left: 0 }
+
+/* The Chronicle: the year as it was written down, each entry with the people involved */
+.chronicle { display: grid; gap: 10px; border-left: 4px solid var(--cold) }
+.entries { display: grid; gap: 12px }
+.entries li { display: grid; gap: 6px; border-top: 1px solid var(--rule); padding-top: 10px }
+.entries .line { color: var(--text) }
+.chronicle .tags { align-items: center }
+.chronicle .tag { display: inline-flex; align-items: center; min-height: 34px; padding: 4px 12px; font-size: 13px }
+.person { background: var(--raised); color: var(--ember-soft); cursor: pointer }
+.person:hover { border-color: var(--ember-soft) }
 
 /* Loyalty after the winter: one fold for each resident, with the sum behind their loyalty inside */
 .loyalty { display: grid; gap: 8px }

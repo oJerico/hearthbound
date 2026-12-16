@@ -40,6 +40,27 @@ public static class BridgeTests
             Accepted(bridge.SetHeat(household, level), "SetHeat");
             Play.Accepted(sim.SetHeat(household, level), "SetHeat");
         }
+        // Compliance, with an apprentice who refuses: the page is sent the simulation's own answers and lines.
+        Accepted(bridge.AssignApprentice("r5"), "AssignApprentice");
+        Play.Accepted(sim.AssignApprentice("r5"), "AssignApprentice");
+        ForecastReadout drafted = sim.Forecast();
+        using (JsonDocument forecast = JsonDocument.Parse(bridge.Forecast()))
+        {
+            Check.Same(drafted.ComplianceLine, forecast.RootElement.GetProperty("complianceLine").GetString(), "the compliance summary");
+            Check.Same(string.Join("|", drafted.Compliance.Select(one =>
+                    $"{one.Resident},{one.Order},{one.OrderName},{one.CanRefuse},{one.Answer},{one.AnswerName},{one.Loyalty},{one.Outlook},{one.Reason},{one.ReasonLine},"
+                    + $"{one.Demand},{one.DemandHousehold},{one.DemandLevel},{one.DemandLine},{one.Line}")),
+                string.Join("|", forecast.RootElement.GetProperty("compliance").EnumerateArray().Select(one =>
+                    $"{one.GetProperty("resident").GetString()},{one.GetProperty("order").GetString()},{one.GetProperty("orderName").GetString()},{one.GetProperty("canRefuse").GetBoolean()},"
+                    + $"{one.GetProperty("answer").GetString()},{one.GetProperty("answerName").GetString()},{one.GetProperty("loyalty").GetInt32()},{one.GetProperty("outlook").GetInt32()},"
+                    + $"{one.GetProperty("reason").GetString()},{one.GetProperty("reasonLine").GetString()},{one.GetProperty("demand").GetString()},{one.GetProperty("demandHousehold").GetString()},"
+                    + $"{one.GetProperty("demandLevel").GetString()},{one.GetProperty("demandLine").GetString()},{one.GetProperty("line").GetString()}")),
+                "every resident's compliance");
+            Check.That(drafted.Compliance.Any(one => one.Answer == "refuses"), "the draft compared here has a refusal in it");
+        }
+        Accepted(bridge.AssignApprentice("none"), "AssignApprentice");
+        Play.Accepted(sim.AssignApprentice("none"), "AssignApprentice");
+
         Accepted(bridge.SealDoors(), "SealDoors");
         Accepted(bridge.ResolveWinter(), "ResolveWinter");
         Play.Accepted(sim.SealDoors(), "SealDoors");
@@ -117,6 +138,20 @@ public static class BridgeTests
         Check.Same("turn-of-year", closed.RootElement.GetProperty("phase").GetString(), "the phase after the Reckoning");
         Check.That(closed.RootElement.GetProperty("complete").GetBoolean(), "and the scenario is complete");
         Check.Same(sim.RunRecord().ToText(), JsonDocument.Parse(bridge.RunRecord()).RootElement.GetProperty("text").GetString(), "the record after the Reckoning");
+
+        // The Chronicle: the page is sent the simulation's own entries and the people each involves.
+        ChronicleReadout expectedChronicle = sim.Chronicle();
+        using JsonDocument chronicle = JsonDocument.Parse(bridge.Chronicle());
+        Check.Same(expectedChronicle.Line, chronicle.RootElement.GetProperty("line").GetString(), "the Chronicle's line");
+        Check.Same(string.Join("|", expectedChronicle.Years.Select(year => $"{year.Year},{year.Keeper},{year.Line}:"
+                + string.Join(";", year.Entries.Select(entry => $"{entry.Year},{entry.Kind},{entry.Event},{entry.Item},{string.Join("+", entry.People)},{entry.Line}")))),
+            string.Join("|", chronicle.RootElement.GetProperty("years").EnumerateArray().Select(year =>
+                $"{year.GetProperty("year").GetInt32()},{year.GetProperty("keeper").GetString()},{year.GetProperty("line").GetString()}:"
+                + string.Join(";", year.GetProperty("entries").EnumerateArray().Select(entry =>
+                    $"{entry.GetProperty("year").GetInt32()},{entry.GetProperty("kind").GetString()},{entry.GetProperty("event").GetString()},{entry.GetProperty("item").GetString()},"
+                    + $"{string.Join("+", entry.GetProperty("people").EnumerateArray().Select(one => one.GetString()))},{entry.GetProperty("line").GetString()}")))),
+            "every year and every entry");
+        Check.That(expectedChronicle.Years.Count == 1 && expectedChronicle.Years[0].Entries.Count >= 4, "the year compared here has entries to compare");
     }
 
     private static void SameAgendaAndLedger(Bridge bridge, Simulation sim, string when)
@@ -197,7 +232,7 @@ public static class BridgeTests
         {
             ("Scenarios", bridge.Scenarios), ("Run", bridge.Run), ("Settlement", bridge.Settlement), ("Households", bridge.Households),
             ("Residents", bridge.Residents), ("Forecast", bridge.Forecast), ("WinterReport", bridge.WinterReport), ("RunRecord", bridge.RunRecord),
-            ("Agenda", bridge.Agenda), ("Ledger", bridge.Ledger),
+            ("Agenda", bridge.Agenda), ("Ledger", bridge.Ledger), ("Chronicle", bridge.Chronicle),
             ("Why of a resident", () => bridge.Why("r5")), ("Why of the Keeper", () => bridge.Why("r1")), ("Why of nobody", () => bridge.Why("r0")),
             ("Memories of a resident", () => bridge.Memories("r5")), ("Memories of nobody", () => bridge.Memories("r0")),
         };

@@ -195,6 +195,29 @@ public sealed class Bridge
         }
         json.WriteEndArray();
         Warnings(json, forecast.Warnings);
+        json.WriteString("complianceLine", forecast.ComplianceLine);
+        json.WriteStartArray("compliance");
+        foreach (ComplianceReadout one in forecast.Compliance)
+        {
+            json.WriteStartObject();
+            json.WriteString("resident", one.Resident);
+            json.WriteString("order", one.Order);
+            json.WriteString("orderName", one.OrderName);
+            json.WriteBoolean("canRefuse", one.CanRefuse);
+            json.WriteString("answer", one.Answer);
+            json.WriteString("answerName", one.AnswerName);
+            json.WriteNumber("loyalty", one.Loyalty);
+            json.WriteNumber("outlook", one.Outlook);
+            json.WriteString("reason", one.Reason);
+            json.WriteString("reasonLine", one.ReasonLine);
+            json.WriteString("demand", one.Demand);
+            json.WriteString("demandHousehold", one.DemandHousehold);
+            json.WriteString("demandLevel", one.DemandLevel);
+            json.WriteString("demandLine", one.DemandLine);
+            json.WriteString("line", one.Line);
+            json.WriteEndObject();
+        }
+        json.WriteEndArray();
         json.WriteEndObject();
     });
 
@@ -236,6 +259,38 @@ public sealed class Bridge
         Promises(json, "promises", ledger.Promises);
         Promises(json, "due", ledger.Due);
         Promises(json, "pending", ledger.Pending);
+        json.WriteEndObject();
+    });
+
+    /// <summary>The Chronicle: each closed year with its entries, and the residents each entry involves.</summary>
+    public string Chronicle() => Json(json =>
+    {
+        ChronicleReadout chronicle = sim.Chronicle();
+        json.WriteStartObject();
+        json.WriteString("line", chronicle.Line);
+        json.WriteStartArray("years");
+        foreach (ChronicleYear year in chronicle.Years)
+        {
+            json.WriteStartObject();
+            json.WriteNumber("year", year.Year);
+            json.WriteString("keeper", year.Keeper);
+            json.WriteString("line", year.Line);
+            json.WriteStartArray("entries");
+            foreach (ChronicleEntry entry in year.Entries)
+            {
+                json.WriteStartObject();
+                json.WriteNumber("year", entry.Year);
+                json.WriteString("kind", entry.Kind);
+                json.WriteString("event", entry.Event);
+                json.WriteString("item", entry.Item);
+                Words(json, "people", entry.People);
+                json.WriteString("line", entry.Line);
+                json.WriteEndObject();
+            }
+            json.WriteEndArray();
+            json.WriteEndObject();
+        }
+        json.WriteEndArray();
         json.WriteEndObject();
     });
 

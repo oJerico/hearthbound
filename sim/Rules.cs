@@ -7,7 +7,7 @@ namespace InheritTheWinter.Sim;
 internal static class Rules
 {
     /// <summary>Goes up with every change that can alter an outcome.</summary>
-    public const string Version = "3";
+    public const string Version = "4";
 
     /// <summary>A resident this young or younger is frail.</summary>
     public const int FrailChildAge = 5;
@@ -109,6 +109,17 @@ internal static class Rules
 
     /// <summary>The heat a household asks for after a winter that harmed it: one level above what it was given.</summary>
     public static Heat LevelAbove(Heat level) => level == Heat.Cold ? Heat.Adequate : Heat.Warm;
+
+    // ---------------------------------------------------------------- compliance
+
+    /// <summary>The youngest age at which a Sealing asks a resident for the winter's work.</summary>
+    public const int WorkingAge = 14;
+
+    /// <summary>A resident whose loyalty would stand at this or above does what is asked gladly.</summary>
+    public const int GladLoyalty = 50;
+
+    /// <summary>A resident whose loyalty would stand below this refuses an order that can be refused.</summary>
+    public const int RefusalLoyalty = 40;
 
     /// <summary>
     /// What a memory adds to its holder's loyalty now: its type's loyalty in proportion to its strength, with any

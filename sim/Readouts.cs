@@ -57,12 +57,29 @@ public sealed record HouseholdForecast(
     IReadOnlyList<ResidentRisk> Members, IReadOnlyList<WarningReadout> Warnings);
 
 /// <summary>
+/// How one resident would answer what the draft asks of them. <see cref="Order"/> is <c>winter-work</c>, the
+/// survival minimum that nobody refuses, or <c>apprentice-place</c>, which <see cref="CanRefuse"/> marks as an order
+/// a resident can refuse. <see cref="Answer"/> is <c>gladly</c>, <c>grudgingly</c> or <c>refuses</c>.
+/// <see cref="Loyalty"/> is their loyalty now, and <see cref="Outlook"/> is where it would stand once the doors
+/// were sealed on this draft, before anyone knows the winter's harms. <see cref="Reason"/> is <c>loyal</c>,
+/// <c>best-treated</c>, <c>keepers-own</c>, <c>expectation</c> or <c>standing</c>. <see cref="Demand"/> is
+/// <c>heat</c> when <see cref="DemandLevel"/> for <see cref="DemandHousehold"/> would change the answer, and is
+/// empty when the resident is glad or no heat would change it.
+/// </summary>
+public sealed record ComplianceReadout(
+    string Resident, string Order, string OrderName, bool CanRefuse, string Answer, string AnswerName,
+    int Loyalty, int Outlook, string Reason, string ReasonLine,
+    string Demand, string DemandHousehold, string DemandLevel, string DemandLine, string Line);
+
+/// <summary>
 /// The forecast for the current draft, or the stored copy once the doors are sealed. It uses no dice:
-/// it shows each resident's risk, never who will be harmed.
+/// it shows each resident's risk, never who will be harmed. <see cref="Compliance"/> has one entry for each
+/// resident the Sealing asks something of, in ID order, and is empty until every household has a heat level.
 /// </summary>
 public sealed record ForecastReadout(
     bool Stored, bool Complete, bool ShortageUnavoidable, string ShortageLine,
-    IReadOnlyList<HouseholdForecast> Households, IReadOnlyList<WarningReadout> Warnings);
+    IReadOnlyList<HouseholdForecast> Households, IReadOnlyList<WarningReadout> Warnings,
+    string ComplianceLine, IReadOnlyList<ComplianceReadout> Compliance);
 
 /// <summary>A decision of the player's that added to a harm: a household's heat level, or the empty apprentice place.</summary>
 public sealed record DecisionLink(string Kind, string Household, string Level, string Line);
@@ -156,6 +173,23 @@ public sealed record PromiseReadout(
 public sealed record LedgerReadout(
     string Line, string DueLine, IReadOnlyList<PromiseReadout> Promises,
     IReadOnlyList<PromiseReadout> Due, IReadOnlyList<PromiseReadout> Pending);
+
+/// <summary>
+/// One entry in the Chronicle. <see cref="Kind"/> is <c>sealing</c>, <c>apprentice</c>, <c>harm</c>,
+/// <c>quiet-winter</c>, <c>demand</c> or <c>quiet-reckoning</c>. <see cref="Event"/> is the event behind it, where
+/// there is one, and <see cref="Item"/> the agenda item. <see cref="People"/> are the residents involved, each
+/// once, in the order the entry names them.
+/// </summary>
+public sealed record ChronicleEntry(int Year, string Kind, string Event, string Item, IReadOnlyList<string> People, string Line);
+
+/// <summary>One year of the Chronicle, with who was Keeper at its Sealing.</summary>
+public sealed record ChronicleYear(int Year, string Keeper, string Line, IReadOnlyList<ChronicleEntry> Entries);
+
+/// <summary>
+/// The Chronicle: the settlement's history, written by the simulation from what it recorded. A year is written
+/// into it at the Turn of the year, when its Reckoning has closed, and the years come oldest first.
+/// </summary>
+public sealed record ChronicleReadout(string Line, IReadOnlyList<ChronicleYear> Years);
 
 /// <summary>One accepted command, as the replay record keeps it.</summary>
 public sealed record LoggedCommand(string Name, IReadOnlyList<string> Arguments);

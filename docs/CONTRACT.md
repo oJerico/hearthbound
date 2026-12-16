@@ -23,7 +23,7 @@ Every client uses the simulation only through what this page lists: commands tha
 | `SetHeat(household, level)` | Sealing | Drafts a household's winter heat: cold, adequate or warm. The check releases that household's current draft first, so a warm household can be changed. Setting the level it already has is accepted and changes nothing. | The heat budget would be exceeded, or no warm place is left | 1 |
 | `AssignApprentice(resident or none)` | Sealing | Drafts who trains under the Furnace engineer | The resident cannot hold the place: they are under 14, or they are the Keeper or the Furnace engineer | 1 |
 | `Appoint(post, resident)` | Sealing | Drafts who holds a post | The resident cannot hold the post | 3 |
-| `SealDoors()` | Sealing | Fixes the allocations, records the Sealing as an event, stores a copy of the forecast and moves to Winter | A household has no heat level | 1 |
+| `SealDoors()` | Sealing | Fixes the allocations, records the Sealing as an event, stores a copy of the forecast and moves to Winter. A resident drafted for the apprentice place who would refuse it, as the forecast shows, does not take it, and the place stays empty. | A household has no heat level | 1, refusals in 2 |
 | `ResolveWinter()` | Winter | Runs the winter in one step, records every harm with its causes, records the memories and loyalty changes the winter leaves, settles the due promises that winter or the Sealing can fulfil, builds the agenda and moves to the Reckoning | Never | 1 |
 | `AnswerItem(item, answer)` | Reckoning | Grants, promises or refuses an agenda item that has a slot. An answer is final. A promise goes into the ledger at once. A grant is a commitment the next Sealing is held to. | The item is unknown, has no slot or is already answered, the answer is not one of the three, or the grant cannot be met next winter together with what is already granted | 2 |
 | `TableProposal(kind, target)` | Reckoning | Puts the Keeper's own proposal on the agenda | No slot is free | 3 |
@@ -43,7 +43,7 @@ Every command is also rejected in the wrong phase, and when it names a household
 | `Settlement` | Heat budget and heat used, the cost of each heat level, the number of warm places and how many are taken, the drafted or fixed allocation, the Furnace engineer, the apprentice, and which residents can hold the apprentice place | 1 |
 | `Households` | Members, drafted heat level and last winter's level | 1 |
 | `Residents` | Name, age, household, post, traits, values, loyalty to the Keeper and whether the resident is frail. The Keeper has no loyalty figure. Ambition from Part 3. | 1 |
-| `Forecast` | For the current draft: each household's expected outcome and warnings, each member's risk with its causes, the warnings that concern everyone, and whether a shortage is unavoidable. From Part 2, each resident's compliance with its reason and demand. After `SealDoors`, the stored copy. | 1 |
+| `Forecast` | For the current draft: each household's expected outcome and warnings, each member's risk with its causes, the warnings that concern everyone, and whether a shortage is unavoidable. From Part 2, a summary line and each asked resident's compliance: the order, whether it can be refused, the answer, their loyalty now and where it would stand, the reason and the demand, each with a finished line. After `SealDoors`, the stored copy. | 1, compliance in 2 |
 | `WinterReport` | A summary line, every harm with its cause record, and the residents who came through unharmed | 1 |
 | `Ledger` | Every promise record, a summary of which promises came due and whether each was kept or broken, and the promises still pending in this meeting. None of these takes an agenda slot. | 2 |
 | `Agenda` | Up to three items in slot order, each with speaker, backers and why each backs, demand, the harms behind it, its finished line, why it has its slot and the answer it was given. Also the eligible demands that got no slot, and thanks and milestones. Before the winter has passed it says the agenda is not set. | 2, proposals and thanks in 3 |
@@ -52,7 +52,7 @@ Every command is also rejected in the wrong phase, and when it names a household
 | `Dials(resident)` | Affection, Trust and Respect toward each other resident | 2 |
 | `VoteResult` | Each voter's choice with reasons and amounts, and the outcome | 3 for admission, 4 for leadership |
 | `Succession` | Old Keeper, new Keeper, the mandate, and which promises moved with the office | 4 |
-| `Chronicle` | Entries by year with the people involved | 2 |
+| `Chronicle` | A summary line and every year whose Reckoning has closed, oldest first. Each year has its Keeper and its entries in order, and each entry has its kind, the event and the agenda item behind it where there is one, the residents involved and a finished line. | 2 |
 | `RunRecord` | The replay record described below | 1 |
 
 ## The forecast
@@ -60,9 +60,10 @@ Every command is also rejected in the wrong phase, and when it names a household
 The forecast shows the risk each choice carries and never draws a random number.
 
 - **Household outcome.** One of `not-set`, `safe`, `at-risk` and `in-danger`. A household is in danger when its highest member risk reaches 30 in 100.
-- **Member risk.** Each member's risk from 0 to 100 with the causes that add up to it, the same causes a harm record carries.
-- **Warnings.** A warning names a risk that a choice at the Sealing could still remove. Step 0 has three kinds. `cold-household`: the household is drafted cold. `frail-without-warm-place`: a frail resident's household has adequate heat, which still leaves a risk that a warm place would remove. `no-apprentice`: the apprentice place is empty while somebody could hold it. The first two belong to a household. The third concerns everyone.
+- **Member risk.** Each member's risk from 0 to 100 with the causes that add up to it, the same causes a harm record carries. When the resident drafted for the apprentice place would refuse it, the risk is worked out with the place empty.
+- **Warnings.** A warning names a risk that a choice at the Sealing could still remove. Step 0 has three kinds. `cold-household`: the household is drafted cold. `frail-without-warm-place`: a frail resident's household has adequate heat, which still leaves a risk that a warm place would remove. `no-apprentice`: the apprentice place will stand empty while somebody could hold it, either because nobody is drafted for it or because the resident drafted would refuse it. Its line names the refusal. The first two belong to a household. The third concerns everyone.
 - **Shortage.** A shortage is unavoidable when the heat budget cannot keep every household at adequate heat.
+- **Compliance.** Who will do what the Sealing asks, and how. See Compliance.
 
 ## Recorded causes
 
@@ -75,11 +76,11 @@ A harm record holds the event ID, the resident, the kind of harm and its length 
 A resident's risk for the winter is the sum of the points their causes add, from 0 to 100. `ResolveWinter` makes one draw from 1 to 100 for each resident, in ID order, and the resident is harmed when the draw is at or below the risk. A harm lasts 5 days plus one day for every point the draw fell below the risk. The kind of harm follows the cause that added the most points: `frostbite` for heat, `smoke-sickness` for a Furnace fault and `winter-fever` for frailty, with a tie going to the earlier in that order. A resident is frail at 5 or younger and at 65 or older. The numbers live in `sim/Rules.cs`, and the rules version goes up when any of them changes.
 
 - **Causes.** Each has a kind and the risk points it added in the simulation's own calculation. The kinds in Step 0 are `insufficient-heat`, `frailty` and `furnace-fault`. The record also holds the draw that decided the outcome. No share or percentage is shown that the simulation did not compute.
-- **Decision links.** The player decisions that contributed. `heat-level`: the household's heat level, when insufficient heat added points. `empty-apprentice-place`: the empty apprentice place, when a Furnace fault added points and the stored forecast warned about it. A harm can have none.
+- **Decision links.** The player decisions that contributed. `heat-level`: the household's heat level, when insufficient heat added points. `empty-apprentice-place`: the apprentice place stood empty, when a Furnace fault added points and the stored forecast warned about it. The place is empty when nobody was given it and when the resident given it refused, and the link's line says which. A harm can have none.
 - **Avoidability.** One of four values. `avoidable`: another allowed allocation would have prevented it without making any other household go cold. `shifted`: it could only have been prevented by making another household go cold. `forced`: a decision contributed, but no allowed choice would have prevented it. `unavoidable`: no decision contributed.
 - **Warnings.** The warning the stored forecast showed for each decision link.
 
-Avoidability is worked out by replaying the winter under every other allowed allocation with the same draws. An allowed allocation is any set of heat levels that fits the heat budget and the warm places, with any resident who can hold the apprentice place, or nobody. "Another household going cold" means a household that is cold in the other allocation and was not cold in the sealed one. Each resident's draw depends only on the seed, the year and the resident, so the replays match and the live simulation does not advance.
+Avoidability is worked out by replaying the winter under every other allowed allocation with the same draws. An allowed allocation is any set of heat levels that fits the heat budget and the warm places, with the apprentice place empty or, where some resident who can hold it would take it under those heat levels, filled. A plan the Sealing could not have ended in is never counted as an alternative. "Another household going cold" means a household that is cold in the other allocation and was not cold in the sealed one. Each resident's draw depends only on the seed, the year and the resident, so the replays match and the live simulation does not advance.
 
 A grievance can only come from a harm with at least one decision link. A `shifted` harm gives a grievance about who bore it, not about the cold itself. A `forced` harm gives none about the choice. An empty apprentice place counts as a decision link only if the stored forecast warned about it.
 
@@ -151,7 +152,32 @@ Each voter's record holds the choice and its reasons with amounts: loyalty from 
 
 ### Compliance
 
-For each resident the forecast records gladly, grudgingly or refuses, the reason, and the demand that would change it.
+For each resident the Sealing asks something of, the forecast records gladly, grudgingly or refuses, the reason, and the demand that would change it. Compliance uses no dice.
+
+- **Who is asked.** Every resident of 14 or older except the Keeper, who gives the orders. The list comes in ID order and is empty until every household has a heat level, because the comparisons between households need them all.
+- **What is asked.** The order is `apprentice-place` for the resident drafted for the apprentice place and `winter-work` for everyone else. The winter's work is the survival minimum, and nobody refuses it. The apprentice place is training, and it can be refused. It is the only order in Step 0 that can be.
+- **The outlook.** A resident answers from where their loyalty would stand once the doors were sealed on the draft. That is their loyalty now with what the draft's heat would do to it: the `best-treated` and `keepers-own` comparisons and the `expectation`, by the same rule `ResolveWinter` records them under, kept within 0 to 100. The winter's harms are left out, because nobody knows them before the winter. So the outlook is exactly the loyalty the resident has when the winter has run, before any memory of a harm is counted.
+- **The answer.** `gladly` at an outlook of 50 or more. `refuses` below 40, for an order that can be refused. `grudgingly` otherwise.
+- **The reason.** `loyal` for a resident who is glad. Otherwise the kind of the change that takes the most from them, and `standing` when the draft takes nothing and they were unwilling before it. When the Keeper's own household is also the best treated, the two comparisons take the same and `keepers-own` is named.
+- **The demand.** For a resident who is not glad: the least heat for their own household, above what the draft gives it and with every other household as drafted, at which their answer would be a better one. A level no Sealing could give that household alone is passed over. The demand is `heat` with the household and the level, and is empty when no heat would change the answer. Meeting it may take heat from another household, which is the Keeper's problem to solve.
+- **What a refusal does.** `SealDoors` applies the answer the forecast showed. A resident who refuses the apprentice place does not take it, the place stays empty for the winter, and the Sealing records who refused. The stored forecast keeps every answer as it stood.
+- **What grudging compliance does.** Nothing yet. It tells the Keeper where loyalty will stand before the doors close.
+
+The numbers live in `sim/Rules.cs` and are a first tuning.
+
+### Chronicle
+
+The Chronicle is the settlement's history, written by the simulation from what the run recorded. It stores nothing of its own, so it cannot disagree with the other readouts. A year is written into it at the Turn of the year, when its Reckoning has closed.
+
+Each entry has a kind, the year, the event and the agenda item behind it where there is one, the residents involved and a finished line. A year's entries come in this order.
+
+- `sealing`: who sealed the doors, whether heat was short, and what each household was given. It names the Keeper.
+- `apprentice`: who trained at the Furnace, that nobody did, or who was given the place and refused it. It names the apprentice or the refuser, and the Furnace engineer.
+- `harm`: one for each harm, in the order they were recorded, with whether it could have been prevented. It names the resident it befell. A winter without harm has one `quiet-winter` entry instead.
+- `demand`: one for each demand brought to the Reckoning, in ID order, with the Keeper's answer, or that it found no slot and went unanswered. It names the speaker, the backers and the Keeper.
+- `quiet-reckoning`: when nobody brought a demand, with the number of years in a row without one.
+
+Each Sealing keeps who was Keeper and Furnace engineer, every household's heat, who held the apprentice place and who refused it, so that a year's entries still say what was true in a later year.
 
 ## Replay record
 
@@ -162,8 +188,8 @@ The record also holds the checksum after each finished phase, and it has a text 
 ```
 inherit-the-winter-run 1
 scenario bad-winter
-rules 3
-data a1d643650bff00fa
+rules 4
+data cb6b45de962e9f85
 seed 1
 command SetHeat h1 warm
 command SetHeat h2 cold
@@ -173,16 +199,16 @@ command SealDoors
 command ResolveWinter
 command AnswerItem a1 grant
 command CloseReckoning
-checksum 9 sealing d8c20a06a1c52d83
-checksum 9 winter 95fc3bef93d115ee
-checksum 9 reckoning ad99682a4bc2b455
+checksum 9 sealing 54534cd0836665ea
+checksum 9 winter 18126ebd48308f85
+checksum 9 reckoning 3321e78de54f6550
 ```
 
 That one is the golden run the tests and the page check both play, kept in `sim-tests/golden/bad-winter.run`.
 
 `Replay(record)` is the replay check. It runs the record's commands on a fresh simulation and compares the checksum after every phase with the record's, phase by phase. It never touches a run in progress. It refuses a record it cannot read and a record with a command the fresh simulation rejects.
 
-- After each phase the simulation computes a checksum over everything that can affect a later outcome: year and phase, current Keeper, residents, households, posts and the apprentice place, dials, memories, loyalty, drafted and fixed allocations, promises, agenda items and their answers, mandates, the position of each random stream, and the ID counters. Text made only for display is left out.
+- After each phase the simulation computes a checksum over everything that can affect a later outcome: year and phase, current Keeper, residents, households, posts and the apprentice place, dials, memories, loyalty, drafted and fixed allocations, each Sealing's record, the stored forecast's warnings and compliance, promises, agenda items and their answers, mandates, the position of each random stream, and the ID counters. Text made only for display is left out.
 - The state is written out as text in one fixed form, in ID order, with numbers in plain digits, and hashed with FNV-1a, 64 bits, over its UTF-8 bytes. The checksum is the result as 16 lowercase hexadecimal digits. The language's built-in hash codes are never used.
 - A record is refused if its rules version or data version differs from the simulation's. The rules version is a number kept in `sim/Rules.cs`. The data version is the same hash taken over every data file, in name order.
 - A draw is computed from the stream's name, the seed, the year and the resident: the text `winter/seed/year/resident` is hashed with FNV-1a, 64 bits, mixed with the finishing step of SplitMix64 and reduced to a whole number from 1 to 100. A stream's position is the number of draws it has given.
@@ -198,11 +224,11 @@ Part 1 builds five commands, eight readouts and the replay check.
 
 ## What Part 2 adds
 
-This list grows as Part 2 is built. Checkpoints 2 and 3 add two commands and four readouts.
+Part 2 adds two commands and five readouts, and gives the forecast its compliance.
 
 - Commands: `AnswerItem(item, answer)` and `CloseReckoning()`.
-- Readouts: `Why(resident)`, `Memories(resident)`, `Agenda` and `Ledger`. `Residents` shows each resident's loyalty as it stands, not as it started.
-- `SealDoors` records the Sealing as an event. `ResolveWinter` records memories and loyalty changes and builds the agenda.
+- Readouts: `Why(resident)`, `Memories(resident)`, `Agenda`, `Ledger` and `Chronicle`. `Residents` shows each resident's loyalty as it stands, not as it started. `Forecast` shows who will comply.
+- `SealDoors` records the Sealing as an event and applies a refusal of the apprentice place. `ResolveWinter` records memories and loyalty changes and builds the agenda.
 - `Run` says a one-year scenario is complete once the Reckoning is closed, and the record holds a third checksum, after the Reckoning.
 
 Part 2 leaves these parts of the Reckoning to later parts: settling a promise that has come due and what a kept or broken promise does to loyalty (Part 5), the Keeper's own proposals, thanks and milestones (Part 3), and holding the next Sealing to what was granted (Part 5, when there is a next Sealing).
@@ -250,13 +276,24 @@ Each of these was open or unstated in the agreed contract. Claude settled it whi
 | Granted adds 2 points and refused takes 4, for the speaker and each backer | Answers |
 | Who a promise is made to, who witnesses it, and that it binds the office | Promise |
 | A one-year scenario is complete when the Reckoning closes | What Part 2 adds |
+| Who is asked, what is asked, and that the apprentice place is the one order Step 0 lets a resident refuse | Compliance |
+| The outlook: loyalty now with what the draft's heat would do to it, by the rule the winter records | Compliance |
+| Gladly at 50 or more, refuses below 40 where the order can be refused, grudgingly otherwise | Compliance |
+| The reason, and the demand as the least heat for the resident's own household that would better the answer | Compliance |
+| A refused apprentice place stays empty, the forecast counts the Furnace's risk that way, and the Sealing records who refused | Compliance, Commands |
+| An apprentice counts as a way out of a harm only where somebody would have taken the place | Harm |
+| The `no-apprentice` warning and the `empty-apprentice-place` link each say when a refusal left the place empty | The forecast, Harm |
+| The Chronicle's six kinds of entry, their order and whom each names, and that a year is written when its Reckoning closes | Chronicle |
+| The Chronicle is worked out from the record and stores nothing, and each Sealing keeps what its entries need | Chronicle |
 
-Two questions are left for the Part 2 review.
+These questions are left for the Part 2 review.
 
 - Do a year's comparisons and expectation keep counting in later years, or fade? Step 0 has two years, so Part 5 needs the answer.
 - A grant is recorded as an answer on its item and nothing yet enforces it, because no scenario has a next Sealing. Part 5 must hold that Sealing to it, or the grant must be judged like a promise.
 - A promise changes nobody's loyalty when it is made. Should people believe a first promise for nothing, or should a Keeper's credibility discount it from the start?
-- `Dials(resident)` is marked Part 2 in the readout table and is in none of Part 2's four checkpoints.
+- `Dials(resident)` is marked Part 2 in the readout table and is in none of Part 2's four checkpoints. Nothing in Part 2 reads a dial. Claude recommends marking it Part 3, where votes first use them.
+- Grudging compliance changes nothing yet. Should it, in Step 0, or is showing where loyalty will stand enough?
+- A refusal is recorded on the Sealing and is not an event of its own. The architecture notes for Step 1 make it one. Step 0 has nothing that needs to cite it.
 
 ## Settled in review
 

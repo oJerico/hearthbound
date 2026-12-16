@@ -126,7 +126,7 @@ public static class ReckoningTests
         Play.Winter(sim, "adequate,adequate,adequate", "none");
         item = sim.Agenda().Items.Single();
         Check.Same("apprentice-place,,,2,the-choice,r5", $"{item.Demand},{item.Household},{item.Level},{item.DueYear},{item.Ground},{item.Speaker}", "a Furnace fault after a warning asks for the place to be filled");
-        Check.Same("Person5 speaks about the Furnace. Person5 came to harm this winter. The forecast warned that Person2 had no apprentice, and the place was left empty. "
+        Check.Same("Person5 speaks about the Furnace. Person5 came to harm this winter. The forecast warned that Person2 would have no apprentice, and the place stood empty. "
             + "Person5 asks that the apprentice place be filled by the Sealing of year 2.", item.Line, "what the speaker says");
         Check.Same("Asked for: the apprentice place at the Furnace filled by the Sealing of year 2.", item.DemandLine, "the demand's line");
 

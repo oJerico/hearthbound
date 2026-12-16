@@ -207,7 +207,13 @@ internal sealed class State
             {
                 foreach (WarningFact warning in household.Warnings) Line($"warned {warning.Kind} household={Dash(warning.Household)} resident={Dash(warning.Resident)}");
             }
-            foreach (WarningFact warning in forecast.Warnings) Line($"warned {warning.Kind} household={Dash(warning.Household)} resident={Dash(warning.Resident)}");
+            foreach (WarningFact warning in forecast.Warnings) Line($"warned {warning.Kind} household={Dash(warning.Household)} resident={Dash(warning.Resident)} refuser={Dash(warning.Refuser)}");
+            foreach (ComplianceFact one in forecast.Compliance)
+            {
+                Line($"complies {one.Resident} order={one.Order} answer={one.Answer} loyalty={Digits.Of(one.Loyalty)} outlook={Digits.Of(one.Outlook)}"
+                    + $" reason={one.Reason} household={one.Household} level={Names.Of(one.Level)} other={Dash(one.Other)}"
+                    + $" other-level={Dash(Names.Of(one.OtherLevel))} wanted={Dash(Names.Of(one.Wanted))}");
+            }
         }
         Line($"winter resolved={(WinterResolved ? "yes" : "no")}");
         foreach (HarmFact harm in Harms)
@@ -218,7 +224,12 @@ internal sealed class State
                 + $" avoidability={harm.Avoidability}"
                 + $" warned={Dash(string.Join(",", harm.Warnings.Select(warning => warning.Kind)))}");
         }
-        foreach (SealingFact sealing in Sealings) Line($"sealing {sealing.Event} year={Digits.Of(sealing.Year)}");
+        foreach (SealingFact sealing in Sealings)
+        {
+            Line($"sealing {sealing.Event} year={Digits.Of(sealing.Year)} keeper={sealing.Keeper} engineer={sealing.Engineer}"
+                + $" levels={string.Join(",", sealing.Levels.Select(one => one.Household + ":" + Names.Of(one.Level)))}"
+                + $" apprentice={Dash(sealing.Apprentice)} refused={Dash(sealing.Refused)}");
+        }
         foreach (MemoryFact memory in Memories)
         {
             Line($"memory {memory.Id} holder={memory.Holder} type={memory.Type} year={Digits.Of(memory.Year)} event={memory.Event}"

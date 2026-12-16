@@ -57,7 +57,45 @@ internal static class Describe
                 ("households", Digits.Of(forecast.Households.Count)), ("need", Digits.Of(forecast.Need)), ("budget", Digits.Of(forecast.Budget)))
             : text.Line("forecast.shortage.none");
         return new ForecastReadout(
-            stored, forecast.Complete, forecast.ShortageUnavoidable, shortageLine, households, Warnings(state, text, forecast.Warnings));
+            stored, forecast.Complete, forecast.ShortageUnavoidable, shortageLine, households, Warnings(state, text, forecast.Warnings),
+            ComplianceLine(text, forecast), forecast.Compliance.Select(one => Complies(state, text, one)).ToList());
+    }
+
+    private static string ComplianceLine(Templates text, ForecastFact forecast)
+    {
+        if (!forecast.Complete) return text.Line("compliance.pending");
+        int Count(string answer) => forecast.Compliance.Count(one => one.Answer == answer);
+        return text.Line("compliance.summary", ("asked", Digits.Of(forecast.Compliance.Count)), ("gladly", Digits.Of(Count(Compliance.Gladly))),
+            ("grudgingly", Digits.Of(Count(Compliance.Grudgingly))), ("refusing", Digits.Of(Count(Compliance.Refuses))));
+    }
+
+    private static ComplianceReadout Complies(State state, Templates text, ComplianceFact fact)
+    {
+        string name = state.Resident(fact.Resident)!.Name;
+        string household = HouseholdName(text, state.Household(fact.Household)!);
+        string level = text.Fill("level." + Names.Of(fact.Level));
+        string order = text.Fill("order." + fact.Order);
+
+        string reasonLine = fact.Reason switch
+        {
+            Compliance.Loyal => text.Line("compliance.reason.loyal", ("name", name), ("outlook", Digits.Of(fact.Outlook))),
+            Compliance.Standing => text.Line("compliance.reason.standing", ("name", name), ("loyalty", Digits.Of(fact.Loyalty)), ("outlook", Digits.Of(fact.Outlook))),
+            Bonds.Expectation => text.Line("compliance.reason.expectation", ("household", household), ("level", level),
+                ("expected", text.Fill("level.expected." + Names.Of(fact.OtherLevel))), ("outlook", Digits.Of(fact.Outlook))),
+            _ => text.Line("compliance.reason." + fact.Reason, ("household", household), ("level", level),
+                ("other", HouseholdName(text, state.Household(fact.Other)!)), ("otherLevel", text.Fill("level." + Names.Of(fact.OtherLevel))),
+                ("outlook", Digits.Of(fact.Outlook))),
+        };
+
+        string demandLine = fact.Answer == Compliance.Gladly ? ""
+            : fact.Wanted is Heat wanted
+                ? text.Line("compliance.demand.heat", ("wanted", text.Fill("level.asked." + Names.Of(wanted))), ("household", household))
+                : text.Line("compliance.demand.none", ("household", household));
+        string line = text.Line("compliance." + fact.Answer, ("name", name), ("order", order));
+        return new ComplianceReadout(
+            fact.Resident, fact.Order, Templates.Sentence(order), fact.Order == Compliance.ApprenticePlace,
+            fact.Answer, text.Fill("compliance.name." + fact.Answer), fact.Loyalty, fact.Outlook, fact.Reason, reasonLine,
+            fact.Wanted is null ? "" : Reckoning.HeatDemand, fact.Wanted is null ? "" : fact.Household, Names.Of(fact.Wanted), demandLine, line);
     }
 
     public static HarmReadout Harm(State state, Templates text, HarmFact harm)
@@ -65,10 +103,13 @@ internal static class Describe
         var links = new List<DecisionLink>();
         foreach (LinkFact link in harm.Links)
         {
+            // The place stood empty either because nobody was given it or because the resident given it refused.
+            string refuser = harm.Warnings.FirstOrDefault(warning => warning.Kind == Winter.NoApprentice)?.Refuser ?? "";
             string line = link.Kind == Winter.HeatLevelLink
                 ? text.Line("link." + link.Kind,
                     ("household", HouseholdName(text, state.Household(link.Household)!)), ("level", text.Fill("level." + link.Level)))
-                : text.Line("link." + link.Kind);
+                : refuser == "" ? text.Line("link." + link.Kind)
+                : text.Line("link." + link.Kind + ".refused", ("name", state.Resident(refuser)!.Name));
             links.Add(new DecisionLink(link.Kind, link.Household, link.Level, line));
         }
         return new HarmReadout(
@@ -280,7 +321,9 @@ internal static class Describe
                 return text.Line("warning." + Winter.FrailWithoutWarmPlace,
                     ("name", state.Resident(warning.Resident)!.Name), ("age", Digits.Of(warning.Age)));
             default:
-                return text.Line("warning." + Winter.NoApprentice, ("engineer", state.Resident(warning.Engineer)!.Name));
+                string engineer = state.Resident(warning.Engineer)!.Name;
+                return warning.Refuser == "" ? text.Line("warning." + Winter.NoApprentice, ("engineer", engineer))
+                    : text.Line("warning." + Winter.NoApprentice + ".refused", ("engineer", engineer), ("name", state.Resident(warning.Refuser)!.Name));
         }
     }
 }
