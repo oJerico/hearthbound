@@ -15,6 +15,14 @@ These rules apply to every assistant working in this repository: Claude, ChatGPT
 3. Tell the creative director which files you opened, as one short list.
 4. Say what you are about to build and wait for his go.
 
+## Before each new part or feature
+
+Even mid-session, search the latest `docs/LEARNED.md` on `main` **before planning, researching or building**. Use the part number where available, feature names, related terms and relevant tools. Read only matching sections and needed references. Reuse verified findings and avoid known dead ends. Research only gaps, changed conditions or claims that need fresh verification. Check proposals against current decisions.
+
+Include one line in the opening update and copy it into the PR or handoff for review.
+
+`LEARNED — terms searched → entry and how it affects the work, or no match`
+
 ## Claiming work
 
 Two assistants must never build at once.
@@ -54,13 +62,14 @@ Two assistants must never build at once.
 
 ## Reviewing
 
-The reviewer checks five things.
+The reviewer checks six things.
 
 1. The part matches `docs/DESIGN.md`.
 2. It adds nothing beyond its finish line.
 3. Every random draw comes from a seeded stream.
 4. New rules have tests.
 5. The simulation contains no Godot code.
+6. The PR or handoff shows the search terms and outcome. If missing, require the builder to run and report the search before approval.
 
 ## Builds sent for testing
 
