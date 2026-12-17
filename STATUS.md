@@ -47,7 +47,7 @@ No promise can come due inside a one-year test, and no grant can be carried out.
 
 Handoffs between Claude, ChatGPT and Codex are written in `HANDOFF.md` on `main`. `AGENTS.md` tells a fresh Codex session where to start.
 
-See [working rules](docs/RULES.md) and [Jerico's locked governance decisions](docs/LEARNED.md#1-jericos-governance-decision-for-step-0-onward).
+See [working rules](docs/RULES.md), which since 2026-12-17 ask for a search of `docs/LEARNED.md` before each new part or feature, and [Jerico's locked governance decisions](docs/LEARNED.md#1-jericos-governance-decision-for-step-0-onward).
 
 ## What waits on the creative director
 
