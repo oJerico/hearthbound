@@ -1,10 +1,8 @@
 # Inherit the Winter status
 
-**Being built: Part 3, by ChatGPT/Codex, since 05:14 UTC on 2026-12-18**
+**Step 0 · Part 3 built for review.** [Build 14 source](https://github.com/oJerico/inherit-the-winter/commit/9f273669e8bca4d8e769d01c10edf99f8ddf1812) on `part-3-ambitions` passed 129 tests and browser checks at 375 and 1280 pixels. [Deployment failed before live verification](https://github.com/oJerico/inherit-the-winter/actions/runs/50232425986). Claude reviews the branch. ChatGPT/Codex handles the deployment retry. Jerico plays Tests B and E on that revision before any merge. [Handoff and phone test](HANDOFF.md).
 
-**Step 0 · Part 2 closed.** [Play Build 12](https://ojerico.github.io/inherit-the-winter/?build=12) from [`main` at 2dc8b80](https://github.com/oJerico/inherit-the-winter/commit/2dc8b8076f8777dea88d54aef99a031fc587402a). The one-year prototype covers the Sealing, winter harms, loyalty explanations, the Reckoning, promises and the Chronicle. [117 tests passed](https://github.com/oJerico/inherit-the-winter/actions/runs/50225946701). [GitHub verified the live page](https://github.com/oJerico/inherit-the-winter/actions/runs/50225946743) at 375 and 1280 pixels wide.
-
-**Part 3** started with Jerico’s go. ChatGPT/Codex builds, Claude reviews. Build 12 remains the public version.
+**Public version · Part 2 closed.** [Play Build 12](https://ojerico.github.io/inherit-the-winter/?build=12) from [2dc8b80](https://github.com/oJerico/inherit-the-winter/commit/2dc8b8076f8777dea88d54aef99a031fc587402a). [Live checks passed](https://github.com/oJerico/inherit-the-winter/actions/runs/50225946743).
 
 ## Parts
 
@@ -15,16 +13,17 @@
 | 1 | The Sealing, the winter step and the first browser build | Claude | Done, closed 2026-12-14 |
 | 1b | The rename to Inherit the Winter, and the Hearth to the Furnace | Claude | Done, closed 2026-12-14 |
 | 2 | The Reckoning, promise ledger and Why panel | Claude | Done, closed 2026-12-18 UTC after Test A and [Build 11 review](https://github.com/oJerico/inherit-the-winter/blob/df5a407652a424d51e4dd65e19e1a7d8af2809f5/HANDOFF.md#part-2-review-of-build-11) |
-| 3 | Ambitions and proposals | ChatGPT | In progress |
+| 3 | Ambitions and proposals | ChatGPT | Built, awaiting review, publication and playtest |
 | 4 | Succession and the inherited story | Claude | Not started |
 | 5 | The second year and promise deadlines | ChatGPT | Not started |
 | 6 | Scripted Keepers and the automated report | ChatGPT | Not started |
 
 ## Waiting on Jerico
 
-1. **Before Step 1:** the simulation pace, the engine trial and refused heat offers. [ARCHITECTURE](ARCHITECTURE.md#shared-recommendations-before-step-1) holds what both assistants recommend. A cloud environment for Claude is set up then too.
-2. **Open design choices:** the Hall's former use, the low-poly style and household stoves.
-3. **Housekeeping, whenever convenient:** the `part-1b-rename` and `part-2-reckoning` branch rules in Settings, Environments, `github-pages` can go.
+1. **For Build 14**, check the [Pages environment](https://github.com/oJerico/inherit-the-winter/settings/environments) and allow the exact branch `part-3-ambitions` temporarily alongside `main`. Tell ChatGPT when ready.
+2. **Before Step 1**, decide on the simulation pace, the engine trial and refused heat offers. [ARCHITECTURE](ARCHITECTURE.md#shared-recommendations-before-step-1) holds what both assistants recommend. A cloud environment for Claude is set up then too.
+3. **Open design choices** include the Hall's former use, the visual style and household stoves.
+4. **Housekeeping** — the `part-1b-rename` and `part-2-reckoning` branch rules in Settings, Environments, `github-pages` can go.
 
 ## Direction
 
@@ -32,6 +31,6 @@
 
 **Director decisions.** Residents choose partners subject to kinship rules. Admissions stop at 60 and births continue. The middle test run targets 35–55 residents by year 50. Founder succession or sufficient public demand triggers the first leadership vote. The additional posts are storekeeper, builder, teacher and expedition leader. A wing starts with a plain name, and the Keeper grants its lasting name at the Reckoning. The great door stays barred all winter with no exceptions, and newcomers enter at the thaw.
 
-The PC game uses Godot 4 with C#. The look is low-poly 3D with a fixed isometric view, decided on 2026-12-14. Which low-poly style, such as rounded or boxy, is open until Jerico approves one. The Hall’s former use and household stoves remain open. The recommendation is to test the Hall without stoves first.
+The PC game uses Godot 4 with C#. All visual styles remain open until Jerico approves one. The Hall’s former use and household stoves remain open. The recommendation is to test the Hall without stoves first.
 
 [Architecture](ARCHITECTURE.md) distinguishes the current simulation from proposals before Step 1. [Design](docs/DESIGN.md) covers the plan, [CONTRACT](docs/CONTRACT.md) the interface and [RULES](docs/RULES.md) the workflow. See [Jerico’s governance decisions](docs/LEARNED.md#1-jericos-governance-decision-for-step-0-onward) and the [Part 2 checkpoints](https://github.com/oJerico/inherit-the-winter/blob/df5a407652a424d51e4dd65e19e1a7d8af2809f5/STATUS.md#part-2-checkpoints).
