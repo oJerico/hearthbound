@@ -20,7 +20,7 @@ seed = next(words[1] for words in lines if words[0] == "seed")
 commands = [words[1:] for words in lines if words[0] == "command"]
 AVOIDABILITY = {"unavoidable", "forced", "shifted", "avoidable"}
 COMPLIANCE = {"gladly", "grudgingly", "refuses"}
-ENTRIES = {"sealing", "apprentice", "harm", "quiet-winter", "demand", "quiet-reckoning"}
+ENTRIES = {"sealing", "apprentice", "harm", "quiet-winter", "demand", "quiet-reckoning", "admission"}
 
 
 def fits(page, where):
@@ -134,6 +134,58 @@ def read_loyalty(page):
     return folds.count(), moved
 
 
+def play_new_winters(page, width):
+    """Test the two wishes, a quiet close and the optional hearing with the same winter luck."""
+    for case in ("good-winter", "peaceful-year", "vote"):
+        scenario = "peaceful-year" if case == "vote" else case
+        page.locator(f'[data-scenario="{scenario}"]').click()
+        page.locator("#seed").fill("1")
+        page.locator("#begin").click()
+        expect(page.locator(".wish")).to_have_count(2)
+        for home in ("h1", "h2", "h3"):
+            tap(page, "SetHeat", [home, "adequate"])
+        fits(page, "the new Sealing")
+        tap(page, "SealDoors", [])
+        tap(page, "ResolveWinter", [])
+        assert read_report(page, "reckoning") == 0
+        expect(page.locator("#admission")).to_be_visible()
+        if case == "good-winter":
+            cards = page.locator("[data-item-card]")
+            expect(cards).to_have_count(2)
+            expect(cards.first).to_contain_text("Anton Brandt")
+            expect(cards.last).to_contain_text("Elias Lindqvist")
+            assert all("The harm behind it" not in card.inner_text() for card in cards.all())
+            if os.getenv("SCREENSHOTS"):
+                page.locator(".items").screenshot(path=f"build/browser-{width}-rivals.png")
+            cards.first.locator('[data-answer="grant"]').click()
+            cards.last.locator('[data-answer="grant"]').click()
+            expect(cards.last.locator('[role="alert"]')).to_be_visible()
+            cards.last.locator('[data-answer="promise"]').click()
+            expect(page.locator("[data-promise]")).to_have_count(1)
+        else:
+            expect(page.locator("[data-item-card]")).to_have_count(0)
+            if case == "vote":
+                page.locator("#pledge").click()
+                expect(page.locator("[data-promise]")).to_contain_text("Voss")
+                page.locator("#table").click()
+                page.locator("#close").click()
+                expect(page.locator(".act [role=alert]")).to_be_visible()
+                page.locator("#call-vote").click()
+                page.locator(".ballots summary").click()
+                expect(page.locator("[data-ballot]")).to_have_count(6)
+                expect(page.locator("#vote-result")).to_contain_text("tie")
+                if os.getenv("SCREENSHOTS"):
+                    page.locator("#admission").screenshot(path=f"build/browser-{width}-vote.png")
+        fits(page, case)
+        page.locator("#close").click()
+        assert read_report(page, "turn-of-year") == 0
+        fits(page, "after " + case)
+        kind = {"good-winter": "demand", "peaceful-year": "quiet-reckoning", "vote": "admission"}[case]
+        expect(page.locator(f'[data-entry="{kind}"]')).to_have_count(2 if case == "good-winter" else 1)
+        page.locator("#choose-winter").click()
+    print(f"{width}px: two rival requests, quiet close, promised hearing, six ballots and replay passed")
+
+
 with sync_playwright() as playwright:
     browser = playwright.chromium.launch(
         executable_path=shutil.which("chromium") or shutil.which("google-chrome")
@@ -154,6 +206,10 @@ with sync_playwright() as playwright:
         assert assemblies, "Simulation assembly did not load"
         fits(page, "start")
 
+        if os.getenv("SCREENSHOTS"):
+            page.screenshot(path=f"build/browser-{width}-start.png")
+        play_new_winters(page, width)
+        page.locator('[data-scenario="bad-winter"]').click()
         # The golden run, tapped in the page.
         page.locator("#seed").fill(seed)
         page.locator("#begin").click()
