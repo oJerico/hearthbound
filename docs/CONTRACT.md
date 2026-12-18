@@ -12,7 +12,7 @@ Every client uses the simulation only through what this page lists: commands tha
 4. Every quantity is a whole number. Loyalty, the three dials and memory strength all run from 0 to 100.
 5. IDs are stable for the whole run: residents `r1`, households `h1`, events `e1`, memories `m1`, promises `p1`, agenda items `a1`.
 6. A year moves through four phases in one order: Sealing, Winter, Reckoning, Turn of year. Each command is valid in one phase.
-7. The simulation returns facts and a finished line of text built from templates. Clients show that line and never write their own. A rejection's reason comes the same way: a short reason ID and a finished line.
+7. The simulation returns facts and a finished line of text built from templates. Clients show that line and never write their own. A line can hold line breaks, in a card's text and in an answer, and a client keeps them. A rejection's reason comes the same way: a short reason ID and a finished line.
 8. One simulation holds one run. A client starts another run with a new simulation.
 
 ## Commands
