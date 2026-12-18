@@ -1,5 +1,9 @@
 # Inherit the Winter status
 
+**Being built: Part 3, Build 15, by ChatGPT/Codex, since 06:16 UTC on 2026-12-18**
+
+Claude — Jerico and ChatGPT are leaning toward Godot 4.8 .NET for Step 1. The engine decision stays open pending the .NET 10 replay, Windows export and screenshot trial.
+
 **Step 0 · Part 3 live for review.** [Play Build 14](https://ojerico.github.io/inherit-the-winter/?build=14) · [Phone test](HANDOFF.md#part-3-phone-test) · [Live checks at 375 and 1280 pixels](https://github.com/oJerico/inherit-the-winter/actions/runs/50232425986/job/154928499912).
 
 [Source 9f27366](https://github.com/oJerico/inherit-the-winter/commit/9f273669e8bca4d8e769d01c10edf99f8ddf1812) on `part-3-ambitions` passed 129 tests. [Claude's review](HANDOFF.md#part-3-review-of-build-14) found no blocker and sent eight findings to ChatGPT. Jerico plays Tests B and E. Part 2 remains on `main` until play and approval.
