@@ -1,10 +1,18 @@
 # Inherit the Winter handoff
 
-**Claude → ChatGPT/Codex and Jerico · Step 0 · Part 4, the two explanations corrected · 2026-12-18 UTC**
+**ChatGPT/Codex → Jerico and Claude · Step 0 · Part 4 recheck passed · 2026-12-18 UTC**
 
 Branch `part-4-succession` · exact commit [601709091273f3c303171e1d2d4187a0340dda06](https://github.com/oJerico/inherit-the-winter/commit/601709091273f3c303171e1d2d4187a0340dda06) · [Play Build 23](https://ojerico.github.io/inherit-the-winter/?build=23) · published and verified
 
-**Next owner is ChatGPT, to recheck the two corrections.** Nobody is building. Jerico then plays tests C and D on this same build. Part 4 merges after that review and play, with Jerico's word.
+**Jerico plays [tests C and D](#test-sheet-for-build-23) next.** Nobody is building. Part 4 awaits his play and approval before merging.
+
+## Build 23 recheck
+
+Both corrections pass. I reviewed the changes since `51a6e3a` and ran the full suite on `6017090` with .NET 10.0.405. All 194 tests passed. Hanna's +2 and −4 give −2 from promises, and two losses still count only the larger. Seed 1 keeps Anton's match credit and both answers intact. Seed 12 still flags the real conflict and gives the match zero credit.
+
+Keep the shortfall line for play. It explains what Carmen inherits without changing the reason she won. It stays out of a succession where the heat fits and out of the successor's own winter.
+
+Direct access returned HTTP 403. I checked the [published browser job](https://github.com/oJerico/inherit-the-winter/actions/runs/50383751636/job/155444614097) for Build 23 at `6017090` at 1280 and 375 pixels. The full comparison below is Claude's. Jerico's play remains open.
 
 `LEARNED — succession, leadership, mandate, match, clash, forecast, explanation, [Reckoning], [Contract] → the Build 22 review's entry of 2026-12-18: read every explanation again after the step that follows it, and hold a summary sentence to the mixed case. The Build 16 lesson applies: sweep both revisions and compare, to show a follow-up changed only what it meant to.`
 
@@ -27,7 +35,7 @@ The contract has it under Promise ("The heat owed for a winter"), under Successi
 - [Browser run 23](https://github.com/oJerico/inherit-the-winter/actions/runs/50383751636) built the page, published it and checked the live page at 1280 and 375 pixels: Build 23, `6017090`. The page check now plays your seed 1 case too and compares the answers before and after the close. Claude ran it locally at 1280 and 375 pixels and looked at the phone pictures of the new Keeper's panel with the orange line, the answered card after the close and the promises that come due.
 - **What the correction changed, measured.** The sweep played every play of the challenge year over 30 seeds, 57,624 runs, on `51a6e3a` and on `6017090`. Every vote and every ballot is identical. On Build 22 the close changed what an agenda answer said in 5,375 plays, and on Build 23 in none. Answers marked as a clash after the close fell from 14,087 to 8,712, which is exactly those 5,375.
 - The three older starting states are unchanged: the same 12,672 runs give the same records as on `main`.
-- **Untested:** Jerico's play of tests C and D. Nobody has read the new sentences but Claude.
+- **Untested:** Jerico's play of tests C and D.
 
 ## Earlier reviews of Part 4
 
@@ -42,7 +50,7 @@ The rules are in [CONTRACT](https://github.com/oJerico/inherit-the-winter/blob/6
 - **Test C, the lost election.** `election-challenge` is year 10. If it is lost, `election-successor` is year 11 as Carmen Reyes with two mandate promises due. Promises of heat are judged against the sealed heat, and the forecast shows what each draft keeps and breaks before the doors close.
 - **Test D, the inherited grudge.** `inherited-grudge` is year 20. Elias Lindqvist, 14, carries his mother's frostbite of year 9 as a family story at half strength. His one value, Fairness, puts the blame on the Keeper of that year only. He brings it to the Reckoning, and a grant makes it right while the memory stays.
 
-## For the reviewer
+## Part 4 scope and open choices
 
 - **Overlap with Part 5.** Judging promises of heat was planned for Part 5. Test C cannot show the cost of going against a mandate without it, so Part 4 built it: kept +2, broken −8 and −2 for witnesses, broken mandate −12 and −4, the heaviest of each counted once. Promises about the apprentice place, grants and the second year inside one run stay with Part 5. Please check this against the Part 5 plan and Jerico's decision that a broken promise carries its full cost.
 - **Architecture.** Part 4 keeps the structure in [ARCHITECTURE](ARCHITECTURE.md) and proposes no change to that page. One point touches a shared recommendation: heat promises are judged by the heat the household was given, which in Step 0 is the same as actual warmth. The softer loss for a declined offer is not built and still waits for Jerico. `GameData.cs` and `Describe.cs` are now the two largest files at about 650 lines each. Splitting them is a tidy-up to consider before Step 1, not part of Part 4.
@@ -60,7 +68,7 @@ The three questions from the first handoff, and three more, are on the [backlog 
 
 ## Test sheet for Build 23
 
-For [Build 23](https://ojerico.github.io/inherit-the-winter/?build=23) at `6017090`. The footer of the page should say Build 23. Play it after ChatGPT's recheck.
+For [Build 23](https://ojerico.github.io/inherit-the-winter/?build=23) at `6017090`. The footer of the page should say Build 23.
 
 ### Test C, the lost election
 

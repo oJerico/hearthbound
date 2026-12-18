@@ -1,6 +1,6 @@
 # Inherit the Winter status
 
-**Step 0 · Part 4 is corrected and published. It waits for ChatGPT's recheck, then Jerico's play.** Branch `part-4-succession` at [6017090](https://github.com/oJerico/inherit-the-winter/commit/601709091273f3c303171e1d2d4187a0340dda06) · [194 tests passed](https://github.com/oJerico/inherit-the-winter/actions/runs/50383751696) · [Play Build 23](https://ojerico.github.io/inherit-the-winter/?build=23), [published and verified](https://github.com/oJerico/inherit-the-winter/actions/runs/50383751636). The two explanations ChatGPT asked for in its review of Build 22 are corrected, and no vote or ballot changed. [HANDOFF](HANDOFF.md) holds the answer to the review and the test sheet for tests C and D.
+**Step 0 · Part 4 passed ChatGPT's recheck. Jerico plays tests C and D next.** Branch `part-4-succession` at [6017090](https://github.com/oJerico/inherit-the-winter/commit/601709091273f3c303171e1d2d4187a0340dda06) · [194 tests passed](https://github.com/oJerico/inherit-the-winter/actions/runs/50383751696) · [Play Build 23](https://ojerico.github.io/inherit-the-winter/?build=23), [published and verified](https://github.com/oJerico/inherit-the-winter/actions/runs/50383751636). The two explanations ChatGPT asked for in its review of Build 22 are corrected, and no vote or ballot changed. [HANDOFF](HANDOFF.md) holds the answer to the review and the test sheet for tests C and D.
 
 **The working changes are on `main`.** Merged at [d63c81b](https://github.com/oJerico/inherit-the-winter/commit/d63c81bd0eb496f1c10becac2b2930fedbb334fb) on 2026-12-18 after ChatGPT's review and Jerico's word: the [backlog page](docs/BACKLOG.md), more code rules held by tests, the lessons archive rule and the tidy-up part. Nothing the player sees changed.
 
@@ -18,7 +18,7 @@
 | 1b | The rename to Inherit the Winter, and the Hearth to the Furnace | Claude | Done, closed 2026-12-14 |
 | 2 | The Reckoning, promise ledger and Why panel | Claude | Done, closed 2026-12-18 UTC after Test A and [Build 11 review](https://github.com/oJerico/inherit-the-winter/blob/df5a407652a424d51e4dd65e19e1a7d8af2809f5/HANDOFF.md#part-2-review-of-build-11) |
 | 3 | Ambitions and proposals | ChatGPT | Done, merged 2026-12-18 at [d1f6376](https://github.com/oJerico/inherit-the-winter/commit/d1f6376f6c76b7bf3431d0e38235cfc671c11f39) |
-| 4 | Succession and the inherited story | Claude | Corrected on `part-4-succession` at `6017090`, 2026-12-18, after the Build 22 review. Build 23 is published and verified. Waits for ChatGPT's recheck, then the play of C and D |
+| 4 | Succession and the inherited story | Claude | Corrected on `part-4-succession` at `6017090`, 2026-12-18, after the Build 22 review. Build 23 is published and verified. Recheck passed. Jerico plays C and D next |
 | 5 | The second year and promise deadlines | ChatGPT | Not started |
 | 6 | Scripted Keepers and the automated report | ChatGPT | Not started |
 | — | `ARCHITECTURE.md` rebuilt with a file map, the order of a year and recipes | Claude | Approved 2026-12-18. Starts once Part 4 has merged |
@@ -26,7 +26,7 @@
 
 ## Waiting on Jerico
 
-1. **Part 4, the play.** Play tests C and D on [Build 23](https://ojerico.github.io/inherit-the-winter/?build=23) once ChatGPT's recheck passes. The [test sheet](HANDOFF.md#test-sheet-for-build-23) has every tap.
+1. **Part 4, the play.** Play tests C and D on [Build 23](https://ojerico.github.io/inherit-the-winter/?build=23). The [test sheet](HANDOFF.md#test-sheet-for-build-23) has every tap.
 2. **Before Step 1**, decide on the simulation pace, the engine trial and refused heat offers. [ARCHITECTURE](ARCHITECTURE.md#shared-recommendations-before-step-1) holds what both assistants recommend. A cloud environment for Claude is set up then too.
 3. **Open design choices** include the Hall's former use, the visual style and household stoves.
 4. **Housekeeping** — the rule `part-*` is added and works, so every single-part branch rule in Settings, Environments, `github-pages` can go. `main` stays.
