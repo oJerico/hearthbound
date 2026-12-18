@@ -432,7 +432,7 @@ function itemCard(view, item, open) {
             el('h3', { text: speaker.name }),
             el('p', { class: 'fact', text: speaker.age + ' · ' + view.home(speaker.household).name })),
         el('p', { class: 'lead', text: item.line }),
-        el('h4', { text: 'Why it is heard' }),
+        el('h4', { text: item.slot ? 'Why it is heard' : 'Why it is not heard' }),
         el('p', { class: 'line', text: item.slotLine }),
         el('h4', { text: 'Who stands behind it' }),
         item.backers.length
