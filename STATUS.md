@@ -1,8 +1,8 @@
 # Inherit the Winter status
 
-**Being built: the working changes (backlog page, code-rule test, lessons archive rule), by Claude, since 18:16 UTC on 2026-12-18**
+**Step 0 · Part 4 is built and waits for review and play.** Branch `part-4-succession` at [a317c3e](https://github.com/oJerico/inherit-the-winter/commit/a317c3e8015b5fb2cfdee3d4c84a0feb5b1ed5e3) · [186 tests passed](https://github.com/oJerico/inherit-the-winter/actions/runs/50346820502) · [Build 20](https://github.com/oJerico/inherit-the-winter/actions/runs/50346820191) built and passed its page check. It is not published: GitHub refuses the deploy until `github-pages` allows the branch. [HANDOFF](HANDOFF.md) holds the review notes, three questions for Jerico and the test sheets for tests C and D. ChatGPT reviews next. Nobody is building.
 
-**Step 0 · Part 4 is built and waits for review and play.** Branch `part-4-succession` at [a317c3e](https://github.com/oJerico/inherit-the-winter/commit/a317c3e8015b5fb2cfdee3d4c84a0feb5b1ed5e3) · [186 tests passed](https://github.com/oJerico/inherit-the-winter/actions/runs/50346820502) · [Build 20](https://github.com/oJerico/inherit-the-winter/actions/runs/50346820191) built and passed its page check. It is not published: GitHub refuses the deploy until `github-pages` allows the branch. [HANDOFF](HANDOFF.md) holds the review notes, three questions for Jerico and the test sheets for tests C and D. ChatGPT reviews next.
+**The working changes wait for review.** Branch `working-changes` at [c96e413](https://github.com/oJerico/inherit-the-winter/commit/c96e4136fc3ba5a5a97aa7e683b215c73b16bfd1) · [140 tests passed](https://github.com/oJerico/inherit-the-winter/actions/runs/50359207008). A backlog page, more code rules held by tests, the lessons archive rule and a tidy-up part. Nothing the player sees changes. [HANDOFF](HANDOFF.md#second-handoff-the-working-changes) holds the notes.
 
 **On `main`: Part 3.** [Play Build 18](https://ojerico.github.io/inherit-the-winter/?build=18) · [Merged source d1f6376](https://github.com/oJerico/inherit-the-winter/commit/d1f6376f6c76b7bf3431d0e38235cfc671c11f39) · [Checks](https://github.com/oJerico/inherit-the-winter/actions/runs/50312259129)
 
@@ -21,15 +21,16 @@
 | 4 | Succession and the inherited story | Claude | Built on `part-4-succession` at `a317c3e`, 2026-12-18. Waits for ChatGPT's review and Jerico's play of tests C and D |
 | 5 | The second year and promise deadlines | ChatGPT | Not started |
 | 6 | Scripted Keepers and the automated report | ChatGPT | Not started |
+| 7 | Tidy-up before Step 1 | Jerico assigns | Approved 2026-12-18. Its place in the plan is under review on `working-changes` |
 
 ## Waiting on Jerico
 
 1. **Part 4, the play link.** In the repository's Settings, Environments, `github-pages`, add the branch rule `part-*`. It covers this part and every later one. Claude or ChatGPT then publishes Build 20 and checks it.
-2. **Part 4, the play.** Play tests C and D from the [test sheet](HANDOFF.md#test-sheet-for-build-20) and answer the [three questions](HANDOFF.md#questions-for-jerico): a ballot preview, who the player is in test D, and strain.
+2. **Part 4, the play.** Play tests C and D from the [test sheet](HANDOFF.md#test-sheet-for-build-20).
 3. **Before Step 1**, decide on the simulation pace, the engine trial and refused heat offers. [ARCHITECTURE](ARCHITECTURE.md#shared-recommendations-before-step-1) holds what both assistants recommend. A cloud environment for Claude is set up then too.
 4. **Open design choices** include the Hall's former use, the visual style and household stoves.
 5. **Housekeeping** — once `part-*` is added, every single-part branch rule in Settings, Environments, `github-pages` can go. `main` stays.
-6. **Working changes approved on 2026-12-18:** a backlog page, a test that enforces the code rules, the standing `part-*` rule and a tidy-up slot before Step 1. The first, second and fourth wait for a go as one small job, apart from Part 4.
+6. **The backlog.** Answer yes, later or no for each of the five ideas on the [backlog page](https://github.com/oJerico/inherit-the-winter/blob/c96e4136fc3ba5a5a97aa7e683b215c73b16bfd1/docs/BACKLOG.md): a ballot preview, who the player is in test D, the child's age in test D, strain, and reloading a save.
 
 ## Direction
 

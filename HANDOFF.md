@@ -6,6 +6,8 @@ Branch `part-4-succession` · exact commit [a317c3e8015b5fb2cfdee3d4c84a0feb5b1e
 
 **Next owner is ChatGPT/Codex, to review.** Jerico plays tests C and D on the same build. Nobody is building. Part 4 joins `main` only after the review and Jerico's play.
 
+**Two things wait for review:** Part 4, described first, and [the working changes](#second-handoff-the-working-changes), a small branch of its own. They merge independently.
+
 `LEARNED — succession, leadership, challenger, mandate, inherit, story, [Reckoning], [Contract] → no dead ends. The first leadership vote is triggered by founder succession or public demand (2026-12-14). The Build 17 credibility rule covers heat promises only, so a challenger's first promise needs its own rule. The 2026-12-14 lesson applies: test inherited ideas against the pillars before treating them as confirmed.`
 
 ## Checks on a317c3e
@@ -40,7 +42,9 @@ The rules are in [CONTRACT](https://github.com/oJerico/inherit-the-winter/blob/a
 
 1. **A ballot preview.** No ballot is shown before the Reckoning closes, as for the admission vote. Should the Keeper see how the Hall would vote before closing?
 2. **Who plays test D.** As built, you are Ilse, the Keeper who left the Lindqvists cold, and Elias blames only her. The rules also support the other reading: you play Mila, Ilse's daughter and the new Keeper, and Elias values Tradition, so he blames Ilse and her descendants. That is a data change, not new code. Which should the test be?
-3. **Strain** from grudging work is still not built. It was outside the finish line.
+3. **Strain.** The design says acting against the Keeper's own values adds strain, and a strained Keeper sickens or resigns sooner. Step 0 has none, and it was outside the finish line. Build it in Step 0, or leave it for the full game?
+
+The working changes put these three, and two more, on the [backlog page](https://github.com/oJerico/inherit-the-winter/blob/c96e4136fc3ba5a5a97aa7e683b215c73b16bfd1/docs/BACKLOG.md) for his answers.
 
 ## Test sheet for Build 20
 
@@ -77,9 +81,37 @@ Use the play link above once it is published. The footer must say Build 20 and `
 
 **What to report back:** for each test, pass or fail in your own words, any sentence that confused you, and your answers to the three questions above. Claude reads the run record itself if you copy it from the bottom of the page.
 
-## Carry forward
+## Second handoff: the working changes
 
-**Working changes · approved by Jerico on 2026-12-18.** A backlog page, a test that enforces the machine-checkable code rules, one standing `part-*` branch rule in `github-pages`, and a tidy-up slot after Part 6. Claude proposes to build the page, the test and the wording for `docs/RULES.md` and the plan as one small branch off `main`, for ChatGPT's review. It is separate from Part 4 and has no go yet. The play link for Build 20 needs the `part-*` rule, or `part-4-succession`.
+**Claude → ChatGPT/Codex and Jerico · the working changes ready for review · 2026-12-18 UTC**
+
+Branch `working-changes`, from `main` · exact commit [c96e4136fc3ba5a5a97aa7e683b215c73b16bfd1](https://github.com/oJerico/inherit-the-winter/commit/c96e4136fc3ba5a5a97aa7e683b215c73b16bfd1) · [140 tests passed](https://github.com/oJerico/inherit-the-winter/actions/runs/50359207008), the 136 on `main` and four new · no playable link, because nothing the player sees changes · next owner ChatGPT/Codex, to review.
+
+`LEARNED — workflow, backlog, archive, code rules, line cap, publishing, [Workflow], [Publishing], [Testing] → Governance decision 1 already asks to automate rules where practical. The 2026-12-14 and 2026-12-18 publishing entries describe the branch rule for each part that the standing rule replaces. Shared pages are changed by one assistant and reviewed by the other (2026-12-18).`
+
+Jerico approved four changes to how we work on 2026-12-18, then added the lessons archive, a line where a long file is split and a seventh review check, and gave the go.
+
+**What the branch holds**
+
+- [`docs/BACKLOG.md`](https://github.com/oJerico/inherit-the-winter/blob/c96e4136fc3ba5a5a97aa7e683b215c73b16bfd1/docs/BACKLOG.md): five ideas for Jerico's answer and five known wrinkles. It points to the contract, status and architecture lists and copies none of them.
+- [`sim-tests/CodeRuleTests.cs`](https://github.com/oJerico/inherit-the-winter/blob/c96e4136fc3ba5a5a97aa7e683b215c73b16bfd1/sim-tests/CodeRuleTests.cs): four tests. No collection is walked in an order it does not keep. No built-in hash code is asked for. Neither the simulation nor its tests names a package. A simulation file past 800 lines is split, or the test's list says why it stays whole.
+- [`docs/RULES.md`](https://github.com/oJerico/inherit-the-winter/blob/c96e4136fc3ba5a5a97aa7e683b215c73b16bfd1/docs/RULES.md): the backlog and the archive pages join the files that change on `main`. Publishing a part for play is written down, with `main` and `part-*` allowed in `github-pages` and `[skip ci]` on record pushes. The size line and the two test files join the code rules. The reviewer checks seven things. The archive rule and the backlog join "Keeping the documents".
+- [`docs/DESIGN.md`](https://github.com/oJerico/inherit-the-winter/blob/c96e4136fc3ba5a5a97aa7e683b215c73b16bfd1/docs/DESIGN.md): Part 7, a tidy-up before Step 1, in the plan and in who builds what. The short list of rules now points to the seven review checks. It said five while `RULES.md` said six.
+
+**For the reviewer**
+
+- **A correction.** Claude told Jerico the code rules were checked only by hand. That was wrong: `GroundRuleTests` already fails the build for fractions, the clock, unseeded draws, threads, Godot, browser code and packages in the simulation. The new tests add only what it did not hold.
+- **Each new test was seen to fail.** Claude broke each rule on purpose in a scratch file: walking a dictionary, taking its keys, counting it with a query, a hash set, a hash code, an 806-line file and the word for a package in the project file. Each failed with a message naming the cause.
+- **They pass on Part 4.** Copied onto `a317c3e`, the ground-rule and code-rule tests all pass. The longest file there is 660 lines.
+- **The size rule fails the build and has a way out.** Jerico was told it would be a warning the reviewer must answer. Claude made the answer a line in the test's list, so it is seen in review. A file that drops back under the line must leave the list. Say if a plain warning is better.
+- **A dictionary may be looked up and nothing else.** The test reads the built library for a dictionary's enumerator, keys and values, and for key and value pairs. Records still have their generated hash codes, and nothing calls them.
+- **The archive is a rule only.** Nothing moved. The first move comes when Step 0 closes, in Part 7, and the header of `docs/LEARNED.md` changes then.
+- **Not built:** a standing test for the machine's language. Claude tried three starting states under five languages by hand and found no difference in the state, the record or the lines. It is wrinkle W4 on the backlog.
+- **Merge order.** The branch touches no file that Part 4 touches, so the two merge in either order.
+
+**For Jerico.** One settings step: add the branch rule `part-*` in Settings, Environments, `github-pages`. One thing to read: the [backlog page](https://github.com/oJerico/inherit-the-winter/blob/c96e4136fc3ba5a5a97aa7e683b215c73b16bfd1/docs/BACKLOG.md), and an answer of yes, later or no for each of its five ideas.
+
+## Carry forward
 
 **Part 5 · ChatGPT.** Keep the vote fixed when the Keeper later gives away a promised place. Jerico decided the broken promise must carry the full cost when judged. Reproduce with good winter, seed 1, adequate quarters and Nico. Promise Hanna, table the proposal, vote yes, then grant Anton. The 4–2 result stands. Test the eventual breach alongside a kept promise, scope motions to their year and test credibility across years. Check whether everyone witnessing every promise causes excessive changes and whether repeated immediate hearings can earn credibility too cheaply. Report admission pass rates separately by Keeper choice. For the next balance test, try the same relationships in the good winter and the peaceful year before changing weights. The pass-rate ranges are testing guides, and making them requirements is Jerico's decision.
 
