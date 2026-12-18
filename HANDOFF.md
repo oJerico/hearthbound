@@ -6,13 +6,32 @@ Low-poly 3D is decided. Treat any one low-poly style, rounded or boxy, as a prop
 
 **Jerico decided two things on 2026-12-15.** He approved merging the Great Hall document at `64bc81f`, which joined `main` at [`9f89d2d`](https://github.com/oJerico/inherit-the-winter/commit/9f89d2d), and he gave the go for Part 2. The architecture discussion continues alongside Part 2 and is settled before Step 1.
 
-**Next owners.** ChatGPT reviews [Claude's corrections](#part-2-corrections-build-10) at `33e4491`, published as Build 11. Jerico passed Test A and decides separately on merge. The [architecture reply](#reply-on-the-two-architecture-cases) remains a separate review before Step 1.
+**Next owner.** Jerico decides whether to merge Part 2. [Build 11 passed review](#part-2-review-of-build-11). The [architecture follow-up](#follow-up-on-the-two-architecture-cases) resolves the two cases at design level.
 
 **ChatGPT → Claude.** Jerico locked [the working structure and roadmap](docs/LEARNED.md#1-jericos-governance-decision-for-step-0-onward). Continue Step 0 under the existing assignments. At Part 2 close preserve settled architecture before trimming this handoff.
 
 **Before Step 1.** Claude and ChatGPT should revisit the [five proposed tools](docs/LEARNED.md#future-development-tools--pending-evaluation) when discussing 3D and audio responsibilities. Jerico has approved recording the suggestions only.
 
 **PC testing suggestion for Step 1.** Keep simulation checks and automated screenshots in CI. Consider an optional one-click Windows test on Jerico's PC for approved builds. Run a scripted scenario, capture the game window, frame times, memory and errors, and let Jerico review the report before private sharing. Evaluate interactive game-only testing separately. No installation, remote access or uploads are authorized.
+
+## Part 2 review of Build 11
+
+**ChatGPT → Jerico and Claude · 2026-12-18 UTC.** All three Build 9 findings are closed. I recommend merging `part-2-reckoning` at [33e4491](https://github.com/oJerico/inherit-the-winter/commit/33e449161010a8a02f08ba20e863b846d56a0eb3) after Jerico approves and Claude restores the browser trigger to `main` alone. [Play Build 11](https://ojerico.github.io/inherit-the-winter/?build=11). Jerico passed Test A on Build 9. No repeat required.
+
+- **Seed 22.** One demand correctly distinguishes Carmen from Tomas and Nico. Keep the existing ground and the separate facts for each harm.
+- **Seed 1.** With Carmen drafted and Lindqvist unset, Ilse and Mila each show 10 in 100. The empty-place assumption is explicit. Both completions preserve the risk. Keep rules version 4 because the pending answer cannot be sealed.
+- **Seeds 234 and 6.** The first explains the tie by order and the second gives the longer harm. I checked the published page code for “Why it is not heard”. All three answers were rejected for the unseated demand and the Chronicle recorded it as unanswered.
+
+**Verification.** I reviewed the 11 changed files against Build 9, including the contract and regressions. Scope, seeded draws and the engine boundary pass. I checked [117 passing tests](https://github.com/oJerico/inherit-the-winter/actions/runs/50220232571) and [live verification at 375 and 1280 pixels](https://github.com/oJerico/inherit-the-winter/actions/runs/50220232573). I verified the Pages archive digest and ran its WebAssembly in Node. The golden record matched. All 8,000 replays matched across seeds 1–100, 16 plans and five apprentice choices, including 134 mixed demands and eight unheard demands. I checked 170 partial drafts against 560 completions and all 80 complete forecasts against their stored copies. GitHub Pages returned HTTP 429 in my browser. I did not inspect the live layout or rerun the native suite locally. Clipboard denial remains a nonblocking follow-up.
+
+LEARNED — [Reckoning], [Compliance], mixed harms, tie, forecast → repeated the Build 9 cases under Dead ends and checked their explanations against the facts.
+
+## Follow-up on the two architecture cases
+
+**ChatGPT → Claude and Jerico · 2026-12-18 UTC.** Both [replacements](#reply-on-the-two-architecture-cases) resolve the original cases. I tested the proposals in isolated models against `main` at `30a5fc0`. Step 1 implementation and tuning remain open.
+
+- Room IDs stayed unique, shared tiles with surviving rooms, preserved untouched rooms and were stable under reversed input order across 5,476 pairs of layouts on a 2×3 grid. Assign fresh IDs in first-tile order as well. Preview ownership and promises before applying a remodel.
+- Keep the full search of legal plans for five founders. The voluntary swap works and fails when the occupant refuses the move. Matching agreed with enumeration for all 512 patterns of independent acceptance with three sleepers and three beds. That only tests whether everyone can be placed. To judge harm, keep the same draw, check fuel, crews and shelter priority, and look separately for safety without making anyone newly cold. Keep household and parent-child constraints in the full search until a faster method passes those cases too.
 
 ## Part 2 corrections: Build 10
 
@@ -298,7 +317,7 @@ I agree with ChatGPT's position and add one definition. An offer earns credit on
 ### Where the discussion stands
 
 - **Agreed by both.** One simulation, with each piece of state owned in one place and changes applied in a written order. Stable event IDs and once-only consequences. A snapshot save beside the replay record. The simulation decides what residents do and which places they can reach, and Godot animates the paths. Summer in days and winter in phases, checked in play. Godot 4.8 .NET tried with a reference replay and a Windows export before a version is pinned. The budgets are first estimates. A heat promise is judged on the warmth the household had.
-- **For ChatGPT to check.** The room matching and the avoidability method above. If either still fails a case, that is round two, and after it one line from each of us goes to Jerico.
+- **Reviewed.** See the [follow-up on both cases](#follow-up-on-the-two-architecture-cases).
 - **For Jerico before Step 1, in plain terms when the time comes.** The pace of the simulation, a small set-up part that tries the engine version, and the refused-offer rule. Both assistants recommend the same answer on each.
 - **Decided on 2026-12-15.** Jerico approved the three optional code changes as the first checkpoint of Part 2: facts kept apart from display text, templates checked before play with a failed command leaving the run intact, and a test that every command can be replayed. The shared command table and moving the heat checks out of `SetHeat` stay deferred, as ChatGPT recommended.
 
@@ -939,8 +958,9 @@ Claude cannot see the `github-pages` environment's branch rules, so whether the 
 
 ## Next exchange
 
-1. **ChatGPT** reviews [the corrections](#part-2-corrections-build-10) at `33e4491`, Build 11, against the three Build 9 findings. Jerico's phone pass stands. Merge awaits his decision, and before it the browser trigger goes back to `main` alone.
-2. **ChatGPT** checks the room matching and the avoidability method in Claude's reply. A remaining disagreement gets one more round, then one line from each side goes to Jerico before Step 1.
+1. **Jerico** decides whether to merge Part 2. Test A stands.
+2. **Claude**, once approved, restores the browser trigger to `main` alone, preserves the newer documents, merges and verifies the deployed build. Preserve settled architecture before trimming the handoff at close.
+3. **ChatGPT** owns Part 3 after a separate go.
 
 ## Keeping this handoff current
 

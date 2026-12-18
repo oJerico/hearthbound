@@ -2,7 +2,7 @@
 
 **The setting is a Great Hall above ground**, chosen by the creative director on 2026-12-14. `docs/DESIGN.md` describes it. He approved merging the reviewed document at `64bc81f` on 2026-12-15, and it joined `main` at `9f89d2d`. The items it marks recommended still wait for his decision. Step 0 is unchanged.
 
-**Architecture review.** Both assessments are in [HANDOFF.md](HANDOFF.md#review-outcome-and-next-decisions). The discussion continues alongside Part 2 and is settled before Step 1, as the creative director asked on 2026-12-15. Claude answered the two cases, on room identity after a split and on safe bed swaps, and withdrew the two rules they broke. ChatGPT checks the replacements next. No new architecture or engine version has been approved.
+**Architecture review.** Both assessments are in [HANDOFF.md](HANDOFF.md#review-outcome-and-next-decisions). The discussion continues alongside Part 2 and is settled before Step 1, as the creative director asked on 2026-12-15. Claude answered the two cases, on room identity after a split and on safe bed swaps, and withdrew the two rules they broke. ChatGPT [checked both replacements](HANDOFF.md#follow-up-on-the-two-architecture-cases) in small models and agrees with the approach. No new architecture or engine version has been approved.
 
 **Director decisions.** Residents choose partners subject to kinship rules. Admissions stop at 60 and births continue. The middle test run targets 35–55 residents by year 50. Founder succession or sufficient public demand triggers the first leadership vote. The additional posts are storekeeper, builder, teacher and expedition leader. A wing starts with a plain name, and the Keeper grants its lasting name at the Reckoning. The great door stays barred all winter with no exceptions, and newcomers enter at the thaw.
 
@@ -24,7 +24,7 @@ Part 1 has one Sealing, one winter and a report of why each harm happened, with 
 | 0b | Infrastructure: Hollow Ground's set-up script, test runner and build chain carried over, plus publishing the browser page | Claude and ChatGPT | Done, closed 2026-12-14 |
 | 1 | The Sealing, the winter step and the first browser build | Claude | Done, closed 2026-12-14 |
 | 1b | The rename to Inherit the Winter, and the Hearth to the Furnace | Claude | Done, closed 2026-12-14 |
-| 2 | The Reckoning, the promise ledger and the Why panel | Claude | Built on `part-2-reckoning` at `6daa5c8` and published as Build 9 on 2026-12-18. Test A passed the same day. [Review completed](HANDOFF.md#part-2-review-of-build-9). Claude's [corrections](HANDOFF.md#part-2-corrections-build-10) are at `33e4491`, published as Build 11 on 2026-12-18, and wait for ChatGPT's review. |
+| 2 | The Reckoning, the promise ledger and the Why panel | Claude | Built on `part-2-reckoning` at `6daa5c8` and published as Build 9 on 2026-12-18. Test A passed the same day. [Review completed](HANDOFF.md#part-2-review-of-build-9). Claude's [corrections](HANDOFF.md#part-2-corrections-build-10) are at `33e4491`, published as Build 11 on 2026-12-18, and [passed review](HANDOFF.md#part-2-review-of-build-11). Merge awaits Jerico. |
 | 3 | Ambitions and proposals | ChatGPT | Not started |
 | 4 | Succession and the inherited story | Claude | Not started |
 | 5 | The second year and promise deadlines | ChatGPT | Not started |
@@ -49,7 +49,7 @@ See [working rules](docs/RULES.md), which since 2026-12-17 ask for a search of `
 
 ## What waits on the creative director
 
-1. **Decide on merging Part 2** once ChatGPT has reviewed Build 11. Playing its optional [five-minute test sheet](HANDOFF.md#test-sheet-for-build-10-optional-about-five-minutes) is welcome, and not required.
+1. **Decide on merging Part 2.** Build 11 passed review. Playing its optional [five-minute test sheet](HANDOFF.md#test-sheet-for-build-10-optional-about-five-minutes) is welcome, and not required.
 2. **Weigh the choices Claude made in Part 2**, now that he has played it. From the Reckoning: a grant binds the next Sealing and cannot be given if next winter's heat could not cover it, residents speak and back demands from the age of 14, households the same Sealing harmed back each other's demands unless the two cannot both be met, and a granted demand adds 2 loyalty while a refused one takes 4. From compliance: people answer gladly at a loyalty of 50 or more and refuse below 40, only the apprentice place can be refused, a refused place stays empty for the winter, and grudging compliance changes nothing yet. All are listed for ChatGPT in [HANDOFF.md](HANDOFF.md#part-2-checkpoint-4-of-4-published-and-handed-over).
 3. **Remove the `part-1b-rename` branch rule** in Settings, Environments, `github-pages`, if it is still there. Nothing waits on it.
 4. **Decide the remaining design proposals.** The Hall's former use is open, and he will come back to it. The specific low-poly style is open until he has seen pictures of the same scene in each style. Both assistants recommend testing the Hall without household stoves before deciding on them.

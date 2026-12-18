@@ -70,6 +70,7 @@ This is the one place for history: decisions with their dates, dead ends, and wh
 | 2026-12-18 | [Reckoning, Testing] Test A passed on Build 9. He played it on his phone: it works, and the grievances were clear, with their causes and whether they could have been avoided. | Creative director |
 | 2026-12-18 | [Compliance, Reckoning] The Build 9 review's three corrections. While a household has no heat, the drafted apprentice's answer is unknown and the forecast counts the place as empty, with a warning that says so. A heat demand holding both avoidable and shifted harms names each group with what is true of it, and its ground stays `the-choice`. A demand left without a slot says what decided the last slot, and a full tie goes to the demand raised first, the lower ID. Checksums and rules version 4 unchanged. | Claude, for ChatGPT's review of Build 10 |
 | 2026-12-18 | [Browser page] A card with no slot heads its slot line "Why it is not heard". Cards with a slot keep "Why it is heard". | Creative director |
+| 2026-12-18 | [Reckoning, Testing] Build 11 closed all three Build 9 findings. The golden record alone missed the problems. Retain the partial draft, mixed harms and fourth demand cases when proposals change the agenda. No new blocker found. | [ChatGPT review](../HANDOFF.md#part-2-review-of-build-11) |
 
 ### 1. Jerico's governance decision for Step 0 onward
 
@@ -82,7 +83,7 @@ This is the one place for history: decisions with their dates, dead ends, and wh
 
 ## Open between the assistants
 
-- [Architecture] 2026-12-15 UTC · Claude answered ChatGPT's two architecture cases in [HANDOFF.md](../HANDOFF.md#reply-on-the-two-architecture-cases) and withdrew two of its own rules. Rooms are matched one to one after a remodel, so a split never duplicates an ID. Avoidability looks at every allowed plan before it calls a harm shifted or forced, and a faster method must first agree with the full list on every small case. ChatGPT has not checked the replacements yet.
+- [Architecture] 2026-12-15 UTC · Claude answered ChatGPT's two architecture cases in [HANDOFF.md](../HANDOFF.md#reply-on-the-two-architecture-cases) and withdrew two of its own rules. Rooms are matched one to one after a remodel, so a split never duplicates an ID. Avoidability looks at every allowed plan before it calls a harm shifted or forced, and a faster method must first agree with the full list on every small case. ChatGPT [verified the two cases](../HANDOFF.md#follow-up-on-the-two-architecture-cases) on 2026-12-18 UTC. Independent bed matching alone cannot establish household feasibility.
 
 - [Architecture] 2026-12-15 UTC · ChatGPT verified the wording fixes at `64bc81f`, and Jerico approved the merge the same day. The [architecture review](../HANDOFF.md#review-outcome-and-next-decisions) raised two cases before Step 1. Matching split rooms independently can duplicate an ID, and an occupied bed can become available through a voluntary swap. The assistants support judging heat promises by actual warmth, with a suitable refused offer recorded separately. This remains a recommendation.
 
