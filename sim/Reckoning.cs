@@ -7,8 +7,9 @@ namespace InheritTheWinter.Sim;
 /// </summary>
 internal static class Reckoning
 {
-    /// <summary>The one kind of agenda item so far. The Keeper's own proposals arrive in Part 3.</summary>
+    /// <summary>Grievances cite harms. Ambitions have their own event and no victim.</summary>
     public const string Grievance = "grievance";
+    public const string Ambition = "ambition";
 
     // What a demand asks for.
     public const string HeatDemand = "heat";
@@ -99,6 +100,22 @@ internal static class Reckoning
                 0, NoSlotLeft, 0, "", ""), draft));
         }
 
+        // A household with a heat grievance already has its hearing. Asking twice could charge loyalty twice.
+        // New requests follow grievances, in resident ID order, and carry their own events for the Chronicle.
+        foreach (ResidentState speaker in state.Residents)
+        {
+            if (speaker.Ambition is not { Strength: "strong" } || !CanSpeak(state, speaker)) continue;
+            string home = speaker.Household;
+            if (drafts.Exists(other => other.Demand == HeatDemand && other.Household == home)) continue;
+            if (HeatProblem(state, new[] { (home, Heat.Warm) }) is not null) continue;
+            var draft = new Draft(HeatDemand, home, Heat.Warm);
+            drafts.Add(draft);
+            items.Add((new AgendaItemFact(
+                "a" + Digits.Of(state.NextItem++), state.Year, Ambition, HeatDemand, home, Heat.Warm, state.Year + 1, "place",
+                speaker.Id, Array.Empty<BackerFact>(), Array.Empty<string>(), "e" + Digits.Of(state.NextEvent++), 0,
+                0, NoSlotLeft, 0, "", ""), draft));
+        }
+
         for (int at = 0; at < items.Count; at++)
         {
             (AgendaItemFact item, Draft draft) = items[at];
@@ -109,6 +126,7 @@ internal static class Reckoning
         int reserved = -1;
         for (int at = 0; at < items.Count; at++)
         {
+            if (items[at].Item.Kind != Grievance) continue;
             if (reserved < 0 || items[at].Item.Severity > items[reserved].Item.Severity) reserved = at;
         }
         // The rest go by backing, then by severity, then by ID. OrderBy keeps equals in ID order.
@@ -125,8 +143,9 @@ internal static class Reckoning
                 continue;
             }
             int rank = ranked.IndexOf(at) + 1;
-            bool seated = rank + 1 <= Rules.AgendaSlots;
-            state.Agenda.Add(item with { Slot = seated ? rank + 1 : 0, SlotReason = seated ? ByBacking : NoSlotLeft, Rank = rank });
+            int slot = reserved < 0 ? rank : rank + 1;
+            bool seated = slot <= Rules.AgendaSlots;
+            state.Agenda.Add(item with { Slot = seated ? slot : 0, SlotReason = seated ? ByBacking : NoSlotLeft, Rank = rank });
         }
     }
 
@@ -206,6 +225,8 @@ internal static class Reckoning
                 backers.Add(new BackerFact(resident.Id, ByHousehold, ""));
                 continue;
             }
+            // A memory of harm explains shared grievances only. A wish has no shared harm.
+            if (item.Kind == Ambition) continue;
             MemoryFact? shared = state.Memories.Find(memory =>
                 memory.Holder == resident.Id && memory.Year == state.Year && memory.About == state.Keeper);
             if (shared is null) continue;

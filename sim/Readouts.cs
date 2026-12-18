@@ -136,7 +136,8 @@ public sealed record BackerReadout(string Resident, string Ground, string Line);
 /// One demand brought to the Reckoning. <see cref="Demand"/> is <c>heat</c>, for <see cref="Household"/> at
 /// <see cref="Level"/> or better in the winter of <see cref="DueYear"/>, or <c>apprentice-place</c>, to be filled by
 /// the Sealing of that year. <see cref="Ground"/> is <c>the-choice</c> when another choice would have prevented a harm
-/// behind it, and <c>who-bore-it</c> when the cold could only have been moved. <see cref="Harms"/> are the facts
+/// behind it, <c>who-bore-it</c> when the cold could only have been moved, or <c>place</c> for an ambition.
+/// An ambition has a lead event of its own, no harms and zero severity. <see cref="Harms"/> are the facts
 /// behind it, and <see cref="Severity"/> is the longest of them in days. <see cref="Backing"/> counts the speaker
 /// and the backers. <see cref="Slot"/> is 0 for a demand without a slot, and <see cref="SlotReason"/> is
 /// <c>most-severe-unresolved</c>, <c>backing</c> or <c>no-slot-left</c>. <see cref="Answer"/> is empty until the

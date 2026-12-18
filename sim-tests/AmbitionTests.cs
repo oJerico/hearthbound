@@ -76,4 +76,88 @@ public static class AmbitionTests
             throw new Exception($"Invalid {field} accepted: {value}");
         }
     }
+
+    public static void RivalRequestsAreRealDecisionsWithoutInventedHarm()
+    {
+        foreach (int winner in new[] { 0, 1 })
+        {
+            Simulation sim = Play.Start(1, Good);
+            Play.Winter(sim, Adequate, "r6");
+            var items = sim.Agenda().Items;
+            Check.Same("r2,r7", string.Join(",", items.Select(i => i.Speaker)), "equal backing goes by ID");
+            Check.Same("1,2", string.Join(",", items.Select(i => i.Slot)), "no empty reserved seat");
+            Check.That(items.All(i => i.Kind == "ambition" && i.Ground == "place" && i.SlotReason == "backing"
+                && i.DueYear == 12 && i.Level == "warm" && i.Harms.Count == 0 && i.Severity == 0), "two wishes without a grievance");
+            Check.That(items[0].Line.Contains("72") && items[1].Line.Contains("Elias Lindqvist"), "each side explains its stake");
+            Check.That(items[0].LeadEvent != items[1].LeadEvent, "independent causes");
+            var yes = items[winner];
+            var no = items[1 - winner];
+            int beforeYes = sim.Why(yes.Speaker).Total, beforeNo = sim.Why(no.Speaker).Total;
+            Play.Accepted(sim.AnswerItem(yes.Id, Play.Grant), "grant one warm place");
+            string unchanged = sim.CanonicalText();
+            Play.Rejected(sim.AnswerItem(no.Id, Play.Grant), "grant-impossible", "no second place");
+            Check.Same(unchanged, sim.CanonicalText(), "a failed grant changes nothing");
+            Play.Rejected(sim.CloseReckoning(), "items-unanswered", "second speaker still needs an answer");
+            Play.Reckon(sim, Play.Refuse);
+            Check.Same(beforeYes + 2, sim.Why(yes.Speaker).Total, "grant");
+            Check.Same(beforeNo - 4, sim.Why(no.Speaker).Total, "refusal");
+            Check.That(sim.Residents().All(r => sim.Memories(r.Id).Count == 0), "no fabricated memories");
+            var entries = sim.Chronicle().Years.Single().Entries.Where(e => e.Kind == "demand").ToList();
+            Check.Same(2, entries.Count, "both answers recorded");
+            Check.That(items.All(i => entries.Any(e => e.Item == i.Id && e.Event == i.LeadEvent)), "source event survives");
+            Check.That(Simulation.Replay(sim.RunRecord()).Matches, "replay either winner");
+        }
+    }
+
+    public static void WeakWishesLeaveTheMeetingQuietAndStrongOnesCanBePromised()
+    {
+        Simulation quiet = Play.Start(1, Peace);
+        Play.Winter(quiet, Adequate, "r6");
+        Check.Same(0, quiet.Agenda().Items.Count + quiet.Agenda().WithoutSlot.Count, "no invented crisis");
+        Play.Reckon(quiet);
+        Check.That(quiet.Chronicle().Years.Single().Entries.Any(e => e.Kind == "quiet-reckoning"), "quiet year recorded");
+        Simulation good = Play.Start(1, Good);
+        Play.Winter(good, Adequate, "r6");
+        Play.Reckon(good, Play.Refuse, Play.Promise);
+        var p = good.Ledger().Promises.Single();
+        Check.Same("h3", p.Household, "Hanna's household");
+        Check.Same("r7,r8", string.Join(",", p.Beneficiaries), "includes Elias");
+        Check.Same(12, p.YearDue, "next winter");
+        Check.That(Simulation.Replay(good.RunRecord()).Matches, "ledger replays");
+    }
+
+    public static void GrievancesKeepPriorityInBothNewScenarios()
+    {
+        int mixed = 0, overflow = 0, replaced = 0;
+        foreach (string id in new[] { Good, Peace })
+        for (int seed = 1; seed <= 150; seed++)
+        foreach (string plan in new[] { Adequate, "cold,cold,cold", "warm,cold,adequate", "adequate,cold,cold" })
+        {
+            var sim = Play.Start(seed, id);
+            Play.Winter(sim, plan);
+            var agenda = sim.Agenda();
+            var all = agenda.Items.Concat(agenda.WithoutSlot).ToList();
+            var grievances = all.Where(i => i.Kind == "grievance").ToList();
+            var wishes = all.Where(i => i.Kind == "ambition").ToList();
+            if (id == Peace) Check.Same(0, wishes.Count, "weak wishes stay private even when there is harm");
+            if (grievances.Count > 0)
+            {
+                Check.Same(grievances.OrderByDescending(i => i.Severity).ThenBy(i => i.Id).First().Id, agenda.Items[0].Id, "first seat");
+                if (wishes.Count > 0) mixed++;
+            }
+            var heat = all.Where(i => i.Demand == "heat").ToList();
+            Check.Same(heat.Count, heat.Select(i => i.Household).Distinct().Count(), "only one claim per household");
+            if (id == Good && grievances.Any(i => i.Household is "h1" or "h3")) replaced++;
+            Check.That(wishes.All(i => i.Backers.All(b => b.Ground == "household")), "shared harm never backs a wish");
+            foreach (var left in agenda.WithoutSlot)
+            {
+                overflow++;
+                Check.Same(3, agenda.Items.Count, "full agenda before an item is passed over");
+                Play.Rejected(sim.AnswerItem(left.Id, Play.Promise), "item-without-slot", "unheard demand");
+            }
+            Play.Reckon(sim, Play.Refuse);
+            Check.That(Simulation.Replay(sim.RunRecord()).Matches, "a mixed meeting replays");
+        }
+        Check.That(mixed > 0 && overflow > 0 && replaced > 0, $"mixed {mixed}, overflow {overflow}, replaced {replaced}");
+    }
 }

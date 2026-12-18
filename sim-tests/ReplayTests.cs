@@ -189,7 +189,7 @@ public static class ReplayTests
         Check.Same(record.Commands.Count, back.Commands.Count, "the commands");
         Check.That(Simulation.Replay(text).Matches, "the text form replays and matches");
         Check.That(Simulation.Replay(text.Replace("\n", "\r\n")).Matches, "a copy with Windows line endings replays too");
-        Check.That(text.StartsWith("inherit-the-winter-run 1\nscenario bad-winter\nrules 4\ndata ", StringComparison.Ordinal), "the text starts with the starting state and the versions");
+        Check.That(text.StartsWith("inherit-the-winter-run 1\nscenario bad-winter\nrules 5\ndata ", StringComparison.Ordinal), "the text starts with the starting state and the versions");
     }
 
     public static void AChangedRecordNoLongerMatches()

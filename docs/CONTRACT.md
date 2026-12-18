@@ -128,17 +128,18 @@ The good winter (`good-winter`) and peaceful year (`peaceful-year`) use the same
 
 ### Agenda item
 
-`ResolveWinter` builds the agenda from the winter's harms. The agenda, like the forecast, uses no dice.
+`ResolveWinter` builds the agenda from the winter's harms and residents’ strong ambitions. The agenda, like the forecast, uses no dice.
 
+- **Place ambitions.** After grievances, a strong wish asks for warm quarters for the speaker’s household next winter, whether or not it was warm this winter. A weak wish stays private. Skip an impossible request or a household already asking for heat. Keep the first speaker in resident ID order. The item has kind `ambition`, ground `place`, a new lead event, no harms and zero severity. Only eligible housemates back it. It takes the same answers and heat checks as a grievance. Granting a wish clears no harm memory.
 - **Which harms.** A grievance comes only from a harm that is `avoidable` or `shifted`. A `forced` or `unavoidable` harm brings none. The grievance's ground is `the-choice` when any harm behind it is avoidable, and `who-bore-it` when all of them are shifted. The speech names whose harms another choice would have prevented apart from whose could only have been moved to another household, so a demand that holds both kinds says what is true of each.
 - **What is asked.** Each harm asks for one remedy: the one that answers the decision link whose cause added the most risk points, heat before the Furnace on a tie. For the heat level it is one level more than the household was given, for next winter: `adequate` after a cold winter, `warm` after an adequate one. For the empty apprentice place it is that the place be filled by the next Sealing. A remedy nobody could give alone, such as a warm place where there is none, is passed over for the next link, so no demand is impossible to meet. Harms that ask for the same remedy share one demand, so no agenda holds the same demand twice.
 - **Who speaks.** The resident the longest harm befell, if they are 14 or older and not the Keeper. Otherwise the eldest member of their household who is, the lower ID on a tie. If the household has nobody, the next-longest harm is tried, and if no harm yields a speaker the demand is not brought. The Keeper answers demands and never brings or backs one.
 - **Who backs.** Each backer is counted once, is 14 or older and is not the Keeper. The record gives one of two grounds. `household`: the backer lives in the speaker's household. `shared-sealing`: the backer lives elsewhere and holds a memory from this year that is held against the Keeper, unless the demand comes at their own household's expense. A demand comes at a household's expense when that household has a heat demand of its own and next winter cannot meet both. Backing is the speaker and the backers together.
-- **Severity.** The length in days of the longest harm behind the demand. That harm's event is the demand's lead event.
+- **Grievance severity.** The length in days of the longest harm behind the demand. That harm's event is the demand's lead event.
 
 ### Agenda slot
 
-Step 0 has three slots. The first is reserved for the most severe demand, the lower ID on a tie, with the reason `most-severe-unresolved`. The others go by backing, then by severity, then by ID, with the reason `backing` and a rank. Every eligible demand gets an item ID, in the order its first harm was recorded. The agenda lists every demand that got no slot with the reason `no-slot-left`, and such a demand cannot be answered at this Reckoning. Its line says what decided it against the last demand that got a slot by backing: more backing, the same backing and a longer harm, or the same backing and an equally long harm, when the demand raised first, the lower ID, takes the slot.
+Step 0 has three slots. When there is a grievance, the first is reserved for the most severe grievance, the lower ID on a tie, with the reason `most-severe-unresolved`. All remaining slots (all three in a harm-free year) go by backing, then by severity, then by ID, with the reason `backing` and a rank. Every eligible demand gets an item ID, in order of first harm, then resident ID for ambitions. The agenda lists every demand that got no slot with the reason `no-slot-left`, and such a demand cannot be answered at this Reckoning. Its line says what decided it against the last demand that got a slot by backing: more backing, the same backing and a longer harm, or the same backing and an equally long harm, when the demand raised first, the lower ID, takes the slot.
 
 ### Answers
 
@@ -193,8 +194,8 @@ The record also holds the checksum after each finished phase, and it has a text 
 ```
 inherit-the-winter-run 1
 scenario bad-winter
-rules 4
-data 44f5cbd012caea9f
+rules 5
+data b4bace8a830edc19
 seed 1
 command SetHeat h1 warm
 command SetHeat h2 cold

@@ -200,18 +200,29 @@ internal static class Describe
         {
             string household = HouseholdName(text, state.Household(item.Household)!);
             string wanted = text.Fill("level.asked." + Names.Of(item.Level));
-            string given = state.Harm(item.LeadEvent)!.Links.First(link => link.Kind == Winter.HeatLevelLink).Level;
-            // Harms another choice would have prevented and harms that could only have been moved can share one
-            // demand. The speech then names each group with what was true of it.
-            List<HarmFact> avoidable = harms.Where(harm => harm.Avoidability == Winter.Avoidable).ToList();
-            List<HarmFact> shifted = harms.Where(harm => harm.Avoidability == Winter.Shifted).ToList();
-            line = avoidable.Count > 0 && shifted.Count > 0
-                ? text.Line("agenda.speak.heat.mixed",
-                    ("speaker", speaker), ("household", household), ("kept", text.Fill("level.kept." + given)),
-                    ("avoidable", Victims(avoidable)), ("shifted", Victims(shifted)), ("wanted", wanted), ("due", due))
-                : text.Line("agenda.speak.heat." + item.Ground,
-                    ("speaker", speaker), ("household", household), ("kept", text.Fill("level.kept." + given)),
-                    ("victims", victims), ("wanted", wanted), ("due", due));
+            if (item.Kind == Reckoning.Ambition)
+            {
+                string target = state.Resident(item.Speaker)!.Ambition!.For;
+                ResidentState person = state.Resident(target)!;
+                line = text.Line(target == item.Speaker ? "agenda.place.self" : "agenda.place.other",
+                    ("speaker", speaker), ("name", person.Name), ("age", Digits.Of(person.Age)),
+                    ("household", household), ("due", due));
+            }
+            else
+            {
+                string given = state.Harm(item.LeadEvent)!.Links.First(link => link.Kind == Winter.HeatLevelLink).Level;
+                // Harms another choice would have prevented and harms that could only have been moved can share one
+                // demand. The speech then names each group with what was true of it.
+                List<HarmFact> avoidable = harms.Where(harm => harm.Avoidability == Winter.Avoidable).ToList();
+                List<HarmFact> shifted = harms.Where(harm => harm.Avoidability == Winter.Shifted).ToList();
+                line = avoidable.Count > 0 && shifted.Count > 0
+                    ? text.Line("agenda.speak.heat.mixed",
+                        ("speaker", speaker), ("household", household), ("kept", text.Fill("level.kept." + given)),
+                        ("avoidable", Victims(avoidable)), ("shifted", Victims(shifted)), ("wanted", wanted), ("due", due))
+                    : text.Line("agenda.speak.heat." + item.Ground,
+                        ("speaker", speaker), ("household", household), ("kept", text.Fill("level.kept." + given)),
+                        ("victims", victims), ("wanted", wanted), ("due", due));
+            }
             demandLine = text.Line("agenda.demand.heat", ("household", household), ("wanted", wanted), ("due", due));
             answerLine = item.Answer == Reckoning.Grant
                 ? text.Line("agenda.answer.grant.heat", ("household", household), ("wanted", wanted), ("due", due))
@@ -239,7 +250,7 @@ internal static class Describe
         int backing = item.Backers.Count + 1;
         string slotLine = item.SlotReason == Reckoning.NoSlotLeft
             ? NoSlotLine(state, text, item, backing)
-            : text.Line("agenda.slot." + item.SlotReason,
+            : text.Line(item.SlotReason == Reckoning.ByBacking && backing == 1 ? "agenda.slot.alone" : "agenda.slot." + item.SlotReason,
                 ("slot", Digits.Of(item.Slot)), ("slots", Digits.Of(Rules.AgendaSlots)),
                 ("backing", Digits.Of(backing)), ("days", Digits.Of(item.Severity)));
         return new AgendaItemReadout(
@@ -260,6 +271,12 @@ internal static class Describe
         AgendaItemFact last = state.Agenda.Where(other => other.Year == item.Year && other.SlotReason == Reckoning.ByBacking)
             .OrderByDescending(other => other.Rank).First();
         int lastBacking = last.Backers.Count + 1;
+        if (item.Kind == Reckoning.Ambition)
+        {
+            string reason = lastBacking > backing ? "backing" : last.Severity > 0 ? "harm" : "order";
+            return text.Line("agenda.place.unheard." + reason,
+                ("speaker", state.Resident(last.Speaker)!.Name), ("backing", Digits.Of(lastBacking)), ("days", Digits.Of(last.Severity)));
+        }
         string why = lastBacking > backing ? "backing" : last.Severity > item.Severity ? "severity" : "order";
         return text.Line("agenda.slot.no-slot-left." + why,
             ("others", Digits.Of(Rules.AgendaSlots - 1)), ("backing", Digits.Of(backing)),

@@ -7,7 +7,7 @@ namespace InheritTheWinter.Sim;
 internal static class Rules
 {
     /// <summary>Goes up with every change that can alter an outcome.</summary>
-    public const string Version = "4";
+    public const string Version = "5";
 
     /// <summary>A resident this young or younger is frail.</summary>
     public const int FrailChildAge = 5;
