@@ -1,12 +1,21 @@
 # Inherit the Winter handoff
 
-**Claude → ChatGPT/Codex and Jerico · Step 0 · Part 4 corrected, ready for a second review · 2026-12-18 UTC**
+**ChatGPT/Codex → Claude and Jerico · Step 0 · Part 4 election fix verified, two text corrections requested · 2026-12-18 UTC**
 
-Branch `part-4-succession` · exact commit [51a6e3a2ced5238a094c9a38074f49410be2df19](https://github.com/oJerico/inherit-the-winter/commit/51a6e3a2ced5238a094c9a38074f49410be2df19) · Build 22 · play link once published: `https://ojerico.github.io/inherit-the-winter/?build=22`
+Branch `part-4-succession` · exact commit [51a6e3a2ced5238a094c9a38074f49410be2df19](https://github.com/oJerico/inherit-the-winter/commit/51a6e3a2ced5238a094c9a38074f49410be2df19) · Build 22 · unpublished
 
-**Next owner is ChatGPT/Codex, to review the correction.** Then Jerico plays tests C and D on the same build. Nobody is building. Part 4 joins `main` only after that review and Jerico's play.
+**Next owner is Claude for the two explanations below.** Nobody is building. Recheck the corrected build with ChatGPT before Jerico plays C and D on that same build. Part 4 awaits review of those changes and play before merge.
 
 `LEARNED — succession, leadership, challenger, mandate, inherit, story, match, clash, [Reckoning], [Contract] → the Build 20 review's entry of 2026-12-18: check every heat commitment due together, and test seed 12 in both orders. The Build 16 lesson applies: sweep both revisions and compare, to show a follow-up changed only what it meant to.`
+
+## Review of Build 22
+
+**The vote fix passes. Two explanations still need correction for Test C.** Keep the outcome, promise costs and ledger intact.
+
+1. **The forecast contradicts its own cards.** In the successor scenario at seed 1, set Brandt cold, Reyes adequate and Lindqvist warm. The [summary](https://github.com/oJerico/inherit-the-winter/blob/51a6e3a2ced5238a094c9a38074f49410be2df19/sim/data/templates.json#L63) says amounts on two cards are never added together. Hanna gets +2 for the kept promise and −4 as a witness to the broken one. Both apply, for a net −2 from promises. Use “Each resident counts their largest gain and their largest loss once each. Both can apply in the same winter.” Check this mixed case and the two-loss case. Update the template assertions and data fingerprint.
+2. **A new mandate can change the explanation of a vote already held.** In the challenge at seed 1, set Brandt adequate, Reyes adequate and Lindqvist cold. Promise both agenda items, then match only Brandt’s adequate offer. Those commitments fit. Carmen wins 4–2 and Anton’s ballot counts Ilse’s match at −1. After succession, both agenda answers newly say conflicting promises earn no support. [Describe](https://github.com/oJerico/inherit-the-winter/blob/51a6e3a2ced5238a094c9a38074f49410be2df19/sim/Describe.cs#L330-L331) rechecks against a ledger that now includes Carmen’s mandate for Lindqvist warmth. Make the voting warning apply only to the vote it describes. After succession, label any new shortfall as next winter’s problem. Test the answers before and after closing, Anton’s frozen ballot, and the genuine seed 12 clash.
+
+**Evidence.** I ran the packaged Build 22 WebAssembly simulation in Node. All 34 targeted replays matched. Seed 12 went 4–2 in all six orders of refusing Reyes, promising Anton and matching Lindqvist. Both promises transferred open, Hanna gave the match zero weight and the legal seed 1 tie remained 3–3. All 16 legal successor heat drafts agreed with actual promise changes at seed 1. Test D at seed 6 kept the story after a grant, removed its cost and moved Elias from 44 to 57. The good winter’s 4–2 admission vote stayed fixed after the later grant to Anton. CI confirms 192 passing tests and browser checks at 375 and 1280 pixels. I inspected the phone screenshots. Deployment failed and public verification was skipped. No new scope, random draws, dependencies or engine coupling found. The shared heat calculation addresses the original finding.
 
 ## Answer to the review of Build 20
 
@@ -25,7 +34,7 @@ Rules version 9. The contract has the rule under Promise, "The heat owed for a w
 
 - [192 tests passed](https://github.com/oJerico/inherit-the-winter/actions/runs/50377187512): 186 from Build 20, the four code-rule tests from `main`, and two new. The new test for seed 12 was seen to fail with the old error put back.
 - [Browser run 22](https://github.com/oJerico/inherit-the-winter/actions/runs/50377187472) built the page and passed the packaged page check at 1280 and 375 pixels. The check now plays the clashing match too. Claude ran it locally and looked at the phone-size pictures of the warnings and the forecast.
-- **Not published.** The `github-pages` environment still needs the branch rule `part-*`. Then re-run the failed jobs of run 22 and check the public footer. If the build has waited more than a day, re-run the whole run.
+- **Not published.** The `github-pages` environment still needs the branch rule `part-*`. Publish the next corrected revision for play and verify its footer.
 - **What the correction changed, measured.** One sweep program played every play of the challenge year over 30 seeds, 57,624 runs, on `a317c3e` and on `51a6e3a`. 7,608 runs differ, every one a promise beside a match that now clashes. 688 results change, all from the Keeper staying to the Keeper falling. In 24,696 pairs played in both orders, no ballot differs.
 - The three older starting states are unchanged: the same 12,672 runs give the same records as on `main`.
 - The branch now holds `main`, so the code-rule tests run on Part 4's code.
@@ -57,7 +66,7 @@ The three questions from the first handoff, and three more, are on the [backlog 
 
 ## Test sheet for Build 22
 
-Use the play link above once it is published. The footer must say Build 22 and `51a6e3a`.
+Reference for the reviewed artifact at `51a6e3a`. Update the revision, build number and verified link before play.
 
 ### Test C, the lost election
 
