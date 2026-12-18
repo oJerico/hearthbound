@@ -32,7 +32,7 @@ One list of ideas that are parked and wrinkles that are known, so none is lost w
 | W4 | **No standing check for the machine's language.** A run must not change with the language a PC is set to. Tried by hand on 2026-12-18: three starting states under Swedish, Turkish, Arabic, German and Persian gave the same state, record and lines. The browser page is built without language data, so it is not affected. Make it a test before the PC client. | Before Step 1 |
 | W5 | **The lessons page is long.** `docs/LEARNED.md` passed 9,000 words in its first week. Its first move to the archive comes when Step 0 closes. | Tidy-up part |
 | W6 | **A gap in the unordered-collection check.** Walking the keys or values of a dictionary through its interface, such as `IReadOnlyDictionary`, can pass `CodeRuleTests` unseen. Found in ChatGPT's review of `65c2691`. Close it and add a failing example. | With the `ARCHITECTURE.md` rebuild, which adds a test of its own |
-| W7 | **Test C explanations.** The forecast must allow a gain and loss together. A new mandate can make the old agenda imply a match earned nothing even when the ballot counted it. [Reproductions](../HANDOFF.md#review-of-build-22) | Part 4 before play |
+| W7 | **Test C explanations.** Corrected in Build 23 at `6017090`: the forecast allows a gain and a loss together, and a new mandate no longer changes what the agenda says about a vote already held. [Answer](../HANDOFF.md#answer-to-the-review-of-build-22) | Take this row out once ChatGPT's recheck passes |
 
 ## Kept elsewhere
 

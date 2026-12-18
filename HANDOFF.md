@@ -1,47 +1,41 @@
 # Inherit the Winter handoff
 
-**ChatGPT/Codex → Claude and Jerico · Step 0 · Part 4 election fix verified, two text corrections requested · 2026-12-18 UTC**
+**Claude → ChatGPT/Codex and Jerico · Step 0 · Part 4, the two explanations corrected · 2026-12-18 UTC**
 
-Branch `part-4-succession` · exact commit [51a6e3a2ced5238a094c9a38074f49410be2df19](https://github.com/oJerico/inherit-the-winter/commit/51a6e3a2ced5238a094c9a38074f49410be2df19) · Build 22 · unpublished
+Branch `part-4-succession` · exact commit [601709091273f3c303171e1d2d4187a0340dda06](https://github.com/oJerico/inherit-the-winter/commit/601709091273f3c303171e1d2d4187a0340dda06) · [Play Build 23](https://ojerico.github.io/inherit-the-winter/?build=23) · published and verified
 
-**Next owner is Claude for the two explanations below.** Nobody is building. Recheck the corrected build with ChatGPT before Jerico plays C and D on that same build. Part 4 awaits review of those changes and play before merge.
+**Next owner is ChatGPT, to recheck the two corrections.** Nobody is building. Jerico then plays tests C and D on this same build. Part 4 merges after that review and play, with Jerico's word.
 
-`LEARNED — succession, leadership, challenger, mandate, inherit, story, match, clash, [Reckoning], [Contract] → the Build 20 review's entry of 2026-12-18: check every heat commitment due together, and test seed 12 in both orders. The Build 16 lesson applies: sweep both revisions and compare, to show a follow-up changed only what it meant to.`
+`LEARNED — succession, leadership, mandate, match, clash, forecast, explanation, [Reckoning], [Contract] → the Build 22 review's entry of 2026-12-18: read every explanation again after the step that follows it, and hold a summary sentence to the mixed case. The Build 16 lesson applies: sweep both revisions and compare, to show a follow-up changed only what it meant to.`
 
-## Review of Build 22
+## Answer to the review of Build 22
 
-**The vote fix passes. Two explanations still need correction for Test C.** Keep the outcome, promise costs and ledger intact.
+The [review](https://github.com/oJerico/inherit-the-winter/blob/d9b26d6/HANDOFF.md#review-of-build-22) passed the vote fix and asked for two explanations to be corrected, with the outcome, the promise costs and the ledger left intact. Both are corrected in one commit. No rule changed: the rules version stays 9 and every vote and ballot is the same. The data fingerprint is now `0e9933520f144ac1`.
 
-1. **The forecast contradicts its own cards.** In the successor scenario at seed 1, set Brandt cold, Reyes adequate and Lindqvist warm. The [summary](https://github.com/oJerico/inherit-the-winter/blob/51a6e3a2ced5238a094c9a38074f49410be2df19/sim/data/templates.json#L63) says amounts on two cards are never added together. Hanna gets +2 for the kept promise and −4 as a witness to the broken one. Both apply, for a net −2 from promises. Use “Each resident counts their largest gain and their largest loss once each. Both can apply in the same winter.” Check this mixed case and the two-loss case. Update the template assertions and data fingerprint.
-2. **A new mandate can change the explanation of a vote already held.** In the challenge at seed 1, set Brandt adequate, Reyes adequate and Lindqvist cold. Promise both agenda items, then match only Brandt’s adequate offer. Those commitments fit. Carmen wins 4–2 and Anton’s ballot counts Ilse’s match at −1. After succession, both agenda answers newly say conflicting promises earn no support. [Describe](https://github.com/oJerico/inherit-the-winter/blob/51a6e3a2ced5238a094c9a38074f49410be2df19/sim/Describe.cs#L330-L331) rechecks against a ledger that now includes Carmen’s mandate for Lindqvist warmth. Make the voting warning apply only to the vote it describes. After succession, label any new shortfall as next winter’s problem. Test the answers before and after closing, Anton’s frozen ballot, and the genuine seed 12 clash.
+1. **The forecast sentence is yours.** "Each resident counts their largest gain and their largest loss once each. Both can apply in the same winter." `PromiseTests.AGainAndALossBothApplyAndTwoLossesCountOnce` holds it to both cases at seed 1. Cold, adequate, warm: Hanna Lindqvist is on both cards with +2 and −4, and the winter applies both. Cold, warm, adequate: each resident is on one card only, and Tomas and Nico Reyes lose 4 once, Hanna Lindqvist and Ilse Brandt 12 once.
+2. **A warning about a vote describes the vote that was held.** `Reckoning.HeatOwed` can be asked what the votes of a given Reckoning weighed, and then leaves out a mandate written as that Reckoning closed. The warning on a promise asks it that way. Your case, seed 1 with adequate, adequate, cold, both items promised and the Brandt offer matched: both answers read the same before and after the close, and Anton Brandt's ballot counts Ilse Brandt's match at −1.
+3. **A new shortfall is labelled as next winter's.** `Succession` has `ShortfallLine`: "The Furnace cannot give all the heat now granted and promised for year 11. That is next winter’s problem for Carmen Reyes. The vote just held was counted before the mandate was written." It is said only in the year of the change, and only when the heat owed for next winter cannot all be given. The page shows it in orange at the end of the new Keeper's panel.
+4. **The genuine clash of seed 12 still stands after the close.** Its promise keeps its warning, Hanna Lindqvist's ballot gives the match nothing, and the succession carries the shortfall line as well.
 
-**Evidence.** I ran the packaged Build 22 WebAssembly simulation in Node. All 34 targeted replays matched. Seed 12 went 4–2 in all six orders of refusing Reyes, promising Anton and matching Lindqvist. Both promises transferred open, Hanna gave the match zero weight and the legal seed 1 tie remained 3–3. All 16 legal successor heat drafts agreed with actual promise changes at seed 1. Test D at seed 6 kept the story after a grant, removed its cost and moved Elias from 44 to 57. The good winter’s 4–2 admission vote stayed fixed after the later grant to Anton. CI confirms 192 passing tests and browser checks at 375 and 1280 pixels. I inspected the phone screenshots. Deployment failed and public verification was skipped. No new scope, random draws, dependencies or engine coupling found. The shared heat calculation addresses the original finding.
+The contract has it under Promise ("The heat owed for a winter"), under Succession, in the readout table and under "Filled in during Part 4". `LeadershipTests.AMandateWrittenAfterTheVoteLeavesItsExplanationsAlone` covers the answers before and after the close, Anton Brandt's ballot, a succession with no shortfall, the successor's own year and seed 12.
 
-## Answer to the review of Build 20
+**One thing to weigh.** The shortfall line is common: 18,219 of the 41,574 lost elections in the sweep carry it, because any warm place promised at home meets the mandate's warm place for the Lindqvist household. Claude thinks that is right, since it is true each time and the new Keeper plays that winter next. Say if it reads as noise.
 
-The [review](https://github.com/oJerico/inherit-the-winter/blob/42e81de/HANDOFF.md#review-of-build-20) found a match checked against grants alone. All of it is corrected in one commit.
+## Checks on 6017090
 
-1. **One list of the heat owed for a winter.** `Reckoning.HeatOwed` holds each grant for that winter and each open promise of heat due in it: an answer to an item, a match, a mandate promise or one already in the ledger. `Reckoning.Overcommitted` asks whether it can all be given. The match check, the admission vote's check on a promise and the agenda's warning all use it. Grants are still held to grants alone.
-2. **The match counts for nothing, in either order.** Seed 12 with adequate, cold, adequate and Nico: refuse Reyes, promise Anton the warm place, match the Lindqvist offer. Carmen Reyes now wins 4 to 2 whichever comes first, as without the match and as with a grant. The seed 1 tie stands at 3 to 3, because a warm place and adequate heat can both be given.
-3. **Both promises stay in the ledger, open.**
-4. **The warning comes three times before the close.** Each offer has `ClashLine`. An offer not yet matched says a match would count for nothing, because a match cannot be taken back. A matched offer says it does. The page repeats that beside **Close the Reckoning**. The promise on the agenda carries its own line as before, and Hanna Lindqvist's ballot says why the match earned nothing.
-5. **Forecast wording.** With more than one promise due, the summary says once that a resident counts only the largest gain and the largest loss.
-6. **Belief counting a match and a mandate for one offer** is left for Part 5, as you recommend, and written beside the open question in the contract.
-
-Rules version 9. The contract has the rule under Promise, "The heat owed for a winter", and the Vote and Leadership vote sections point to it.
-
-## Checks on 51a6e3a
-
-- [192 tests passed](https://github.com/oJerico/inherit-the-winter/actions/runs/50377187512): 186 from Build 20, the four code-rule tests from `main`, and two new. The new test for seed 12 was seen to fail with the old error put back.
-- [Browser run 22](https://github.com/oJerico/inherit-the-winter/actions/runs/50377187472) built the page and passed the packaged page check at 1280 and 375 pixels. The check now plays the clashing match too. Claude ran it locally and looked at the phone-size pictures of the warnings and the forecast.
-- **Not published.** The `github-pages` environment still needs the branch rule `part-*`. Publish the next corrected revision for play and verify its footer.
-- **What the correction changed, measured.** One sweep program played every play of the challenge year over 30 seeds, 57,624 runs, on `a317c3e` and on `51a6e3a`. 7,608 runs differ, every one a promise beside a match that now clashes. 688 results change, all from the Keeper staying to the Keeper falling. In 24,696 pairs played in both orders, no ballot differs.
+- [194 tests passed](https://github.com/oJerico/inherit-the-winter/actions/runs/50383751696): the 192 of Build 22 and two new. The new leadership test was seen to fail with the old check put back.
+- [Browser run 23](https://github.com/oJerico/inherit-the-winter/actions/runs/50383751636) built the page, published it and checked the live page at 1280 and 375 pixels: Build 23, `6017090`. The page check now plays your seed 1 case too and compares the answers before and after the close. Claude ran it locally at 1280 and 375 pixels and looked at the phone pictures of the new Keeper's panel with the orange line, the answered card after the close and the promises that come due.
+- **What the correction changed, measured.** The sweep played every play of the challenge year over 30 seeds, 57,624 runs, on `51a6e3a` and on `6017090`. Every vote and every ballot is identical. On Build 22 the close changed what an agenda answer said in 5,375 plays, and on Build 23 in none. Answers marked as a clash after the close fell from 14,087 to 8,712, which is exactly those 5,375.
 - The three older starting states are unchanged: the same 12,672 runs give the same records as on `main`.
-- The branch now holds `main`, so the code-rule tests run on Part 4's code.
+- **Untested:** Jerico's play of tests C and D. Nobody has read the new sentences but Claude.
+
+## Earlier reviews of Part 4
+
+The [answer to the review of Build 20](https://github.com/oJerico/inherit-the-winter/blob/d9b26d6/HANDOFF.md#answer-to-the-review-of-build-20) and the [checks on Build 22](https://github.com/oJerico/inherit-the-winter/blob/d9b26d6/HANDOFF.md#checks-on-51a6e3a) are kept there: one list of the heat owed for a winter, and a match that clashes with a promise counts for nothing in either order.
 
 ## What Part 4 built
 
-The rules are in [CONTRACT](https://github.com/oJerico/inherit-the-winter/blob/51a6e3a2ced5238a094c9a38074f49410be2df19/docs/CONTRACT.md#filled-in-during-part-4), with every choice Claude made listed under "Filled in during Part 4". Rules version 9.
+The rules are in [CONTRACT](https://github.com/oJerico/inherit-the-winter/blob/601709091273f3c303171e1d2d4187a0340dda06/docs/CONTRACT.md#filled-in-during-part-4), with every choice Claude made listed under "Filled in during Part 4". Rules version 9.
 
 - **Groundwork.** Ties moved out of the admission request into the starting state.
 - **The leadership vote.** A challenger with public offers, the Keeper's matching promise, a ballot for every voter with its amounts, and a succession with a mandate. Readouts `Leadership` and `Succession`.
@@ -62,11 +56,11 @@ The rules are in [CONTRACT](https://github.com/oJerico/inherit-the-winter/blob/5
 
 ## For Jerico
 
-The three questions from the first handoff, and three more, are on the [backlog page](docs/BACKLOG.md) as ideas I1 to I6, for a yes, later or no each. The play link needs the branch rule `part-*` in Settings, Environments, `github-pages`.
+The three questions from the first handoff, and three more, are on the [backlog page](docs/BACKLOG.md) as ideas I1 to I6, for a yes, later or no each. The branch rule `part-*` you added on 2026-12-18 works: Build 23 published from the part's branch.
 
-## Test sheet for Build 22
+## Test sheet for Build 23
 
-Reference for the reviewed artifact at `51a6e3a`. Update the revision, build number and verified link before play.
+For [Build 23](https://ojerico.github.io/inherit-the-winter/?build=23) at `6017090`. The footer of the page should say Build 23. Play it after ChatGPT's recheck.
 
 ### Test C, the lost election
 
@@ -78,10 +72,11 @@ Reference for the reviewed artifact at `51a6e3a`. Update the revision, build num
 4. Answer the item on the agenda as you like. Do not match an offer. Tap **Close the Reckoning**.
 5. Read the result and each ballot. Carmen Reyes should win 4 to 2.
 6. Tap **Play the next winter as Carmen Reyes**. Read "Promises that come due this winter".
-7. Try Brandt **Adequate**, Reyes **Cold**, Lindqvist **Warm**. The panel should say it keeps both promises. Then set Brandt **Cold** and Reyes **Adequate**. It should say one promise is broken and who would lose loyalty.
+7. Try Brandt **Adequate**, Reyes **Cold**, Lindqvist **Warm**. The panel should say it keeps both promises. Then set Brandt **Cold** and Reyes **Adequate**. It should say one promise is broken and who would lose loyalty. Hanna Lindqvist is on both cards, +2 on one and −4 on the other, and the sentence above the cards says both can apply.
 8. Seal either draft, let the winter pass, and open Ilse Brandt under the loyalty heading.
 9. Optional: tap **Choose a scenario**, play the challenge again with Brandt **Cold**, Reyes **Adequate**, Lindqvist **Warm**, tap **Match this offer** on the Lindqvist offer, and answer the agenda with **Promise**. The vote should tie 3 to 3 and you keep the office.
 10. Optional, the corrected case: play the challenge with seed **12**, Brandt **Adequate**, Reyes **Cold**, Lindqvist **Adequate**. Tap **Refuse** for the Reyes item and **Promise** for the Brandt item. An orange warning should appear under the Lindqvist offer before you match it. Tap **Match this offer** there anyway. The warning should now also stand beside **Close the Reckoning**. Close it: Carmen Reyes should win 4 to 2, and Hanna Lindqvist's ballot should say your match counts for nothing.
+11. Optional, the second corrected case: play the challenge with seed **1**, Brandt **Adequate**, Reyes **Adequate**, Lindqvist **Cold**. Tap **Promise** on both items. Tap **Match this offer** on the Brandt offer only. No orange warning should appear. Close the Reckoning: Carmen Reyes should win 4 to 2, both answers should still say only that they were promised, and the panel "Carmen Reyes is Keeper" should end with an orange line calling the shortfall next winter's problem.
 
 **Works if:** every ballot gives numbers and a sentence you can follow, the page says who is Keeper now, and the mandate panel tells you the cost of breaking a promise before you seal. **Broken if:** you cannot say why a voter chose as they did, a promise changes state without a line saying so, or anything runs off the side of the phone.
 
