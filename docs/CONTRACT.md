@@ -49,7 +49,7 @@ Every command is also rejected in the wrong phase, and when it names a household
 | `Agenda` | Up to three items in slot order, each with speaker, backers and why each backs, demand, the harms behind it, its finished line, why it has its slot and the answer it was given. Also the eligible demands that got no slot, and thanks and milestones. Before the winter has passed it says the agenda is not set. | 2, proposals and thanks in 3 |
 | `Why(resident)` | The loyalty total, where the resident stood when the run began, how far the total has moved since, and every contribution with its amount, its source and its finished line. The contributions always add up to the total. When the sum falls outside 0 to 100, a line named `limit` carries the difference. The Keeper has no loyalty, and a resident nobody knows is answered as not found. | 2 |
 | `Memories(resident)` | Each memory: year, event, type, whom the event befell, who it is held against, strength, whether it is secondhand, whether it was made right, what it adds to loyalty now and its finished line | 2 |
-| `Dials(resident)` | Affection, Trust and Respect toward each other resident, in ID order. Unspecified ties start at 50. | 3 |
+| `Dials(resident)` | Affection, Trust and Respect toward each other resident, in ID order. Unspecified ties start at 50. See Ties. | 3, every starting state in 4 |
 | `VoteResult` | Each voter's choice with reasons and amounts, and the outcome | 3 for admission, 4 for leadership |
 | `Succession` | Old Keeper, new Keeper, the mandate, and which promises moved with the office | 4 |
 | `Chronicle` | A summary line and every year whose Reckoning has closed, oldest first. Each year has its Keeper and its entries in order, and each entry has its kind, the event and the agenda item behind it where there is one, the residents involved and a finished line. | 2 |
@@ -155,7 +155,7 @@ Each of these changes cites the demand's lead event and names the item. The numb
 
 ### Vote
 
-In B and E the starting state defines one outside request, its sponsor, directed ties and eligible voters. During the Reckoning `VoteResult` shows that request and after closing it retains the outcome. Otherwise it is null. The Keeper can ignore the request. No slot is used until `TableProposal("admission", request)` takes the next vacant slot. The motion has a separate agenda ID and appears in `VoteResult`, outside the list of demands answered by the Keeper. A duplicate proposal or full agenda is refused. Closing waits for `CallVote(request, keeperChoice)` once tabled. Only one ballot per listed voter, including the Keeper. Arrival falls after the second year.
+In B and E the starting state defines one outside request, its sponsor and eligible voters. During the Reckoning `VoteResult` shows that request and after closing it retains the outcome. Otherwise it is null. The Keeper can ignore the request. No slot is used until `TableProposal("admission", request)` takes the next vacant slot. The motion has a separate agenda ID and appears in `VoteResult`, outside the list of demands answered by the Keeper. A duplicate proposal or full agenda is refused. Closing waits for `CallVote(request, keeperChoice)` once tabled. Only one ballot per listed voter, including the Keeper. Arrival falls after the second year.
 
 Before tabling, `MakePromise(sponsor, "call-vote", request)` may pledge a hearing by next year's Reckoning once. No result can be promised. It binds the office, names the sponsor as beneficiary and has the usual witnesses. A vote held in the same meeting marks the promise kept at close, regardless of outcome. The ledger retains the original deadline and records the year settled. Without a vote the promise remains open for Part 5.
 
@@ -172,6 +172,10 @@ Other voters decide independently. Each adds the following whole points at the m
 `VoteResult` freezes these facts when the vote is called. Each ballot has `Resident`, `IsKeeper`, `Yes` and `Line`. For residents, `Total` sums `Loyalty`, `Trust`, `Heat`, `Values`, `Ambition` and `Support`. The associated heat `Item` and its `Answer` are empty when absent. `Credibility` and `Conflict` apply only to a promise. For the Keeper all scores are zero and only the explicit choice decides. Later answers never change a ballot. Rules version 7 requires both arguments and rejects older run records.
 
 Each voter's record holds the choice and its reasons with amounts: loyalty from memories, current conditions against expectation, and how far each side's promises serve the voter's ambition and values at that side's credibility. A tied leadership vote leaves the Keeper in office, and a tied admission vote fails. The scenario data says which residents can vote. The Keeper and a challenger each vote for themselves in a leadership vote, and the player casts the Keeper’s one ballot on admission.
+
+### Ties
+
+Each resident has three one-way dials toward each other resident: Affection, Trust and Respect, from 0 to 100. A starting state lists the ties it wants beside its residents, as `ties`, each with a `source`, a `target` and the three numbers. A pair it does not name stands at 50 on each dial. The ties belong to the settlement and not to any vote, so the admission vote and the leadership vote read the same numbers and a state with no admission request can have them. A tie from a resident to themselves, to somebody unknown or named twice is refused when the data is read, and so is a request that still holds ties of its own.
 
 ### Compliance
 

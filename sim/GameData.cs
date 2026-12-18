@@ -18,7 +18,8 @@ internal sealed record ScenarioData(
     string Id, string Title, string Intro, int Year,
     int HeatBudget, int CostCold, int CostAdequate, int CostWarm, int WarmPlaces,
     string Keeper, string FurnaceEngineer, string Apprentice,
-    IReadOnlyList<HouseholdData> Households, IReadOnlyList<ResidentData> Residents, RequestData? Request = null)
+    IReadOnlyList<HouseholdData> Households, IReadOnlyList<ResidentData> Residents, IReadOnlyList<TieData> Ties,
+    RequestData? Request = null)
 {
     public int Cost(Heat level) => level switch
     {
@@ -259,12 +260,30 @@ internal sealed class GameData
             Number(file, cost, "cold", 0, 1000), Number(file, cost, "adequate", 0, 1000), Number(file, cost, "warm", 0, 1000),
             Number(file, heat, "warmPlaces", 0, 1000),
             Words(file, root, "keeper"), Words(file, root, "furnaceEngineer"), Words(file, root, "apprentice", allowEmpty: true),
-            households, residents, ReadRequest(file, root, residents));
+            households, residents, ReadTies(file, root, residents), ReadRequest(file, root, residents));
         Check(file, scenario);
         return scenario;
     }
 
-    /// <summary>Read optional admission facts and validate each one-way relationship.</summary>
+    /// <summary>
+    /// Reads the one-way ties between residents. A starting state may leave them out, and every pair it does not
+    /// name stands at the middle of each dial.
+    /// </summary>
+    private static List<TieData> ReadTies(string file, JsonElement root, List<ResidentData> people)
+    {
+        var ties = new List<TieData>();
+        if (!root.TryGetProperty("ties", out _)) return ties;
+        foreach (JsonElement pair in Part(file, root, "ties", JsonValueKind.Array).EnumerateArray())
+        {
+            string from = Words(file, pair, "source"), to = Words(file, pair, "target");
+            if (from == to || !people.Exists(r => r.Id == from) || !people.Exists(r => r.Id == to)
+                || ties.Exists(t => t.From == from && t.To == to)) throw Wrong(file, "invalid or duplicate directed tie");
+            ties.Add(new TieData(from, to, Number(file, pair, "affection", 0, 100), Number(file, pair, "trust", 0, 100), Number(file, pair, "respect", 0, 100)));
+        }
+        return ties;
+    }
+
+    /// <summary>Reads the optional admission request, its sponsor and who can vote on it.</summary>
     private static RequestData? ReadRequest(string file, JsonElement root, List<ResidentData> people)
     {
         if (!root.TryGetProperty("request", out JsonElement request)) return null;
@@ -276,15 +295,9 @@ internal sealed class GameData
             voters.Distinct(StringComparer.Ordinal).Count() != voters.Count ||
             voters.Any(v => !people.Exists(person => person.Id == v && person.Age >= Rules.SpeakingAge)))
             throw Wrong(file, "request voters must be distinct eligible residents including the Keeper and sponsor");
-        var ties = new List<TieData>();
-        foreach (JsonElement pair in Part(file, request, "ties", JsonValueKind.Array).EnumerateArray())
-        {
-            string from = Words(file, pair, "source"), to = Words(file, pair, "target");
-            if (from == to || !people.Exists(r => r.Id == from) || !people.Exists(r => r.Id == to)
-                || ties.Exists(t => t.From == from && t.To == to)) throw Wrong(file, "invalid or duplicate directed tie");
-            ties.Add(new TieData(from, to, Number(file, pair, "affection", 0, 100), Number(file, pair, "trust", 0, 100), Number(file, pair, "respect", 0, 100)));
-        }
-        return new RequestData(id, Words(file, request, "family"), sponsor, voters, ties);
+        // The ties moved out of the request in Part 4. A file that still keeps them there would lose them silently.
+        if (request.TryGetProperty("ties", out _)) throw Wrong(file, "ties belong to the starting state, beside the residents, and not inside the request");
+        return new RequestData(id, Words(file, request, "family"), sponsor, voters);
     }
 
     private static void Check(string file, ScenarioData scenario)

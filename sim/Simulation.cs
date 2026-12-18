@@ -183,7 +183,7 @@ public sealed class Simulation
 
     public IReadOnlyList<DialReadout> Dials(string resident) =>
         state is State run && run.Resident(resident ?? "") is ResidentState fromResident
-            ? run.Residents.Where(r => r.Id != fromResident.Id).Select(r => Admissions.Dials(run, fromResident.Id, r.Id)).ToList()
+            ? run.Residents.Where(r => r.Id != fromResident.Id).Select(r => Ties.Dials(run, fromResident.Id, r.Id)).ToList()
             : Array.Empty<DialReadout>();
 
     /// <summary>

@@ -43,6 +43,9 @@ public sealed record ResidentReadout(
     IReadOnlyList<string> Traits, IReadOnlyList<string> Values, IReadOnlyList<string> ValueNames,
     int? Loyalty, bool Frail, AmbitionReadout? Ambition);
 
+/// <summary>One resident's regard for another: the three one-way dials, each from 0 to 100.</summary>
+public sealed record DialReadout(string Toward, int Affection, int Trust, int Respect);
+
 /// <summary>A resident's wish, whom it is for and whether they intend to speak.</summary>
 public sealed record AmbitionReadout(string Kind, string For, string Strength, string Line);
 

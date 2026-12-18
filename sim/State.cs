@@ -267,7 +267,7 @@ internal sealed class State
                 foreach (ResidentState other in Residents)
                 {
                     if (voter == other) continue;
-                    DialReadout tie = Admissions.Dials(this, voter.Id, other.Id);
+                    DialReadout tie = Ties.Dials(this, voter.Id, other.Id);
                     Line($"tie {voter.Id} {other.Id} {Digits.Of(tie.Affection)} {Digits.Of(tie.Trust)} {Digits.Of(tie.Respect)}");
                 }
             }

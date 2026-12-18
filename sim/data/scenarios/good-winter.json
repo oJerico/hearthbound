@@ -165,6 +165,57 @@
       "loyalty": 50
     }
   ],
+  "ties": [
+    {
+      "source": "r1",
+      "target": "r6",
+      "affection": 60,
+      "trust": 55,
+      "respect": 60
+    },
+    {
+      "source": "r2",
+      "target": "r6",
+      "affection": 55,
+      "trust": 60,
+      "respect": 45
+    },
+    {
+      "source": "r4",
+      "target": "r6",
+      "affection": 80,
+      "trust": 55,
+      "respect": 75
+    },
+    {
+      "source": "r5",
+      "target": "r6",
+      "affection": 75,
+      "trust": 65,
+      "respect": 60
+    },
+    {
+      "source": "r7",
+      "target": "r6",
+      "affection": 45,
+      "trust": 70,
+      "respect": 45
+    },
+    {
+      "source": "r2",
+      "target": "r1",
+      "affection": 50,
+      "trust": 60,
+      "respect": 50
+    },
+    {
+      "source": "r7",
+      "target": "r1",
+      "affection": 50,
+      "trust": 80,
+      "respect": 50
+    }
+  ],
   "request": {
     "id": "q1",
     "family": "Voss",
@@ -176,57 +227,6 @@
       "r5",
       "r6",
       "r7"
-    ],
-    "ties": [
-      {
-        "source": "r1",
-        "target": "r6",
-        "affection": 60,
-        "trust": 55,
-        "respect": 60
-      },
-      {
-        "source": "r2",
-        "target": "r6",
-        "affection": 55,
-        "trust": 60,
-        "respect": 45
-      },
-      {
-        "source": "r4",
-        "target": "r6",
-        "affection": 80,
-        "trust": 55,
-        "respect": 75
-      },
-      {
-        "source": "r5",
-        "target": "r6",
-        "affection": 75,
-        "trust": 65,
-        "respect": 60
-      },
-      {
-        "source": "r7",
-        "target": "r6",
-        "affection": 45,
-        "trust": 70,
-        "respect": 45
-      },
-      {
-        "source": "r2",
-        "target": "r1",
-        "affection": 50,
-        "trust": 60,
-        "respect": 50
-      },
-      {
-        "source": "r7",
-        "target": "r1",
-        "affection": 50,
-        "trust": 80,
-        "respect": 50
-      }
     ]
   }
 }

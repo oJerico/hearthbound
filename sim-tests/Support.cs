@@ -196,6 +196,12 @@ internal sealed class Town
     public string Engineer = "r2";
     public string Apprentice = "";
 
+    /// <summary>
+    /// More of the starting state, as JSON members that each end in a comma: ties, a challenge, promises already in
+    /// the ledger or family stories. It goes in before the households.
+    /// </summary>
+    public string Extra = "";
+
     /// <summary>The loyalty the residents added next will start with.</summary>
     public int Loyalty = 50;
 
@@ -225,6 +231,7 @@ internal sealed class Town
         return "{ \"id\": \"" + id + "\", \"title\": \"A test town\", \"intro\": \"A town for one test.\", \"year\": " + Year + ",\n"
             + "  \"heat\": { \"budget\": " + Budget + ", \"cost\": { \"cold\": " + Cold + ", \"adequate\": " + Adequate + ", \"warm\": " + Warm + " }, \"warmPlaces\": " + WarmPlaces + " },\n"
             + "  \"keeper\": \"" + Keeper + "\", \"furnaceEngineer\": \"" + Engineer + "\", \"apprentice\": \"" + Apprentice + "\",\n"
+            + (Extra == "" ? "" : "  " + Extra + "\n")
             + "  \"households\": [\n    " + string.Join(",\n    ", households) + "\n  ],\n"
             + "  \"residents\": [\n    " + string.Join(",\n    ", people) + "\n  ]\n}\n";
     }
