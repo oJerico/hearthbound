@@ -130,6 +130,8 @@ internal static class TemplateCatalogue
         ("reject.vote-unavailable", None),
         ("reject.vote-pending", None),
         ("agenda.motion", None),
+        ("meeting.thanks", new[] { "engineer", "apprentice" }),
+        ("meeting.milestone", new[] { "year" }),
         ("agenda.pending", None), ("agenda.empty", None),
         ("agenda.summary", new[] { "items", "waiting" }),
         ("agenda.closed", new[] { "year" }),

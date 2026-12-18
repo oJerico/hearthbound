@@ -212,3 +212,5 @@ footer { width: min(100% - 2 * max(16px, 4vw), 1120px); margin: 8px auto 0; padd
 .admission { display: grid; gap: 10px; border-left: 4px solid var(--cold) }
 .ballots summary { cursor: pointer; padding: 10px 0; color: var(--cold) }
 .ballots li { padding: 8px 0; border-top: 1px solid var(--rule) }
+.item { display: flex; flex-direction: column }
+.item .answers { margin-top: auto; padding-top: 16px }

@@ -210,7 +210,7 @@
         "source": "r7",
         "target": "r6",
         "affection": 45,
-        "trust": 35,
+        "trust": 45,
         "respect": 45
       }
     ]

@@ -118,8 +118,10 @@ internal sealed class State
     /// <summary>
     /// Every demand brought to a Reckoning, with or without a slot, in ID order. Only <see cref="Reckoning"/> changes it.
     /// </summary>
-    public Motion? Motion { get; set; }
     public List<AgendaItemFact> Agenda { get; } = new();
+
+    /// <summary>The Keeper's optional admission proposal and the votes actually cast.</summary>
+    public Motion? Motion { get; set; }
 
     /// <summary>The promise ledger, in the order the promises were made. Only <see cref="Reckoning"/> adds to it.</summary>
     public List<PromiseFact> Promises { get; } = new();

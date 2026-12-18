@@ -183,8 +183,15 @@ internal static class Describe
             : seated.Count == 0 && state.Motion != null ? text.Line("agenda.motion")
             : seated.Count == 0 ? text.Line("agenda.empty")
             : text.Line("agenda.summary", ("items", Digits.Of(seated.Count)), ("waiting", Digits.Of(unanswered)));
+        var notices = new List<string>();
+        if (state.Apprentice != "")
+            notices.Add(text.Line("meeting.thanks", ("engineer", state.Resident(state.FurnaceEngineer)!.Name),
+                ("apprentice", state.Resident(state.Apprentice)!.Name)));
+        if (state.Harms.Count == 0 && state.Households.All(h => h.Fixed is Heat.Warm or Heat.Adequate))
+            notices.Add(text.Line("meeting.milestone", ("year", Digits.Of(state.Year))));
         return new AgendaReadout(true, state.Year, Rules.AgendaSlots, closed, unanswered, line,
-            seated.Select(item => Item(state, text, item)).ToList(), withoutSlot.Select(item => Item(state, text, item)).ToList());
+            seated.Select(item => Item(state, text, item)).ToList(), withoutSlot.Select(item => Item(state, text, item)).ToList())
+            { Notices = notices };
     }
 
     private static AgendaItemReadout Item(State state, Templates text, AgendaItemFact item)

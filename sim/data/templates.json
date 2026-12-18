@@ -153,6 +153,8 @@
   "reject.vote-unavailable": "Only a proposal on the agenda can go to a vote, and only once.",
   "reject.vote-pending": "Call the vote before closing the Reckoning.",
   "agenda.motion": "The Keeper has put an admission request on the agenda.",
+  "meeting.thanks": "{engineer} thanks {apprentice} for sharing the winter watch at the Furnace.",
+  "meeting.milestone": "Winter {year} passed with every household sheltered from the cold and nobody hurt.",
   "agenda.pending": "The agenda is set when the winter has passed.",
   "agenda.empty": "Nobody brings a demand to this Reckoning.",
   "agenda.summary": "Demands before the Reckoning: {items}. Waiting for an answer: {waiting}.",

@@ -264,7 +264,7 @@ internal sealed class GameData
         return scenario;
     }
 
-    /// <summary>The facts every starting state must satisfy, so that no later rule meets a state it cannot handle.</summary>
+    /// <summary>Read optional admission facts and validate each one-way relationship.</summary>
     private static RequestData? ReadRequest(string file, JsonElement root, List<ResidentData> people)
     {
         if (!root.TryGetProperty("request", out JsonElement request)) return null;

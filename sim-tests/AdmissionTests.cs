@@ -62,7 +62,7 @@ public static class AdmissionTests
     {
         Simulation sim = Meeting();
         Check.Same(7, sim.Dials("r7").Count, "all others");
-        Check.Same(35, sim.Dials("r7").Single(t => t.Toward == "r6").Trust, "toward Nico");
+        Check.Same(45, sim.Dials("r7").Single(t => t.Toward == "r6").Trust, "toward Nico");
         Check.Same(50, sim.Dials("r6").Single(t => t.Toward == "r7").Trust, "reverse");
         Check.Same(0, sim.Dials("r99").Count, "unknown");
         Play.Accepted(sim.TableProposal("admission", "q1"), "propose");
@@ -80,6 +80,20 @@ public static class AdmissionTests
         Play.Reckon(sim);
         var entries = sim.Chronicle().Years.Single().Entries;
         Check.That(entries.Any(e => e.Kind == "admission" && e.Line == result.Result) && !entries.Any(e => e.Kind == "quiet-reckoning"), "a vote ends the streak");
+    }
+
+    public static void AChangeInQuartersCanChangeTheVote()
+    {
+        var sim = Play.Start(1, "peaceful-year");
+        Play.Winter(sim, "adequate,adequate,warm", "r6");
+        Play.Accepted(sim.TableProposal("admission", "q1"), "propose");
+        Play.Accepted(sim.CallVote("q1"), "vote");
+        var result = sim.VoteResult()!;
+        Check.That(result.Passed && result.Ballots.Count(b => b.Yes) == 4, "four to two with warm Lindqvist quarters");
+        var hanna = result.Ballots.Single(b => b.Resident == "r7");
+        Check.That(hanna.Loyalty == 3 && hanna.Total == 1, "the warmer offer moved Hanna across the line");
+        Play.Reckon(sim);
+        Check.That(Simulation.Replay(sim.RunRecord()).Matches, "majority replays");
     }
 
     public static void TheBrowserCanCallAndReadTheVote()

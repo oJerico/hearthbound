@@ -103,7 +103,7 @@ function render() {
         };
         view.person = id => view.residents.find(resident => resident.id === id);
         view.home = id => view.households.find(household => household.id === id);
-        screen.replaceChildren(...runScreen(view));
+        screen.replaceChildren(...runScreen(view).filter(node => node != null));
     }
     if (key) {
         const same = screen.querySelector('[data-key="' + key + '"]');
@@ -317,6 +317,7 @@ function reckoning(view) {
         el('section', { class: 'panel meeting', id: 'reckoning' },
             el('h3', { text: 'The Reckoning of year ' + agenda.year }),
             el('p', { class: 'lead', id: 'agenda-line', text: agenda.line }),
+            agenda.notices.map(line => el('p', { class: 'line good', text: line })),
             agenda.items.length
                 ? el('p', { class: 'hint', text: 'Every item needs an answer, and an answer is final. Grant it and the next Sealing is held to it. Promise it and it goes into the ledger, to be judged when it comes due. Refuse it and the Keeper loses loyalty with everyone behind it.' })
                 : null),
@@ -453,10 +454,10 @@ function itemCard(view, item, open) {
         el('p', { class: 'lead', text: item.line }),
         el('h4', { text: item.slot ? 'Why it is heard' : 'Why it is not heard' }),
         el('p', { class: 'line', text: item.slotLine }),
-        el('h4', { text: 'Who stands behind it' }),
+        item.backers.length || item.kind !== 'ambition' ? el('h4', { text: 'Who stands behind it' }) : null,
         item.backers.length
             ? el('ul', { class: 'links' }, item.backers.map(backer => el('li', { text: backer.line })))
-            : el('p', { class: 'line quiet', text: 'The speaker alone.' }),
+            : item.kind === 'ambition' ? null : el('p', { class: 'line quiet', text: 'The speaker alone.' }),
         item.harms.length ? el('h4', { text: 'The harm behind it' }) : null,
         item.harms.length ? el('ul', { class: 'links' }, item.harms.map(harm => el('li', { text: harm.line + ' ' + harm.avoidabilityLine }))) : null,
         item.answer ? el('h4', { text: 'The Keeper\'s answer' }) : null,

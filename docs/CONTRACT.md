@@ -137,6 +137,8 @@ The good winter (`good-winter`) and peaceful year (`peaceful-year`) use the same
 - **Who backs.** Each backer is counted once, is 14 or older and is not the Keeper. The record gives one of two grounds. `household`: the backer lives in the speaker's household. `shared-sealing`: the backer lives elsewhere and holds a memory from this year that is held against the Keeper, unless the demand comes at their own household's expense. A demand comes at a household's expense when that household has a heat demand of its own and next winter cannot meet both. Backing is the speaker and the backers together.
 - **Grievance severity.** The length in days of the longest harm behind the demand. That harm's event is the demand's lead event.
 
+Thanks and milestones appear in `Agenda.Notices` after winter and use no slots. The engineer thanks the actual apprentice if one served. A year with all households at least adequate and no harm earns a milestone.
+
 ### Agenda slot
 
 Step 0 has three slots. When there is a grievance, the first is reserved for the most severe grievance, the lower ID on a tie, with the reason `most-severe-unresolved`. All remaining slots (all three in a harm-free year) go by backing, then by severity, then by ID, with the reason `backing` and a rank. Every eligible demand gets an item ID, in order of first harm, then resident ID for ambitions. The agenda lists every demand that got no slot with the reason `no-slot-left`, and such a demand cannot be answered at this Reckoning. Its line says what decided it against the last demand that got a slot by backing: more backing, the same backing and a longer harm, or the same backing and an equally long harm, when the demand raised first, the lower ID, takes the slot.
@@ -202,7 +204,7 @@ The record also holds the checksum after each finished phase, and it has a text 
 inherit-the-winter-run 1
 scenario bad-winter
 rules 5
-data 9bd9992e8b0f3d5e
+data 063ec15c210e83d8
 seed 1
 command SetHeat h1 warm
 command SetHeat h2 cold
@@ -302,12 +304,12 @@ Each of these was open or unstated in the agreed contract. Claude settled it whi
 | The Chronicle's six kinds of entry, their order and whom each names, and that a year is written when its Reckoning closes | Chronicle |
 | The Chronicle is worked out from the record and stores nothing, and each Sealing keeps what its entries need | Chronicle |
 
-These questions are left for the Part 2 review.
+These questions carry forward to the second year.
 
 - Do a year's comparisons and expectation keep counting in later years, or fade? Step 0 has two years, so Part 5 needs the answer.
 - A grant is recorded as an answer on its item and nothing yet enforces it, because no scenario has a next Sealing. Part 5 must hold that Sealing to it, or the grant must be judged like a promise.
 - A promise changes nobody's loyalty when it is made. Should people believe a first promise for nothing, or should a Keeper's credibility discount it from the start?
-- Part 3 introduces directed dials with the first admission vote.
+
 - Grudging compliance changes nothing yet. Should it, in Step 0, or is showing where loyalty will stand enough?
 - A refusal is recorded on the Sealing and is not an event of its own. The architecture notes for Step 1 make it one. Step 0 has nothing that needs to cite it.
 

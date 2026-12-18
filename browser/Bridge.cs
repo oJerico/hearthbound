@@ -304,6 +304,7 @@ public sealed class Bridge
         json.WriteBoolean("closed", agenda.Closed);
         json.WriteNumber("unanswered", agenda.Unanswered);
         json.WriteString("line", agenda.Line);
+        Words(json, "notices", agenda.Notices);
         Items(json, "items", agenda.Items);
         Items(json, "withoutSlot", agenda.WithoutSlot);
         json.WriteEndObject();

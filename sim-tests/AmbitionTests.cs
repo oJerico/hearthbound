@@ -126,6 +126,20 @@ public static class AmbitionTests
         Check.That(Simulation.Replay(good.RunRecord()).Matches, "ledger replays");
     }
 
+    public static void ThanksAndMilestonesAreGroundedAndTakeNoSlot()
+    {
+        var sim = Play.Start(1, Peace);
+        Check.Same(0, sim.Agenda().Notices.Count, "nothing before winter");
+        Play.Winter(sim, Adequate, "r6");
+        Check.Same(2, sim.Agenda().Notices.Count, "one thank you and one milestone");
+        Check.That(sim.Agenda().Notices[0].Contains("Nico Reyes"), "the actual apprentice is thanked");
+        Play.Accepted(sim.TableProposal("admission", "q1"), "use the first slot");
+        Check.Same(1, sim.VoteResult()!.Slot, "both notices are free");
+        sim = Play.Start(1, Peace);
+        Play.Winter(sim, "cold,cold,cold", "none");
+        Check.Same(0, sim.Agenda().Notices.Count, "no watch shared and no mild winter");
+    }
+
     public static void GrievancesKeepPriorityInBothNewScenarios()
     {
         int mixed = 0, overflow = 0, replaced = 0;

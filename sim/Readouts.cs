@@ -157,7 +157,10 @@ public sealed record AgendaItemReadout(
 /// </summary>
 public sealed record AgendaReadout(
     bool Set, int Year, int Slots, bool Closed, int Unanswered, string Line,
-    IReadOnlyList<AgendaItemReadout> Items, IReadOnlyList<AgendaItemReadout> WithoutSlot);
+    IReadOnlyList<AgendaItemReadout> Items, IReadOnlyList<AgendaItemReadout> WithoutSlot)
+{
+    public IReadOnlyList<string> Notices { get; init; } = Array.Empty<string>();
+}
 
 /// <summary>
 /// One promise in the ledger. <see cref="Kind"/> names what counts as keeping it: <c>heat</c> means
