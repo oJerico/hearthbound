@@ -11,7 +11,7 @@ These rules apply to every assistant working in this repository: Claude, ChatGPT
 ## Starting a session
 
 1. Pull the repository.
-2. Read `STATUS.md` and `HANDOFF.md`. Read `docs/DESIGN.md` and `docs/CONTRACT.md` for the part about to be worked on, and only the sections that part needs.
+2. Read `STATUS.md` and `HANDOFF.md`. Read `docs/DESIGN.md` and `docs/CONTRACT.md` for the part about to be worked on, and only the sections that part needs. Read `ARCHITECTURE.md` before work that changes how the code is organised.
 3. Tell the creative director which files you opened, as one short list. When the work is a new part or feature, put the `LEARNED` line from the next section in the same message.
 4. Say what you are about to build and wait for his go.
 
@@ -91,6 +91,7 @@ Every build comes with a test sheet. For each thing to check, the sheet gives:
 
 - Documents say only what is true now. When a decision changes, rewrite the line. Git keeps the old versions.
 - `docs/LEARNED.md` is the one place for history: decisions with dates, dead ends, and which tools and sites work. Each entry starts with its topic labels, from the list at the top of that file.
+- `ARCHITECTURE.md` says how the code is built now and what is agreed for its next step. When a part closes, what was settled moves there from `HANDOFF.md`, and the handoff keeps open work only. A change to it is reviewed like a change to the contract.
 - Before finishing a session, update `STATUS.md`, `HANDOFF.md` and `docs/LEARNED.md` so a new session can carry on without this one.
 
 ## Claude only
