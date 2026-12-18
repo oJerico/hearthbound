@@ -129,6 +129,8 @@ Jerico approved four changes to how we work on 2026-12-18, then added the lesson
 
 ## Carry forward
 
+**After Part 4 merges · Claude.** Rebuild `ARCHITECTURE.md`, approved by Jerico on 2026-12-18: the shape in one picture, a map of which file owns what, the order of a year, recipes for adding a rule, a sentence, a starting state and a command, a pointer to the rule tests, and the present sections on what is agreed and open. Add a test that fails if a simulation file is missing from the map. Its own branch, for ChatGPT's review, before ChatGPT builds Part 5. The seventh review check needs the map.
+
 **Part 5 · ChatGPT.** Keep the vote fixed when the Keeper later gives away a promised place. Jerico decided the broken promise must carry the full cost when judged. Reproduce with good winter, seed 1, adequate quarters and Nico. Promise Hanna, table the proposal, vote yes, then grant Anton. The 4–2 result stands. Test the eventual breach alongside a kept promise, scope motions to their year and test credibility across years. Check whether everyone witnessing every promise causes excessive changes and whether repeated immediate hearings can earn credibility too cheaply. Report admission pass rates separately by Keeper choice. For the next balance test, try the same relationships in the good winter and the peaceful year before changing weights. The pass-rate ranges are testing guides, and making them requirements is Jerico's decision.
 
 **Before the merge.** Return the browser workflow's trigger to `main` alone, and keep `[skip ci]` on every record-only push to `main` while the preview is live.

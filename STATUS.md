@@ -21,6 +21,7 @@
 | 4 | Succession and the inherited story | Claude | Built on `part-4-succession` at `a317c3e`, 2026-12-18. Review found a vote error. Claude to correct it before recheck and play |
 | 5 | The second year and promise deadlines | ChatGPT | Not started |
 | 6 | Scripted Keepers and the automated report | ChatGPT | Not started |
+| — | `ARCHITECTURE.md` rebuilt with a file map, the order of a year and recipes | Claude | Approved 2026-12-18. Starts once Part 4 has merged |
 | 7 | Tidy-up before Step 1 | Jerico assigns | Approved 2026-12-18. Its place in the plan passed review on `working-changes` |
 
 ## Waiting on Jerico
