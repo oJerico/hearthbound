@@ -21,6 +21,8 @@ public static partial class Program
     [JSExport] public static string MakePromise(string to, string kind, string target) => bridge.MakePromise(to, kind, target);
     [JSExport] public static string CallVote(string request, string keeperChoice) => bridge.CallVote(request, keeperChoice);
     [JSExport] public static string VoteResult() => bridge.VoteResult();
+    [JSExport] public static string Leadership() => bridge.Leadership();
+    [JSExport] public static string Succession() => bridge.Succession();
     [JSExport] public static string Dials(string resident) => bridge.Dials(resident);
     [JSExport] public static string CloseReckoning() => bridge.CloseReckoning();
 

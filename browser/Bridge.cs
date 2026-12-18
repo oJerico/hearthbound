@@ -97,6 +97,80 @@ public sealed class Bridge
         json.WriteEndObject();
     });
 
+    /// <summary>This year's challenge for the office of Keeper and, once the Reckoning has closed, every ballot. Null without one.</summary>
+    public string Leadership() => Json(json =>
+    {
+        if (sim.Leadership() is not LeadershipReadout vote) { json.WriteNullValue(); return; }
+        json.WriteStartObject();
+        json.WriteNumber("year", vote.Year);
+        json.WriteString("keeper", vote.Keeper);
+        json.WriteString("challenger", vote.Challenger);
+        json.WriteNumber("tenure", vote.Tenure);
+        Words(json, "voters", vote.Voters);
+        json.WriteString("line", vote.Line);
+        json.WriteString("tenureLine", vote.TenureLine);
+        json.WriteString("scoreLine", vote.ScoreLine);
+        json.WriteStartArray("offers");
+        foreach (OfferReadout offer in vote.Offers)
+        {
+            json.WriteStartObject();
+            json.WriteString("id", offer.Id);
+            json.WriteString("household", offer.Household);
+            json.WriteString("level", offer.Level);
+            json.WriteNumber("dueYear", offer.DueYear);
+            json.WriteString("match", offer.Match);
+            json.WriteBoolean("canMatch", offer.CanMatch);
+            json.WriteString("line", offer.Line);
+            json.WriteString("matchLine", offer.MatchLine);
+            json.WriteEndObject();
+        }
+        json.WriteEndArray();
+        json.WriteBoolean("held", vote.Held);
+        json.WriteBoolean("keeperStays", vote.KeeperStays);
+        json.WriteNumber("forKeeper", vote.ForKeeper);
+        json.WriteNumber("forChallenger", vote.ForChallenger);
+        json.WriteString("result", vote.Result);
+        json.WriteStartArray("ballots");
+        foreach (LeaderBallotReadout ballot in vote.Ballots)
+        {
+            json.WriteStartObject();
+            json.WriteString("resident", ballot.Resident);
+            json.WriteString("role", ballot.Role);
+            json.WriteNumber("loyalty", ballot.Loyalty);
+            json.WriteNumber("trust", ballot.Trust);
+            json.WriteNumber("tenure", ballot.Tenure);
+            json.WriteString("offer", ballot.Offer);
+            json.WriteNumber("offerPoints", ballot.OfferPoints);
+            Belief(json, "offerBelief", ballot.OfferBelief);
+            json.WriteString("match", ballot.Match);
+            json.WriteNumber("matchPoints", ballot.MatchPoints);
+            Belief(json, "matchBelief", ballot.MatchBelief);
+            json.WriteBoolean("matchConflict", ballot.MatchConflict);
+            json.WriteNumber("total", ballot.Total);
+            json.WriteBoolean("forChallenger", ballot.ForChallenger);
+            json.WriteString("line", ballot.Line);
+            json.WriteEndObject();
+        }
+        json.WriteEndArray();
+        json.WriteEndObject();
+    });
+
+    /// <summary>The latest change of Keeper, with the mandate and the promises that passed with the office. Null when there was none.</summary>
+    public string Succession() => Json(json =>
+    {
+        if (sim.Succession() is not SuccessionReadout succession) { json.WriteNullValue(); return; }
+        json.WriteStartObject();
+        json.WriteNumber("year", succession.Year);
+        json.WriteString("oldKeeper", succession.OldKeeper);
+        json.WriteString("newKeeper", succession.NewKeeper);
+        json.WriteString("line", succession.Line);
+        json.WriteString("mandateLine", succession.MandateLine);
+        json.WriteString("movedLine", succession.MovedLine);
+        Promises(json, "mandate", succession.Mandate);
+        Promises(json, "moved", succession.Moved);
+        json.WriteEndObject();
+    });
+
     public string Scenarios() => Json(json =>
     {
         json.WriteStartArray();
@@ -589,10 +663,26 @@ public sealed class Bridge
             json.WriteString("stateName", promise.StateName);
             json.WriteNumber("yearSettled", promise.YearSettled);
             json.WriteString("item", promise.Item);
+            json.WriteString("origin", promise.Origin);
+            json.WriteString("bound", promise.Bound);
+            json.WriteString("offer", promise.Offer);
             json.WriteString("line", promise.Line);
             json.WriteEndObject();
         }
         json.WriteEndArray();
+    }
+
+    private static void Belief(Utf8JsonWriter json, string name, BeliefReadout? belief)
+    {
+        if (belief is null) { json.WriteNull(name); return; }
+        json.WriteStartObject(name);
+        json.WriteString("person", belief.Person);
+        json.WriteNumber("trust", belief.Trust);
+        json.WriteNumber("kept", belief.Kept);
+        json.WriteNumber("broken", belief.Broken);
+        json.WriteNumber("credibility", belief.Credibility);
+        json.WriteString("line", belief.Line);
+        json.WriteEndObject();
     }
 
     private static void Causes(Utf8JsonWriter json, IReadOnlyList<CauseReadout> causes)

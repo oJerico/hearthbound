@@ -20,7 +20,8 @@ seed = next(words[1] for words in lines if words[0] == "seed")
 commands = [words[1:] for words in lines if words[0] == "command"]
 AVOIDABILITY = {"unavoidable", "forced", "shifted", "avoidable"}
 COMPLIANCE = {"gladly", "grudgingly", "refuses"}
-ENTRIES = {"sealing", "apprentice", "harm", "quiet-winter", "demand", "quiet-reckoning", "admission", "hearing"}
+ENTRIES = {"sealing", "apprentice", "harm", "quiet-winter", "demand", "quiet-reckoning", "admission", "hearing",
+           "match", "leadership", "succession"}
 
 
 def fits(page, where):
@@ -209,6 +210,79 @@ def play_new_winters(page, width):
     print(f"{width}px: two rival requests, quiet close, promised hearing, six ballots and replay passed")
 
 
+def play_challenge(page, width):
+    """The challenge year twice with the same luck: once the office is lost and changes hands, once a matched offer and a tie keep it."""
+    for case in ("lost", "kept"):
+        if case == "lost":
+            page.locator('[data-scenario="election-challenge"]').click()
+            page.locator("#seed").fill("1")
+            page.locator("#begin").click()
+        else:
+            page.locator("#again").click()
+        expect(page.locator("body")).to_have_attribute("data-phase", "sealing")
+        expect(page.locator("#challenge")).to_have_attribute("data-held", "false")
+        expect(page.locator("#challenge-line")).to_contain_text("stands against")
+        expect(page.locator("[data-offer]")).to_have_count(2)
+        expect(page.locator("[data-match]")).to_have_count(0)
+        fits(page, "a challenge at the Sealing")
+        heat = ("warm", "adequate", "cold") if case == "lost" else ("cold", "adequate", "warm")
+        for home, level in zip(("h1", "h2", "h3"), heat):
+            tap(page, "SetHeat", [home, level])
+        tap(page, "SealDoors", [])
+        tap(page, "ResolveWinter", [])
+        read_report(page, "reckoning")
+        read_agenda(page)
+        expect(page.locator("[data-match]")).to_have_count(2)
+        expect(page.locator("#close-warning")).to_be_visible()
+        expect(page.locator("[data-promise]")).to_have_count(1)
+        page.locator('[data-match="o1"]').click()
+        expect(page.locator('[data-match-line="o1"]')).to_contain_text("You matched this offer")
+        expect(page.locator("[data-match]")).to_have_count(1)
+        expect(page.locator("[data-promise]")).to_have_count(2)
+        fits(page, "a matched offer")
+        if os.getenv("SCREENSHOTS"):
+            page.locator("#challenge").screenshot(path=f"build/browser-{width}-challenge.png")
+        for item in page.locator("[data-item-card]:not([data-answered]) [data-answer=promise]").all():
+            item.click()
+        page.locator("#close").click()
+        read_report(page, "turn-of-year")
+        expect(page.locator("#challenge")).to_have_attribute("data-held", "true")
+        expect(page.locator("#challenge")).to_have_attribute("data-stays", "false" if case == "lost" else "true")
+        expect(page.locator("[data-match]")).to_have_count(0)
+        ballots = page.locator("[data-leader-ballot]")
+        expect(ballots).to_have_count(6)
+        for ballot in ballots.all():
+            assert ballot.inner_text().strip().endswith("."), "A leadership ballot has an unfinished line: " + ballot.inner_text()
+        expect(page.locator('[data-leader-ballot="r7"]')).to_contain_text("matching promise counts")
+        expect(page.locator('[data-leader-ballot="r7"]')).to_have_attribute("data-for", "challenger" if case == "lost" else "keeper")
+        expect(page.locator('#chronicle [data-entry="match"]')).to_have_count(1)
+        expect(page.locator('#chronicle [data-entry="leadership"]')).to_have_count(1)
+        if case == "lost":
+            expect(page.locator("#leader-result")).to_contain_text("Carmen Reyes takes the office of Keeper")
+            expect(page.locator("#succession-line")).to_contain_text("Carmen Reyes succeeds Ilse Brandt")
+            assert page.locator("#succession [data-promise-line]").count() >= 3, "The succession lists too few promises"
+            expect(page.locator('#chronicle [data-entry="succession"]')).to_have_count(1)
+            expect(page.locator("#loyalty h3")).to_have_text("Loyalty to the new Keeper")
+            expect(page.locator('[data-why="r5"]')).to_have_count(0)
+            expect(page.locator('[data-why="r1"]')).to_have_count(1)
+            if os.getenv("SCREENSHOTS"):
+                page.locator("#challenge").screenshot(path=f"build/browser-{width}-ballots.png")
+                page.locator("#succession").screenshot(path=f"build/browser-{width}-succession.png")
+        else:
+            expect(page.locator("#leader-result")).to_contain_text("A tie leaves Ilse Brandt in office")
+            expect(page.locator("#succession")).to_have_count(0)
+            expect(page.locator('#chronicle [data-entry="succession"]')).to_have_count(0)
+            expect(page.locator('[data-why="r1"]')).to_have_count(0)
+        # Every Why panel adds up under either Keeper.
+        for fold in page.locator("[data-why]").all():
+            amounts = [int(cell.get_attribute("data-amount")) for cell in fold.locator("[data-amount]").all()]
+            total = int(fold.locator("[data-total]").get_attribute("data-total"))
+            assert amounts and sum(amounts) == total, f"A Why panel does not add up after the vote: {amounts} against {total}"
+        fits(page, "after the vote, " + case)
+    page.locator("#choose-winter").click()
+    print(f"{width}px: a leadership challenge lost with a succession, then kept on a tie with a matched offer, and both replays passed")
+
+
 with sync_playwright() as playwright:
     browser = playwright.chromium.launch(
         executable_path=shutil.which("chromium") or shutil.which("google-chrome")
@@ -232,6 +306,7 @@ with sync_playwright() as playwright:
         if os.getenv("SCREENSHOTS"):
             page.screenshot(path=f"build/browser-{width}-start.png")
         play_new_winters(page, width)
+        play_challenge(page, width)
         page.locator('[data-scenario="bad-winter"]').click()
         # The golden run, tapped in the page.
         page.locator("#seed").fill(seed)

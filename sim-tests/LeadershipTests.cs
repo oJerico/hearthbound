@@ -293,7 +293,7 @@ public static class LeadershipTests
             Play.Reckon(sim);
             LeaderBallotReadout hanna = sim.Leadership()!.Ballots.Single(ballot => ballot.Resident == "r7");
             Check.That(hanna is { Match: "p2", MatchPoints: 0, MatchConflict: true, OfferPoints: 2 }, "the match earns nothing: " + hanna.Line);
-            Check.That(hanna.Line.Contains("Ilse Brandt’s matching promise +0. The promises could not all be kept beside what the Reckoning granted."), "and the ballot says why: " + hanna.Line);
+            Check.That(hanna.Line.Contains("Ilse Brandt’s matching promise counts for nothing. The promises could not all be kept beside what the Reckoning granted."), "and the ballot says why: " + hanna.Line);
             Check.Same("open", sim.Ledger().Promises.Single(promise => promise.Id == "p2").State, "the promise still stands in the ledger");
             return;
         }

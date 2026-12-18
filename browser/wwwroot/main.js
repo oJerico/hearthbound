@@ -97,6 +97,8 @@ function render() {
             report: read('WinterReport'),
             agenda: read('Agenda'),
             vote: read('VoteResult'),
+            leadership: read('Leadership'),
+            succession: read('Succession'),
             ledger: read('Ledger'),
             chronicle: read('Chronicle'),
             record: read('RunRecord'),
@@ -183,6 +185,7 @@ function step(name, current, done) {
 function sealing(view) {
     const { settlement, forecast } = view;
     return [
+        challengePanel(view, false),
         heatPanel(view),
         el('section', { class: 'households' }, view.households.map(household => householdCard(view, household, true))),
         el('section', { class: 'panel furnace' },
@@ -312,7 +315,7 @@ function furnaceFacts(view) {
 function reckoning(view) {
     const { agenda } = view;
     return [
-        ...winterReport(view, agenda.items.length || view.vote ? el('a', { class: 'jump', href: '#reckoning', text: 'Go to the Reckoning' }) : null),
+        ...winterReport(view, agenda.items.length || view.vote || view.leadership ? el('a', { class: 'jump', href: '#reckoning', text: 'Go to the Reckoning' }) : null),
         loyalty(view, 'Loyalty after the winter'),
         el('section', { class: 'panel meeting', id: 'reckoning' },
             el('h3', { text: 'The Reckoning of year ' + agenda.year }),
@@ -323,8 +326,12 @@ function reckoning(view) {
                 : null),
         ...agendaCards(view, true),
         admissionPanel(view, true),
+        challengePanel(view, true),
         ledgerPanel(view),
         el('section', { class: 'panel act' },
+            view.leadership && !view.leadership.held
+                ? el('p', { class: 'line', id: 'close-warning', text: 'Closing the Reckoning holds the leadership vote. Nothing can be answered or matched after it.' })
+                : null,
             refusalFor('close'),
             el('button', { class: 'primary', id: 'close', 'data-key': 'close', text: 'Close the Reckoning', onclick: () => {
                 if (send('close', 'CloseReckoning')) window.scrollTo(0, 0);
@@ -337,7 +344,10 @@ function reckoning(view) {
 // The Turn of the year: what the Reckoning decided and what it did to loyalty, then the winter behind it.
 function yearEnd(view) {
     const { agenda, run } = view;
+    const changed = view.succession && view.succession.year === run.year;
     return [
+        challengePanel(view, false),
+        changed ? successionPanel(view) : null,
         chroniclePanel(view),
         el('section', { class: 'panel meeting', id: 'reckoning' },
             el('h3', { text: 'The Reckoning of year ' + agenda.year }),
@@ -345,7 +355,7 @@ function yearEnd(view) {
         ...agendaCards(view, false),
         admissionPanel(view, false),
         ledgerPanel(view),
-        loyalty(view, 'Loyalty after the Reckoning'),
+        loyalty(view, changed ? 'Loyalty to the new Keeper' : 'Loyalty after the Reckoning'),
         el('section', { class: 'panel act' },
             el('p', { class: 'line', text: 'The Turn of the year, and the years after it, are not built yet. This run ends here.' }),
             el('div', { class: 'again' },
@@ -506,6 +516,63 @@ function admissionPanel(view, open) {
                 action('vote-yes', 'Vote yes', 'CallVote', vote.request, 'yes'),
                 action('vote-no', 'Vote no', 'CallVote', vote.request, 'no'))) : null,
         refusalFor('admission'));
+}
+
+// A challenge for the office of Keeper. Before the vote it shows who stands and what they offer, and at the
+// Reckoning each offer can be matched. After the vote it shows the result and every ballot with its sum.
+function challengePanel(view, open) {
+    const vote = view.leadership;
+    if (!vote) return null;
+    const match = offer => el('button', {
+        class: 'choice', 'data-match': offer.id, 'data-key': 'match-' + offer.id, text: 'Match this offer',
+        onclick: () => {
+            if (send('challenge', 'MakePromise', offer.household, 'match-offer', offer.id)) {
+                const panel = document.querySelector('#challenge');
+                panel.focus({ preventScroll: true });
+                panel.scrollIntoView({ block: 'nearest' });
+            }
+        },
+    });
+    return el('section', { class: 'panel challenge', id: 'challenge', tabindex: '-1', 'data-held': String(vote.held), 'data-stays': String(vote.keeperStays) },
+        el('p', { class: 'eyebrow', text: vote.held ? 'The leadership vote' : 'A leadership vote this year' }),
+        el('h3', { text: view.person(vote.challenger).name + ' stands for Keeper' }),
+        vote.held ? el('p', { class: 'lead', id: 'leader-result', text: vote.result }) : el('p', { class: 'line', id: 'challenge-line', text: vote.line }),
+        vote.held ? null : el('p', { class: 'line', text: vote.tenureLine }),
+        el('h4', { text: vote.held ? 'What was offered' : 'What ' + view.person(vote.challenger).name + ' offers' }),
+        el('ul', { class: 'offers' }, vote.offers.map(offer => el('li', { 'data-offer': offer.id, 'data-matched': offer.match || null },
+            el('p', { class: 'line verdict', text: offer.line }),
+            offer.matchLine ? el('p', { class: 'line good', 'data-match-line': offer.id, text: offer.matchLine }) : null,
+            open && offer.canMatch ? match(offer) : null))),
+        open && vote.offers.some(offer => offer.canMatch)
+            ? el('p', { class: 'hint', text: 'A match is your own promise of the same heat, written into the ledger. The household weighs it by how far it believes your word, and it counts for nothing if it cannot be kept beside what you grant.' })
+            : null,
+        refusalFor('challenge'),
+        vote.held ? null : el('p', { class: 'fact' }, el('span', { class: 'key', text: 'Voters' }), vote.voters.map(id => view.person(id).name).join(', ')),
+        el('p', { class: 'line quiet', text: vote.scoreLine }),
+        vote.held ? el('details', { class: 'ballots', open: true },
+            el('summary', { text: 'How everyone voted, and why' }),
+            el('ul', { class: 'links' }, vote.ballots.map(ballot => el('li', {
+                'data-leader-ballot': ballot.resident, 'data-for': ballot.forChallenger ? 'challenger' : 'keeper',
+                class: ballot.role === 'voter' ? '' : 'keeper-vote', text: ballot.line,
+            })))) : null);
+}
+
+// The office has changed hands: who took it, the promises they won it on and the promises that came with it.
+function successionPanel(view) {
+    const { succession } = view;
+    const listed = promises => promises.length
+        ? el('ul', { class: 'links' }, promises.map(promise => el('li', { 'data-promise-line': promise.id, text: promise.line })))
+        : null;
+    return el('section', { class: 'panel succession', id: 'succession' },
+        el('p', { class: 'eyebrow', text: 'A new Keeper' }),
+        el('h3', { text: view.person(succession.newKeeper).name + ' is Keeper' }),
+        el('p', { class: 'lead', id: 'succession-line', text: succession.line }),
+        el('h4', { text: 'The mandate' }),
+        el('p', { class: 'line', text: succession.mandateLine }),
+        listed(succession.mandate),
+        el('h4', { text: 'What came with the office' }),
+        el('p', { class: 'line', text: succession.movedLine }),
+        listed(succession.moved));
 }
 
 function ledgerPanel(view) {

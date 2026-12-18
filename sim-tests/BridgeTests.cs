@@ -203,6 +203,89 @@ public static class BridgeTests
         }
     }
 
+    /// <summary>A challenge year: the page is sent the vote and the succession field for field, and the new promise fields.</summary>
+    public static void TheBridgeSendsTheVoteAndTheSuccessionWhole()
+    {
+        var bridge = new Bridge();
+        Check.Same("null", bridge.Leadership(), "before a run there is no challenge");
+        Check.Same("null", bridge.Succession(), "and no succession");
+        Simulation sim = Play.Start(1, "election-challenge");
+        Accepted(bridge.StartRun("election-challenge", 1), "StartRun");
+        ReadAll(bridge, "a challenge at the Sealing");
+        SameAs(bridge.Leadership(), sim.Leadership(), "the challenge at the Sealing");
+        foreach ((string household, string level) in new[] { ("h1", "warm"), ("h2", "adequate"), ("h3", "cold") })
+        {
+            Accepted(bridge.SetHeat(household, level), "SetHeat");
+            Play.Accepted(sim.SetHeat(household, level), "SetHeat");
+        }
+        Accepted(bridge.SealDoors(), "SealDoors");
+        Accepted(bridge.ResolveWinter(), "ResolveWinter");
+        Play.Accepted(sim.SealDoors(), "SealDoors");
+        Play.Accepted(sim.ResolveWinter(), "ResolveWinter");
+        Accepted(bridge.MakePromise("h3", "match-offer", "o1"), "MakePromise");
+        Play.Accepted(sim.MakePromise("h3", "match-offer", "o1"), "MakePromise");
+        SameAs(bridge.Leadership(), sim.Leadership(), "the challenge with a match");
+        using (JsonDocument rejected = JsonDocument.Parse(bridge.MakePromise("h3", "match-offer", "o1")))
+        {
+            Check.Same("match-unavailable", rejected.RootElement.GetProperty("reason").GetString(), "a second match is rejected through the bridge too");
+        }
+        foreach (AgendaItemReadout item in sim.Agenda().Items)
+        {
+            Accepted(bridge.AnswerItem(item.Id, "promise"), "AnswerItem");
+            Play.Accepted(sim.AnswerItem(item.Id, "promise"), "AnswerItem");
+        }
+        Accepted(bridge.CloseReckoning(), "CloseReckoning");
+        Play.Accepted(sim.CloseReckoning(), "CloseReckoning");
+        ReadAll(bridge, "after a succession");
+        Check.That(sim.Leadership()!.Ballots.Any(ballot => ballot.MatchBelief is not null) && sim.Succession() is { Moved.Count: > 0 },
+            "the year compared here has a believed match and a promise that moved");
+        SameAs(bridge.Leadership(), sim.Leadership(), "the vote");
+        SameAs(bridge.Succession(), sim.Succession(), "the succession");
+        using JsonDocument ledger = JsonDocument.Parse(bridge.Ledger());
+        SameAs(ledger.RootElement.GetProperty("promises").GetRawText(), sim.Ledger().Promises, "the ledger, with who answers for each promise");
+        using JsonDocument run = JsonDocument.Parse(bridge.Run());
+        Check.Same("r5", run.RootElement.GetProperty("keeper").GetString(), "the run names the new Keeper");
+    }
+
+    /// <summary>Checks that JSON text holds a readout whole: every property under its name with a small first letter, and nothing else.</summary>
+    private static void SameAs(string json, object? expected, string what)
+    {
+        using JsonDocument document = JsonDocument.Parse(json);
+        SameAs(document.RootElement, expected, what);
+    }
+
+    private static void SameAs(JsonElement sent, object? expected, string where)
+    {
+        switch (expected)
+        {
+            case null:
+                Check.That(sent.ValueKind == JsonValueKind.Null, $"{where}: expected null, and the page is sent {sent.GetRawText()}");
+                break;
+            case string text:
+                Check.Same(text, sent.GetString(), where);
+                break;
+            case int number:
+                Check.Same(number, sent.GetInt32(), where);
+                break;
+            case bool flag:
+                Check.Same(flag, sent.GetBoolean(), where);
+                break;
+            case System.Collections.IEnumerable list:
+                object?[] items = list.Cast<object?>().ToArray();
+                Check.Same(items.Length, sent.GetArrayLength(), where + ": how many");
+                for (int at = 0; at < items.Length; at++) SameAs(sent[at], items[at], $"{where}[{at}]");
+                break;
+            default:
+                var properties = expected.GetType().GetProperties().Where(property => property.Name != "EqualityContract").ToList();
+                Check.Same(string.Join(",", properties.Select(property => Small(property.Name)).OrderBy(name => name, StringComparer.Ordinal)),
+                    string.Join(",", sent.EnumerateObject().Select(one => one.Name).OrderBy(name => name, StringComparer.Ordinal)), where + ": the fields");
+                foreach (var property in properties) SameAs(sent.GetProperty(Small(property.Name)), property.GetValue(expected), where + "." + property.Name);
+                break;
+        }
+    }
+
+    private static string Small(string name) => char.ToLowerInvariant(name[0]) + name[1..];
+
     public static void ARejectedStartKeepsTheRunThePageHas()
     {
         var bridge = new Bridge();
@@ -233,6 +316,7 @@ public static class BridgeTests
             ("Scenarios", bridge.Scenarios), ("Run", bridge.Run), ("Settlement", bridge.Settlement), ("Households", bridge.Households),
             ("Residents", bridge.Residents), ("Forecast", bridge.Forecast), ("WinterReport", bridge.WinterReport), ("RunRecord", bridge.RunRecord),
             ("Agenda", bridge.Agenda), ("Ledger", bridge.Ledger), ("Chronicle", bridge.Chronicle),
+            ("Leadership", bridge.Leadership), ("Succession", bridge.Succession),
             ("Why of a resident", () => bridge.Why("r5")), ("Why of the Keeper", () => bridge.Why("r1")), ("Why of nobody", () => bridge.Why("r0")),
             ("Memories of a resident", () => bridge.Memories("r5")), ("Memories of nobody", () => bridge.Memories("r0")),
         };
