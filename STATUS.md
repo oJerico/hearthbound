@@ -1,5 +1,7 @@
 # Inherit the Winter status
 
+**Being built: Part 2 corrections for the Build 9 review, by Claude, since 03:25 UTC on 2026-12-18**
+
 **The setting is a Great Hall above ground**, chosen by the creative director on 2026-12-14. `docs/DESIGN.md` describes it. He approved merging the reviewed document at `64bc81f` on 2026-12-15, and it joined `main` at `9f89d2d`. The items it marks recommended still wait for his decision. Step 0 is unchanged.
 
 **Architecture review.** Both assessments are in [HANDOFF.md](HANDOFF.md#review-outcome-and-next-decisions). The discussion continues alongside Part 2 and is settled before Step 1, as the creative director asked on 2026-12-15. Claude answered the two cases, on room identity after a split and on safe bed swaps, and withdrew the two rules they broke. ChatGPT checks the replacements next. No new architecture or engine version has been approved.
