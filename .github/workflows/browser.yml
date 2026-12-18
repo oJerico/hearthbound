@@ -22,6 +22,19 @@ jobs:
       - run: bash tools/build/check.sh
       - run: dotnet workload install wasm-tools --skip-manifest-update
       - run: bash tools/build/browser.sh
+      - name: Play both new winters before publishing
+        run: |
+          python -m pip install playwright==1.55.0
+          python -m http.server 8765 --bind 127.0.0.1 --directory build/browser/wwwroot &
+          server=$!
+          trap 'kill "$server"' EXIT
+          SCREENSHOTS=1 python tools/build/check_browser.py http://127.0.0.1:8765/ "$GITHUB_SHA" "$GITHUB_RUN_NUMBER"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: winter-screens
+          path: build/browser-*.png
+          retention-days: 3
       - uses: actions/upload-pages-artifact@v3
         with:
           path: build/browser/wwwroot

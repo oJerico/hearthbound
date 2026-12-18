@@ -13,6 +13,7 @@ internal sealed class ResidentState
         Traits = data.Traits;
         Values = data.Values;
         StartingLoyalty = data.Loyalty;
+        Ambition = data.Ambition;
     }
 
     public string Id { get; }
@@ -27,6 +28,7 @@ internal sealed class ResidentState
     /// Loyalty now is this with everything since added on, which <see cref="Bonds.Loyalty"/> works out.
     /// </summary>
     public int? StartingLoyalty { get; }
+    public PlaceAmbition? Ambition { get; }
     public bool Frail => Rules.IsFrail(Age);
 }
 
@@ -118,6 +120,9 @@ internal sealed class State
     /// </summary>
     public List<AgendaItemFact> Agenda { get; } = new();
 
+    /// <summary>The Keeper's optional admission proposal and the votes actually cast.</summary>
+    public Motion? Motion { get; set; }
+
     /// <summary>The promise ledger, in the order the promises were made. Only <see cref="Reckoning"/> adds to it.</summary>
     public List<PromiseFact> Promises { get; } = new();
 
@@ -195,6 +200,8 @@ internal sealed class State
         foreach (ResidentState one in Residents)
         {
             Line($"resident {one.Id} age={Digits.Of(one.Age)} household={one.Household} standing={Whole(one.StartingLoyalty)} loyalty={Whole(Bonds.Loyalty(this, one))} traits={Dash(string.Join(",", one.Traits))} values={Dash(string.Join(",", one.Values))}");
+            if (one.Ambition is PlaceAmbition wish)
+                Line($"ambition {one.Id} place for={wish.For} strength={wish.Strength}");
         }
         foreach (HouseholdState one in Households)
         {
@@ -250,6 +257,28 @@ internal sealed class State
                 + $" events={string.Join(",", item.Events)} lead={item.LeadEvent} severity={Digits.Of(item.Severity)}"
                 + $" slot={Digits.Of(item.Slot)} reason={item.SlotReason} rank={Digits.Of(item.Rank)}"
                 + $" answer={Dash(item.Answer)} promise={Dash(item.Promise)}");
+        }
+        if (Scenario.Request is RequestData request)
+        {
+            Line($"request {request.Id} sponsor={request.Sponsor}");
+            foreach (ResidentState voter in Residents)
+            {
+                if (request.Voters.Contains(voter.Id)) Line($"voter {voter.Id}");
+                foreach (ResidentState other in Residents)
+                {
+                    if (voter == other) continue;
+                    DialReadout tie = Admissions.Dials(this, voter.Id, other.Id);
+                    Line($"tie {voter.Id} {other.Id} {Digits.Of(tie.Affection)} {Digits.Of(tie.Trust)} {Digits.Of(tie.Respect)}");
+                }
+            }
+        }
+        if (Motion is Motion motion)
+        {
+            Line($"proposal {motion.Id} year={Digits.Of(motion.Year)} slot={Digits.Of(motion.Slot)} event={motion.Event}");
+            foreach (Ballot vote in motion.Ballots)
+                Line($"vote {vote.Resident} {Digits.Of(vote.Loyalty)} {Digits.Of(vote.Trust)} {Digits.Of(vote.Heat)} {Digits.Of(vote.Values)} {Digits.Of(vote.Ambition)}"
+                    + $" item={Dash(vote.Item)} answer={Dash(vote.Answer)} support={Digits.Of(vote.Support)} credibility={Digits.Of(vote.Credibility)}"
+                    + $" conflict={(vote.Conflict ? 1 : 0)} keeper={(vote.KeeperChoice.HasValue ? 1 : 0)} yes={(vote.Yes ? 1 : 0)}");
         }
         foreach (PromiseFact promise in Promises)
         {

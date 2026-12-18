@@ -141,6 +141,51 @@ public sealed class Simulation
         return Accept("AnswerItem", found.Id, answer);
     }
 
+    public CommandResult TableProposal(string kind, string target)
+    {
+        if (WrongPhase(Phase.Reckoning) is CommandResult wrong) return wrong;
+        State run = state!;
+        if (kind != Admissions.Kind || run.Scenario.Request is not RequestData request || request.Id != target || run.Motion != null)
+            return Reject("proposal-unavailable");
+        int slot = Reckoning.Seated(run).Count + 1;
+        if (slot > Rules.AgendaSlots) return Reject("agenda-full");
+        run.Motion = new Motion("a" + Digits.Of(run.NextItem++), run.Year, slot,
+            "e" + Digits.Of(run.NextEvent++), Array.Empty<Ballot>());
+        return Accept("TableProposal", kind, target);
+    }
+
+    public CommandResult MakePromise(string to, string kind, string target)
+    {
+        if (WrongPhase(Phase.Reckoning) is CommandResult wrong) return wrong;
+        State run = state!;
+        if (kind != Admissions.Hearing || run.Scenario.Request is not RequestData request ||
+            target != request.Id || to != request.Sponsor || run.Motion != null || run.Promises.Any(p => p.Kind == kind))
+            return Reject("hearing-unavailable");
+        run.Promises.Add(new PromiseFact("p" + Digits.Of(run.NextPromise++), run.Keeper, Reckoning.Office,
+            new[] { to }, kind, "", null, run.Year, run.Year + 1,
+            run.Residents.Where(r => Reckoning.CanSpeak(run, r)).Select(r => r.Id).ToList(), Reckoning.Open, 0, ""));
+        return Accept("MakePromise", to, kind, target);
+    }
+
+    public CommandResult CallVote(string request, string keeperChoice)
+    {
+        if (WrongPhase(Phase.Reckoning) is CommandResult wrong) return wrong;
+        State run = state!;
+        if (run.Scenario.Request is not RequestData data || data.Id != request ||
+            run.Motion is not Motion motion || motion.Ballots.Count > 0) return Reject("vote-unavailable");
+        if (keeperChoice is not ("yes" or "no")) return Reject("invalid-ballot");
+        run.Motion = motion with { Ballots = Admissions.Vote(run, data, keeperChoice == "yes") };
+        return Accept("CallVote", request, keeperChoice);
+    }
+
+    public VoteReadout? VoteResult() => state is State run && run.WinterResolved && run.Scenario.Request is RequestData request
+        ? Admissions.Read(run, text, request) : null;
+
+    public IReadOnlyList<DialReadout> Dials(string resident) =>
+        state is State run && run.Resident(resident ?? "") is ResidentState fromResident
+            ? run.Residents.Where(r => r.Id != fromResident.Id).Select(r => Admissions.Dials(run, fromResident.Id, r.Id)).ToList()
+            : Array.Empty<DialReadout>();
+
     /// <summary>
     /// Closes the Reckoning: applies what the answers change, a granted demand's memories made right and the
     /// loyalty gained or lost, and moves to the Turn of the year.
@@ -151,6 +196,14 @@ public sealed class Simulation
         State run = state!;
         int waiting = Reckoning.Seated(run).Count(item => item.Answer == "");
         if (waiting > 0) return Reject("items-unanswered", ("waiting", Digits.Of(waiting)));
+        if (run.Motion is { Ballots.Count: 0 }) return Reject("vote-pending");
+        // The office promised a hearing. Either result fulfils it, even before the deadline.
+        if (run.Motion is { Ballots.Count: > 0 } held && held.Year == run.Year)
+        {
+            int at = run.Promises.FindIndex(p => p.Kind == Admissions.Hearing && p.State == Reckoning.Open);
+            if (at >= 0)
+                run.Promises[at] = run.Promises[at] with { State = Reckoning.Kept, YearSettled = run.Year };
+        }
         Reckoning.Close(run);
         return Finish(Phase.Reckoning, Phase.TurnOfYear, "CloseReckoning");
     }
@@ -216,7 +269,7 @@ public sealed class Simulation
             return new ResidentReadout(
                 resident.Id, resident.Name, resident.Age, resident.Household, post, post == "" ? "" : text.Fill("post." + post),
                 resident.Traits.ToList(), resident.Values.ToList(), resident.Values.Select(value => text.Fill("value." + value)).ToList(),
-                Bonds.Loyalty(run, resident), resident.Frail);
+                Bonds.Loyalty(run, resident), resident.Frail, Describe.Ambition(run, text, resident));
         }).ToList();
     }
 
@@ -344,6 +397,9 @@ public sealed class Simulation
                 ("SealDoors", 0) => fresh.SealDoors(),
                 ("ResolveWinter", 0) => fresh.ResolveWinter(),
                 ("AnswerItem", 2) => fresh.AnswerItem(command.Arguments[0], command.Arguments[1]),
+                ("TableProposal", 2) => fresh.TableProposal(command.Arguments[0], command.Arguments[1]),
+                ("MakePromise", 3) => fresh.MakePromise(command.Arguments[0], command.Arguments[1], command.Arguments[2]),
+                ("CallVote", 2) => fresh.CallVote(command.Arguments[0], command.Arguments[1]),
                 ("CloseReckoning", 0) => fresh.CloseReckoning(),
                 _ => null,
             };

@@ -26,10 +26,10 @@ Every client uses the simulation only through what this page lists: commands tha
 | `SealDoors()` | Sealing | Fixes the allocations, records the Sealing as an event, stores a copy of the forecast and moves to Winter. A resident drafted for the apprentice place who would refuse it, as the forecast shows, does not take it, and the place stays empty. | A household has no heat level | 1, refusals in 2 |
 | `ResolveWinter()` | Winter | Runs the winter in one step, records every harm with its causes, records the memories and loyalty changes the winter leaves, settles the due promises that winter or the Sealing can fulfil, builds the agenda and moves to the Reckoning | Never | 1 |
 | `AnswerItem(item, answer)` | Reckoning | Grants, promises or refuses an agenda item that has a slot. An answer is final. A promise goes into the ledger at once. A grant is a commitment the next Sealing is held to. | The item is unknown, has no slot or is already answered, the answer is not one of the three, or the grant cannot be met next winter together with what is already granted | 2 |
-| `TableProposal(kind, target)` | Reckoning | Puts the Keeper's own proposal on the agenda | No slot is free | 3 |
-| `MakePromise(to, kind, target)` | Reckoning | Makes a promise outside an agenda answer, such as matching a challenger's offer | The promise is not the Keeper's to make: a person's consent, or the result of a vote | 3 |
-| `CallVote(request)` | Reckoning | Puts an admission request to the residents and records every vote with its reasons | The request is not open | 3 |
-| `CloseReckoning()` | Reckoning | Settles the due promises that only a Reckoning action can fulfil, then applies loyalty changes, holds any leadership challenge, applies a succession and moves to Turn of year | An agenda item with a slot is unanswered | 2, challenge and succession in 4 |
+| `TableProposal(kind, target)` | Reckoning | Puts the Keeper's own proposal on the agenda | The proposal is invalid, already tabled or has no free slot | 3 |
+| `MakePromise(to, kind, target)` | Reckoning | Promises the sponsor a hearing on an admission request | Wrong sponsor, kind or request, already pledged or tabled, or a promise of a result | 3 |
+| `CallVote(request, keeperChoice)` | Reckoning | Casts the Keeper’s ballot and records all votes with their reasons | Choice is not `yes` or `no`, the request is wrong, has not been tabled or already went to a vote | 3 |
+| `CloseReckoning()` | Reckoning | Settles the due promises that only a Reckoning action can fulfil, then applies loyalty changes, holds any leadership challenge, applies a succession and moves to Turn of year | An agenda item with a slot is unanswered or a tabled vote is pending | 2, challenge and succession in 4 |
 | `AdvanceYear()` | Turn of year | Opens the next year at the Sealing with everything carried over | The scenario ends after this year | 5 |
 
 Every command is also rejected in the wrong phase, and when it names a household, a resident or a heat level that does not exist.
@@ -42,14 +42,14 @@ Every command is also rejected in the wrong phase, and when it names a household
 | `Run` | Scenario, rules version, data version, seed, year, phase, current Keeper, the checksum after each finished phase, and whether the scenario is complete | 1 |
 | `Settlement` | Heat budget and heat used, the cost of each heat level, the number of warm places and how many are taken, the drafted or fixed allocation, the Furnace engineer, the apprentice, and which residents can hold the apprentice place | 1 |
 | `Households` | Members, drafted heat level and last winter's level | 1 |
-| `Residents` | Name, age, household, post, traits, values, loyalty to the Keeper and whether the resident is frail. The Keeper has no loyalty figure. Ambition from Part 3. | 1 |
+| `Residents` | Name, age, household, post, traits, values, loyalty to the Keeper and whether the resident is frail. The Keeper has no loyalty figure. An optional ambition carries its kind, named resident (`for`), strength and finished line. | 1 |
 | `Forecast` | For the current draft: each household's expected outcome and warnings, each member's risk with its causes, the warnings that concern everyone, and whether a shortage is unavoidable. From Part 2, a summary line and each asked resident's compliance: the order, whether it can be refused, the answer, their loyalty now and where it would stand, the reason and the demand, each with a finished line. After `SealDoors`, the stored copy. | 1, compliance in 2 |
 | `WinterReport` | A summary line, every harm with its cause record, and the residents who came through unharmed | 1 |
 | `Ledger` | Every promise record, a summary of which promises came due and whether each was kept or broken, and the promises still pending in this meeting. None of these takes an agenda slot. | 2 |
 | `Agenda` | Up to three items in slot order, each with speaker, backers and why each backs, demand, the harms behind it, its finished line, why it has its slot and the answer it was given. Also the eligible demands that got no slot, and thanks and milestones. Before the winter has passed it says the agenda is not set. | 2, proposals and thanks in 3 |
 | `Why(resident)` | The loyalty total, where the resident stood when the run began, how far the total has moved since, and every contribution with its amount, its source and its finished line. The contributions always add up to the total. When the sum falls outside 0 to 100, a line named `limit` carries the difference. The Keeper has no loyalty, and a resident nobody knows is answered as not found. | 2 |
 | `Memories(resident)` | Each memory: year, event, type, whom the event befell, who it is held against, strength, whether it is secondhand, whether it was made right, what it adds to loyalty now and its finished line | 2 |
-| `Dials(resident)` | Affection, Trust and Respect toward each other resident | 2 |
+| `Dials(resident)` | Affection, Trust and Respect toward each other resident, in ID order. Unspecified ties start at 50. | 3 |
 | `VoteResult` | Each voter's choice with reasons and amounts, and the outcome | 3 for admission, 4 for leadership |
 | `Succession` | Old Keeper, new Keeper, the mandate, and which promises moved with the office | 4 |
 | `Chronicle` | A summary line and every year whose Reckoning has closed, oldest first. Each year has its Keeper and its entries in order, and each entry has its kind, the event and the agenda item behind it where there is one, the residents involved and a finished line. | 2 |
@@ -122,33 +122,56 @@ Promises are settled at two points. The first two tests are settled in `ResolveW
 
 What Part 2 builds of this: a promise is made by answering an agenda item with `promise`. It goes into the ledger at once, open, due next year, binding the office of Keeper, with the item it answered. A promise of heat is made to the members of the household it names. A promise about the apprentice place is made to the speaker and the backers. The witnesses are every resident old enough to speak at the Reckoning, the Keeper aside. Making a promise changes nobody's loyalty. It is judged when it comes due, which is Part 5, since no Step 0 scenario before then has a second year.
 
+### Starting ambitions
+
+The good winter (`good-winter`) and peaceful year (`peaceful-year`) use the same year, ages, heat, last winter and apprentice. Both have seven measures of heat and one warm place. The peaceful year starts with stronger loyalty and weaker ambitions. Neither changes winter draws. A `place` ambition names a resident of the speaker’s household, including the speaker if appropriate. Only a non-Keeper of speaking age may bring one. Strength is `strong` or `weak`. No ambition is represented by null.
+
 ### Agenda item
 
-`ResolveWinter` builds the agenda from the winter's harms. The agenda, like the forecast, uses no dice.
+`ResolveWinter` builds the agenda from the winter's harms and residents’ strong ambitions. The agenda, like the forecast, uses no dice.
 
+- **Place ambitions.** After grievances, a strong wish asks for warm quarters for the speaker’s household next winter, whether or not it was warm this winter. A weak wish stays private. Skip an impossible request or a household already asking for heat. Keep the first speaker in resident ID order. The item has kind `ambition`, ground `place`, a new lead event, no harms and zero severity. Only eligible housemates back it. It takes the same answers and heat checks as a grievance. Granting a wish clears no harm memory.
 - **Which harms.** A grievance comes only from a harm that is `avoidable` or `shifted`. A `forced` or `unavoidable` harm brings none. The grievance's ground is `the-choice` when any harm behind it is avoidable, and `who-bore-it` when all of them are shifted. The speech names whose harms another choice would have prevented apart from whose could only have been moved to another household, so a demand that holds both kinds says what is true of each.
 - **What is asked.** Each harm asks for one remedy: the one that answers the decision link whose cause added the most risk points, heat before the Furnace on a tie. For the heat level it is one level more than the household was given, for next winter: `adequate` after a cold winter, `warm` after an adequate one. For the empty apprentice place it is that the place be filled by the next Sealing. A remedy nobody could give alone, such as a warm place where there is none, is passed over for the next link, so no demand is impossible to meet. Harms that ask for the same remedy share one demand, so no agenda holds the same demand twice.
 - **Who speaks.** The resident the longest harm befell, if they are 14 or older and not the Keeper. Otherwise the eldest member of their household who is, the lower ID on a tie. If the household has nobody, the next-longest harm is tried, and if no harm yields a speaker the demand is not brought. The Keeper answers demands and never brings or backs one.
 - **Who backs.** Each backer is counted once, is 14 or older and is not the Keeper. The record gives one of two grounds. `household`: the backer lives in the speaker's household. `shared-sealing`: the backer lives elsewhere and holds a memory from this year that is held against the Keeper, unless the demand comes at their own household's expense. A demand comes at a household's expense when that household has a heat demand of its own and next winter cannot meet both. Backing is the speaker and the backers together.
-- **Severity.** The length in days of the longest harm behind the demand. That harm's event is the demand's lead event.
+- **Grievance severity.** The length in days of the longest harm behind the demand. That harm's event is the demand's lead event.
+
+Thanks and milestones appear in `Agenda.Notices` after winter and use no slots. The engineer thanks the actual apprentice if one served. A year with all households at least adequate and no harm earns a milestone.
 
 ### Agenda slot
 
-Step 0 has three slots. The first is reserved for the most severe demand, the lower ID on a tie, with the reason `most-severe-unresolved`. The others go by backing, then by severity, then by ID, with the reason `backing` and a rank. Every eligible demand gets an item ID, in the order its first harm was recorded. The agenda lists every demand that got no slot with the reason `no-slot-left`, and such a demand cannot be answered at this Reckoning. Its line says what decided it against the last demand that got a slot by backing: more backing, the same backing and a longer harm, or the same backing and an equally long harm, when the demand raised first, the lower ID, takes the slot.
+Step 0 has three slots. When there is a grievance, the first is reserved for the most severe grievance, the lower ID on a tie, with the reason `most-severe-unresolved`. All remaining slots (all three in a harm-free year) go by backing, then by severity, then by ID, with the reason `backing` and a rank. Every eligible demand gets an item ID, in order of first harm, then resident ID for ambitions. The agenda lists every demand that got no slot with the reason `no-slot-left`, and such a demand cannot be answered at this Reckoning. Its line says what decided it against the last demand that got a slot by backing: more backing, the same backing and a longer harm, or the same backing and an equally long harm, when the demand raised first, the lower ID, takes the slot.
 
 ### Answers
 
 An answer is one of `grant`, `promise` and `refuse`, and it is final. Nothing an answer does to loyalty happens until `CloseReckoning`.
 
 - **Grant.** The demand is met: the next Sealing is held to it. A grant is rejected as `grant-impossible` when next winter's heat budget or warm places could not meet it together with everything already granted at this Reckoning. Next winter is taken to have this winter's budget. When the Reckoning closes, every memory of the harms behind the demand is marked made right, and the speaker and each backer gain 2 points, from the source `demand-granted`.
-- **Promise.** A promise record goes into the ledger. See Promise.
+- **Promise.** A promise record goes into the ledger. When existing grants prevent fulfillment, the card warns before the choice and the answer explains the conflict. A later grant also updates the warning. A heat request identifies the Keeper’s own household when applicable.
 - **Refuse.** When the Reckoning closes, the speaker and each backer lose 4 points, from the source `demand-refused`.
 
 Each of these changes cites the demand's lead event and names the item. The numbers live in `sim/Rules.cs` and are a first tuning.
 
 ### Vote
 
-Each voter's record holds the choice and its reasons with amounts: loyalty from memories, current conditions against expectation, and how far each side's promises serve the voter's ambition and values at that side's credibility. A tied leadership vote leaves the Keeper in office, and a tied admission vote fails. The scenario data says which residents can vote. The Keeper and a challenger each vote for themselves in a leadership vote, and the Keeper votes like any other resident on an admission.
+In B and E the starting state defines one outside request, its sponsor, directed ties and eligible voters. During the Reckoning `VoteResult` shows that request and after closing it retains the outcome. Otherwise it is null. The Keeper can ignore the request. No slot is used until `TableProposal("admission", request)` takes the next vacant slot. The motion has a separate agenda ID and appears in `VoteResult`, outside the list of demands answered by the Keeper. A duplicate proposal or full agenda is refused. Closing waits for `CallVote(request, keeperChoice)` once tabled. Only one ballot per listed voter, including the Keeper. Arrival falls after the second year.
+
+Before tabling, `MakePromise(sponsor, "call-vote", request)` may pledge a hearing by next year's Reckoning once. No result can be promised. It binds the office, names the sponsor as beneficiary and has the usual witnesses. A vote held in the same meeting marks the promise kept at close, regardless of outcome. The ledger retains the original deadline and records the year settled. Without a vote the promise remains open for Part 5.
+
+The player chooses `yes` or `no` for the Keeper. The command records this choice for replay. The Keeper has one vote, no veto and no casting vote. Only a strict majority passes. A tie fails. A proposal or a hearing pledge ends a quiet meeting streak.
+
+Other voters decide independently. Each adds the following whole points at the moment of the vote. A positive total means yes. Zero and negative totals mean no.
+
+- Loyalty and trust toward the sponsor each contribute their distance from 50 divided by ten, rounded toward zero. The sponsor receives +2 in place of self-trust.
+- Cold quarters cost 3. Fairness, Merit and Freedom add 2 each. Safety and Tradition subtract 2 each.
+- A strong wish for a warm place costs 2 until a grant secures warm quarters for that household. A promise leaves the wish unresolved.
+- The family needs beds and fuel. A heat grant for the voter’s own household adds 2. A heat promise instead adds 2 times credibility divided by 100, rounded to the nearest point with halves up. A promise that cannot fit alongside the grants and other heat promises for that winter adds zero. Grants take precedence. Refusals, unanswered items, apprentice decisions and promises to hold a vote add nothing.
+- Credibility starts with the voter’s trust toward the Keeper, defaulting to 50. Add 25 for each kept promise by this Keeper that the resident witnessed or benefited from and subtract 25 for each known breach. Count each once, then clamp to 0–100. Part 3 starts with no history. Part 5 supplies multi-year settlement. The ballot effect does not itself change loyalty.
+
+`VoteResult` freezes these facts when the vote is called. Each ballot has `Resident`, `IsKeeper`, `Yes` and `Line`. For residents, `Total` sums `Loyalty`, `Trust`, `Heat`, `Values`, `Ambition` and `Support`. The associated heat `Item` and its `Answer` are empty when absent. `Credibility` and `Conflict` apply only to a promise. For the Keeper all scores are zero and only the explicit choice decides. Later answers never change a ballot. Rules version 7 requires both arguments and rejects older run records.
+
+Each voter's record holds the choice and its reasons with amounts: loyalty from memories, current conditions against expectation, and how far each side's promises serve the voter's ambition and values at that side's credibility. A tied leadership vote leaves the Keeper in office, and a tied admission vote fails. The scenario data says which residents can vote. The Keeper and a challenger each vote for themselves in a leadership vote, and the player casts the Keeper’s one ballot on admission.
 
 ### Compliance
 
@@ -176,7 +199,8 @@ Each entry has a kind, the year, the event and the agenda item behind it where t
 - `apprentice`: who trained at the Furnace, that nobody did, or who was given the place and refused it. It names the apprentice or the refuser, and the Furnace engineer.
 - `harm`: one for each harm, in the order they were recorded, with whether it could have been prevented. It names the resident it befell. A winter without harm has one `quiet-winter` entry instead.
 - `demand`: one for each demand brought to the Reckoning, in ID order, with the Keeper's answer, or that it found no slot and went unanswered. It names the speaker, the backers and the Keeper.
-- `quiet-reckoning`: when nobody brought a demand, with the number of years in a row without one.
+- `hearing` records a pledged vote even when the Keeper never tables the request. A separate `admission` entry records the result if the vote takes place.
+- `quiet-reckoning` counts consecutive meetings without demands, hearing pledges or votes.
 
 Each Sealing keeps who was Keeper and Furnace engineer, every household's heat, who held the apprentice place and who refused it, so that a year's entries still say what was true in a later year.
 
@@ -189,8 +213,8 @@ The record also holds the checksum after each finished phase, and it has a text 
 ```
 inherit-the-winter-run 1
 scenario bad-winter
-rules 4
-data c6320cf89345c6d2
+rules 5
+data 063ec15c210e83d8
 seed 1
 command SetHeat h1 warm
 command SetHeat h2 cold
@@ -290,12 +314,12 @@ Each of these was open or unstated in the agreed contract. Claude settled it whi
 | The Chronicle's six kinds of entry, their order and whom each names, and that a year is written when its Reckoning closes | Chronicle |
 | The Chronicle is worked out from the record and stores nothing, and each Sealing keeps what its entries need | Chronicle |
 
-These questions are left for the Part 2 review.
+These questions carry forward to the second year.
 
 - Do a year's comparisons and expectation keep counting in later years, or fade? Step 0 has two years, so Part 5 needs the answer.
 - A grant is recorded as an answer on its item and nothing yet enforces it, because no scenario has a next Sealing. Part 5 must hold that Sealing to it, or the grant must be judged like a promise.
-- A promise changes nobody's loyalty when it is made. Should people believe a first promise for nothing, or should a Keeper's credibility discount it from the start?
-- `Dials(resident)` is marked Part 2 in the readout table and is in none of Part 2's four checkpoints. Nothing in Part 2 reads a dial. Claude recommends marking it Part 3, where votes first use them.
+- For leadership offers, how should credibility affect a first promise? The admission rule above applies to heat commitments only.
+
 - Grudging compliance changes nothing yet. Should it, in Step 0, or is showing where loyalty will stand enough?
 - A refusal is recorded on the Sealing and is not an event of its own. The architecture notes for Step 1 make it one. Step 0 has nothing that needs to cite it.
 

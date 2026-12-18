@@ -5,17 +5,20 @@ namespace InheritTheWinter.Sim;
 /// <summary>One household as a starting state describes it.</summary>
 internal sealed record HouseholdData(string Id, int Number, string Name, Heat? LastWinter);
 
+/// <summary>A wish for a place beside the Furnace for a named member of the speaker’s household.</summary>
+internal sealed record PlaceAmbition(string For, string Strength);
+
 /// <summary>One resident as a starting state describes them. The Keeper has no loyalty to the Keeper.</summary>
 internal sealed record ResidentData(
     string Id, int Number, string Name, int Age, string Household,
-    IReadOnlyList<string> Traits, IReadOnlyList<string> Values, int? Loyalty);
+    IReadOnlyList<string> Traits, IReadOnlyList<string> Values, int? Loyalty, PlaceAmbition? Ambition = null);
 
 /// <summary>A hand-written starting state, read from <c>data/scenarios/</c>.</summary>
 internal sealed record ScenarioData(
     string Id, string Title, string Intro, int Year,
     int HeatBudget, int CostCold, int CostAdequate, int CostWarm, int WarmPlaces,
     string Keeper, string FurnaceEngineer, string Apprentice,
-    IReadOnlyList<HouseholdData> Households, IReadOnlyList<ResidentData> Residents)
+    IReadOnlyList<HouseholdData> Households, IReadOnlyList<ResidentData> Residents, RequestData? Request = null)
 {
     public int Cost(Heat level) => level switch
     {
@@ -238,7 +241,15 @@ internal sealed class GameData
                 if (Array.IndexOf(Values, value) < 0) throw Wrong(file, $"resident {id}: {value} is not one of the six values");
             }
             int? loyalty = one.TryGetProperty("loyalty", out _) ? Number(file, one, "loyalty", 0, 100) : null;
-            residents.Add(new ResidentData(id, number, Words(file, one, "name"), age, home, traits, values, loyalty));
+            PlaceAmbition? ambition = null;
+            if (one.TryGetProperty("ambition", out JsonElement wish))
+            {
+                if (Words(file, wish, "kind") != Rules.Place) throw Wrong(file, $"resident {id}: only a place ambition is supported");
+                string strength = Words(file, wish, "strength");
+                if (strength is not (Rules.Strong or Rules.Weak)) throw Wrong(file, $"resident {id}: ambition strength must be strong or weak");
+                ambition = new PlaceAmbition(Words(file, wish, "for"), strength);
+            }
+            residents.Add(new ResidentData(id, number, Words(file, one, "name"), age, home, traits, values, loyalty, ambition));
         }
         residents.Sort((left, right) => left.Number.CompareTo(right.Number));
 
@@ -248,12 +259,34 @@ internal sealed class GameData
             Number(file, cost, "cold", 0, 1000), Number(file, cost, "adequate", 0, 1000), Number(file, cost, "warm", 0, 1000),
             Number(file, heat, "warmPlaces", 0, 1000),
             Words(file, root, "keeper"), Words(file, root, "furnaceEngineer"), Words(file, root, "apprentice", allowEmpty: true),
-            households, residents);
+            households, residents, ReadRequest(file, root, residents));
         Check(file, scenario);
         return scenario;
     }
 
-    /// <summary>The facts every starting state must satisfy, so that no later rule meets a state it cannot handle.</summary>
+    /// <summary>Read optional admission facts and validate each one-way relationship.</summary>
+    private static RequestData? ReadRequest(string file, JsonElement root, List<ResidentData> people)
+    {
+        if (!root.TryGetProperty("request", out JsonElement request)) return null;
+        string id = Words(file, request, "id");
+        if (!Ids.TryNumber(id, 'q', out _)) throw Wrong(file, "invalid request ID");
+        string sponsor = Words(file, request, "sponsor");
+        List<string> voters = WordList(file, request, "voters");
+        if (!voters.Contains(sponsor) || !voters.Contains(Words(file, root, "keeper")) ||
+            voters.Distinct(StringComparer.Ordinal).Count() != voters.Count ||
+            voters.Any(v => !people.Exists(person => person.Id == v && person.Age >= Rules.SpeakingAge)))
+            throw Wrong(file, "request voters must be distinct eligible residents including the Keeper and sponsor");
+        var ties = new List<TieData>();
+        foreach (JsonElement pair in Part(file, request, "ties", JsonValueKind.Array).EnumerateArray())
+        {
+            string from = Words(file, pair, "source"), to = Words(file, pair, "target");
+            if (from == to || !people.Exists(r => r.Id == from) || !people.Exists(r => r.Id == to)
+                || ties.Exists(t => t.From == from && t.To == to)) throw Wrong(file, "invalid or duplicate directed tie");
+            ties.Add(new TieData(from, to, Number(file, pair, "affection", 0, 100), Number(file, pair, "trust", 0, 100), Number(file, pair, "respect", 0, 100)));
+        }
+        return new RequestData(id, Words(file, request, "family"), sponsor, voters, ties);
+    }
+
     private static void Check(string file, ScenarioData scenario)
     {
         if (file != ScenarioFolder + scenario.Id + ".json") throw Wrong(file, $"the file name and the ID {scenario.Id} must match");
@@ -271,6 +304,13 @@ internal sealed class GameData
         foreach (ResidentData resident in scenario.Residents)
         {
             bool isKeeper = resident.Id == keeper.Id;
+            if (isKeeper && scenario.Request?.Sponsor == resident.Id) throw Wrong(file, "the Keeper cannot sponsor their own hearing");
+            if (resident.Ambition is PlaceAmbition wish)
+            {
+                if (isKeeper || resident.Age < Rules.SpeakingAge) throw Wrong(file, $"resident {resident.Id} cannot bring a place ambition");
+                if (Find(wish.For, "ambition beneficiary").Household != resident.Household)
+                    throw Wrong(file, $"resident {resident.Id}: a place ambition must name their own household member");
+            }
             if (isKeeper && resident.Loyalty is not null) throw Wrong(file, $"the Keeper, {resident.Id}, has no loyalty to the Keeper");
             if (!isKeeper && resident.Loyalty is null) throw Wrong(file, $"resident {resident.Id} needs a loyalty from 0 to 100");
         }

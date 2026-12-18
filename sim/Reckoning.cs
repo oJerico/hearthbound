@@ -7,8 +7,9 @@ namespace InheritTheWinter.Sim;
 /// </summary>
 internal static class Reckoning
 {
-    /// <summary>The one kind of agenda item so far. The Keeper's own proposals arrive in Part 3.</summary>
+    /// <summary>Grievances cite harms. Ambitions have their own event and no victim.</summary>
     public const string Grievance = "grievance";
+    public const string Ambition = "ambition";
 
     // What a demand asks for.
     public const string HeatDemand = "heat";
@@ -33,7 +34,7 @@ internal static class Reckoning
     public const string Refuse = "refuse";
     public static readonly IReadOnlyList<string> Answers = new[] { Grant, Promise, Refuse };
 
-    public const string Open = "open";
+    public const string Open = "open", Kept = "kept", Broken = "broken";
     public const string Office = "office";
 
     /// <summary>What stands in the way of a grant of heat: too little heat, or too few warm places.</summary>
@@ -99,16 +100,33 @@ internal static class Reckoning
                 0, NoSlotLeft, 0, "", ""), draft));
         }
 
+        // A household with a heat grievance already has its hearing. Asking twice could charge loyalty twice.
+        // New requests follow grievances, in resident ID order, and carry their own events for the Chronicle.
+        foreach (ResidentState speaker in state.Residents)
+        {
+            if (speaker.Ambition is not { Strength: Rules.Strong } || !CanSpeak(state, speaker)) continue;
+            string home = speaker.Household;
+            if (items.Exists(other => other.Item.Demand == HeatDemand && other.Item.Household == home)) continue;
+            if (HeatProblem(state, new[] { (home, Heat.Warm) }) is not null) continue;
+            var draft = new Draft(HeatDemand, home, Heat.Warm);
+            items.Add((new AgendaItemFact(
+                "a" + Digits.Of(state.NextItem++), state.Year, Ambition, HeatDemand, home, Heat.Warm, state.Year + 1, Rules.Place,
+                speaker.Id, Array.Empty<BackerFact>(), Array.Empty<string>(), "e" + Digits.Of(state.NextEvent++), 0,
+                0, NoSlotLeft, 0, "", ""), draft));
+        }
+
+        var brought = items.Select(pair => pair.Draft).ToList();
         for (int at = 0; at < items.Count; at++)
         {
             (AgendaItemFact item, Draft draft) = items[at];
-            items[at] = (item with { Backers = Backers(state, item, draft, drafts) }, draft);
+            items[at] = (item with { Backers = Backers(state, item, draft, brought) }, draft);
         }
 
         // The first slot is kept for the most severe grievance, whatever its backing. Of equals, the lower ID.
         int reserved = -1;
         for (int at = 0; at < items.Count; at++)
         {
+            if (items[at].Item.Kind != Grievance) continue;
             if (reserved < 0 || items[at].Item.Severity > items[reserved].Item.Severity) reserved = at;
         }
         // The rest go by backing, then by severity, then by ID. OrderBy keeps equals in ID order.
@@ -125,8 +143,9 @@ internal static class Reckoning
                 continue;
             }
             int rank = ranked.IndexOf(at) + 1;
-            bool seated = rank + 1 <= Rules.AgendaSlots;
-            state.Agenda.Add(item with { Slot = seated ? rank + 1 : 0, SlotReason = seated ? ByBacking : NoSlotLeft, Rank = rank });
+            int slot = reserved < 0 ? rank : rank + 1;
+            bool seated = slot <= Rules.AgendaSlots;
+            state.Agenda.Add(item with { Slot = seated ? slot : 0, SlotReason = seated ? ByBacking : NoSlotLeft, Rank = rank });
         }
     }
 
@@ -206,6 +225,8 @@ internal static class Reckoning
                 backers.Add(new BackerFact(resident.Id, ByHousehold, ""));
                 continue;
             }
+            // A memory of harm explains shared grievances only. A wish has no shared harm.
+            if (item.Kind == Ambition) continue;
             MemoryFact? shared = state.Memories.Find(memory =>
                 memory.Holder == resident.Id && memory.Year == state.Year && memory.About == state.Keeper);
             if (shared is null) continue;
@@ -245,13 +266,19 @@ internal static class Reckoning
     /// What stands in the way of granting an item, or null when it can be granted. A grant is a commitment the
     /// next Sealing is held to, so it must fit next winter's heat together with everything already granted.
     /// </summary>
-    public static (string Kind, int Need, int Have)? GrantProblem(State state, AgendaItemFact item)
+    public static (string Kind, int Need, int Have)? GrantProblem(State state, AgendaItemFact item) =>
+        HeatConflict(state, item, includePromises: false);
+
+    // A promise can lose credibility, but it never reserves fuel or bars a later grant.
+    public static (string Kind, int Need, int Have)? HeatConflict(State state, AgendaItemFact item, bool includePromises)
     {
         if (item.Demand != HeatDemand) return null;
         var wanted = new List<(string Household, Heat Level)> { (item.Household, item.Level!.Value) };
         foreach (AgendaItemFact other in state.Agenda)
         {
-            if (other.Year == state.Year && other.Answer == Grant && other.Demand == HeatDemand) wanted.Add((other.Household, other.Level!.Value));
+            if (other.Id == item.Id || other.DueYear != item.DueYear || other.Demand != HeatDemand) continue;
+            if (other.Answer == Grant || (includePromises && other.Answer == Promise))
+                wanted.Add((other.Household, other.Level!.Value));
         }
         return HeatProblem(state, wanted);
     }

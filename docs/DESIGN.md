@@ -246,6 +246,8 @@ Step 0 is a text-only test of the Sealing, Winter and Reckoning loop. It has no 
 - One resource: heat. Each household is cold, adequate or warm. Warm places beside the Furnace are fewer than households in every scenario.
 - One post, Furnace engineer, with one apprentice place.
 - One admission request from outside. The Keeper can promise to bring it to a vote, and any arrival falls after the second year.
+- The player casts the Keeper’s single admission vote. A tie fails. Residents weigh heat commitments made before the vote. Granting the warm place satisfies the competing wish. Promises count according to credibility, and incompatible promises earn no support. The vote never buys a guaranteed result.
+- Balance checks aim for 30–50% passage in the good winter and 60–80% in the peaceful year across mixed decisions. The bad winter has no admission request yet. Its later target is 5–15%. These ranges guide testing only.
 - The Sealing as one screen, with the compliance forecast. A copy of the forecast is kept, and viewing it never advances the simulation.
 - Winter resolved in one step, recording the causes of every harm.
 - A Reckoning with three agenda slots, answered with grant, promise or refuse. Due promises are settled before the agenda is chosen. Loyalty then updates, and any challenge is voted.

@@ -93,7 +93,19 @@ internal static class History
             people.Add(sealing.Keeper);
             Add(Demand, item.LeadEvent, item.Id, line, people.ToArray());
         }
-        if (items.Count == 0)
+        bool pledged = state.Promises.Exists(p => p.YearMade == sealing.Year && p.Kind == Admissions.Hearing);
+        if (pledged)
+        {
+            RequestData request = state.Scenario.Request!;
+            Add("hearing", "", "", text.Line("chronicle.hearing", ("keeper", keeper),
+                ("sponsor", Name(request.Sponsor)), ("family", request.Family)), sealing.Keeper, request.Sponsor);
+        }
+        if (state.Motion is Motion motion && motion.Year == sealing.Year)
+        {
+            VoteReadout vote = Admissions.Read(state, text, state.Scenario.Request!);
+            Add("admission", motion.Event, motion.Id, vote.Result, vote.Ballots.Select(b => b.Resident).ToArray());
+        }
+        else if (items.Count == 0 && !pledged)
         {
             Add(QuietReckoning, "", "", text.Line("chronicle.quiet-reckoning", ("streak", Digits.Of(QuietStreak(state, sealing.Year)))), sealing.Keeper);
         }
@@ -122,7 +134,8 @@ internal static class History
         {
             int one = state.Sealings[at].Year;
             if (one > year) continue;
-            if (state.Agenda.Exists(item => item.Year == one)) break;
+            if (state.Promises.Exists(p => p.YearMade == one && p.Kind == Admissions.Hearing) ||
+                state.Motion?.Year == one || state.Agenda.Exists(item => item.Year == one)) break;
             streak++;
         }
         return streak;

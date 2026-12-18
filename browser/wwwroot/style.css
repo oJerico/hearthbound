@@ -205,3 +205,18 @@ footer { width: min(100% - 2 * max(16px, 4vw), 1120px); margin: 8px auto 0; padd
   .act, .again { justify-items: stretch; width: 100% }
   .why summary { font-size: 17px; gap: 0 8px }
 }
+
+/* Step 0 scenarios and the Keeper's optional proposal */
+.winter-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 8px; margin: 12px 0 24px }
+.wish { color: var(--ember-soft); margin-top: 6px; font-size: 15px }
+.admission { display: grid; gap: 10px; border-left: 4px solid var(--cold) }
+.ballots summary { cursor: pointer; padding: 10px 0; color: var(--cold) }
+.ballots li { padding: 8px 0; border-top: 1px solid var(--rule) }
+.item { display: flex; flex-direction: column }
+.item .answers { margin-top: auto; padding-top: 16px }
+
+.item .lead, .item .verdict { white-space: pre-line }
+.keeper-ballot { border-top: 1px solid var(--rule); padding-top: 14px; display: grid; gap: 10px }
+.keeper-ballot h4 { margin: 0; color: var(--ember-soft) }
+.keeper-ballot .choice { min-height: 46px; flex: 1; max-width: 180px; font-weight: 650 }
+.ballots .keeper-vote { color: var(--ember-soft) }

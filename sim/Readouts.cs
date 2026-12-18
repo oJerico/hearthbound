@@ -41,7 +41,10 @@ public sealed record HouseholdReadout(
 public sealed record ResidentReadout(
     string Id, string Name, int Age, string Household, string Post, string PostName,
     IReadOnlyList<string> Traits, IReadOnlyList<string> Values, IReadOnlyList<string> ValueNames,
-    int? Loyalty, bool Frail);
+    int? Loyalty, bool Frail, AmbitionReadout? Ambition);
+
+/// <summary>A resident's wish, whom it is for and whether they intend to speak.</summary>
+public sealed record AmbitionReadout(string Kind, string For, string Strength, string Line);
 
 /// <summary>One thing that added risk, with the points it added in the simulation's own sum.</summary>
 public sealed record CauseReadout(string Kind, string Name, int Points);
@@ -133,7 +136,8 @@ public sealed record BackerReadout(string Resident, string Ground, string Line);
 /// One demand brought to the Reckoning. <see cref="Demand"/> is <c>heat</c>, for <see cref="Household"/> at
 /// <see cref="Level"/> or better in the winter of <see cref="DueYear"/>, or <c>apprentice-place</c>, to be filled by
 /// the Sealing of that year. <see cref="Ground"/> is <c>the-choice</c> when another choice would have prevented a harm
-/// behind it, and <c>who-bore-it</c> when the cold could only have been moved. <see cref="Harms"/> are the facts
+/// behind it, <c>who-bore-it</c> when the cold could only have been moved, or <c>place</c> for an ambition.
+/// An ambition has a lead event of its own, no harms and zero severity. <see cref="Harms"/> are the facts
 /// behind it, and <see cref="Severity"/> is the longest of them in days. <see cref="Backing"/> counts the speaker
 /// and the backers. <see cref="Slot"/> is 0 for a demand without a slot, and <see cref="SlotReason"/> is
 /// <c>most-severe-unresolved</c>, <c>backing</c> or <c>no-slot-left</c>. <see cref="Answer"/> is empty until the
@@ -153,7 +157,10 @@ public sealed record AgendaItemReadout(
 /// </summary>
 public sealed record AgendaReadout(
     bool Set, int Year, int Slots, bool Closed, int Unanswered, string Line,
-    IReadOnlyList<AgendaItemReadout> Items, IReadOnlyList<AgendaItemReadout> WithoutSlot);
+    IReadOnlyList<AgendaItemReadout> Items, IReadOnlyList<AgendaItemReadout> WithoutSlot)
+{
+    public IReadOnlyList<string> Notices { get; init; } = Array.Empty<string>();
+}
 
 /// <summary>
 /// One promise in the ledger. <see cref="Kind"/> names what counts as keeping it: <c>heat</c> means

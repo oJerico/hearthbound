@@ -572,9 +572,11 @@ public static class ReckoningTests
         AgendaReadout agenda = sim.Agenda();
         Check.Same("h1:adequate,h2:adequate,h3:adequate", string.Join(",", agenda.Items.OrderBy(item => item.Household).Select(item => $"{item.Household}:{item.Level}")),
             "three cold households each ask for adequate heat, and there is heat for two");
+        Check.That(agenda.Items.Single(i => i.Household == "h1").Line.Contains("Keeper’s own household"), "own grievance");
         Play.Accepted(sim.AnswerItem(agenda.Items[0].Id, Play.Grant), "the first grant");
         Play.Accepted(sim.AnswerItem(agenda.Items[1].Id, Play.Grant), "the second grant");
         string before = Play.Snapshot(sim);
+        Check.That(sim.Agenda().Items[2].Line.Contains("cannot cover this request"), "heat warning before promising");
         CommandResult third = sim.AnswerItem(agenda.Items[2].Id, Play.Grant);
         Play.Rejected(third, "grant-impossible", "the third grant");
         Check.Same("That cannot be granted. With what is already granted, next winter's heat would take 6 measures, and there are 5.", third.Line, "the line gives the sum");

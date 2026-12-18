@@ -1,0 +1,232 @@
+{
+  "id": "peaceful-year",
+  "title": "The peaceful year",
+  "intro": "The fuel is in and Nico is learning the Furnace trade. Anton and Hanna each have a wish for next winter. Both are content to leave it with the Keeper.",
+  "year": 11,
+  "heat": {
+    "budget": 7,
+    "cost": {
+      "cold": 0,
+      "adequate": 2,
+      "warm": 3
+    },
+    "warmPlaces": 1
+  },
+  "keeper": "r1",
+  "furnaceEngineer": "r4",
+  "apprentice": "r6",
+  "households": [
+    {
+      "id": "h1",
+      "name": "Brandt",
+      "lastWinter": "adequate"
+    },
+    {
+      "id": "h2",
+      "name": "Reyes",
+      "lastWinter": "adequate"
+    },
+    {
+      "id": "h3",
+      "name": "Lindqvist",
+      "lastWinter": "adequate"
+    }
+  ],
+  "residents": [
+    {
+      "id": "r1",
+      "name": "Ilse Brandt",
+      "age": 43,
+      "household": "h1",
+      "traits": [
+        "steady",
+        "guarded",
+        "dutiful"
+      ],
+      "values": [
+        "fairness",
+        "safety"
+      ]
+    },
+    {
+      "id": "r2",
+      "name": "Anton Brandt",
+      "age": 72,
+      "household": "h1",
+      "traits": [
+        "proud",
+        "stubborn",
+        "warm"
+      ],
+      "values": [
+        "tradition",
+        "loyalty"
+      ],
+      "loyalty": 78,
+      "ambition": {
+        "kind": "place",
+        "for": "r2",
+        "strength": "weak"
+      }
+    },
+    {
+      "id": "r3",
+      "name": "Mila Brandt",
+      "age": 13,
+      "household": "h1",
+      "traits": [
+        "curious",
+        "bold",
+        "quick"
+      ],
+      "values": [],
+      "loyalty": 75
+    },
+    {
+      "id": "r4",
+      "name": "Tomas Reyes",
+      "age": 56,
+      "household": "h2",
+      "traits": [
+        "exacting",
+        "blunt",
+        "patient"
+      ],
+      "values": [
+        "merit",
+        "safety"
+      ],
+      "loyalty": 75
+    },
+    {
+      "id": "r5",
+      "name": "Carmen Reyes",
+      "age": 52,
+      "household": "h2",
+      "traits": [
+        "shrewd",
+        "outspoken",
+        "generous"
+      ],
+      "values": [
+        "fairness",
+        "merit"
+      ],
+      "loyalty": 75
+    },
+    {
+      "id": "r6",
+      "name": "Nico Reyes",
+      "age": 19,
+      "household": "h2",
+      "traits": [
+        "eager",
+        "restless",
+        "proud"
+      ],
+      "values": [
+        "merit",
+        "freedom"
+      ],
+      "loyalty": 75
+    },
+    {
+      "id": "r7",
+      "name": "Hanna Lindqvist",
+      "age": 31,
+      "household": "h3",
+      "traits": [
+        "gentle",
+        "anxious",
+        "stubborn"
+      ],
+      "values": [
+        "safety",
+        "loyalty"
+      ],
+      "loyalty": 75,
+      "ambition": {
+        "kind": "place",
+        "for": "r8",
+        "strength": "weak"
+      }
+    },
+    {
+      "id": "r8",
+      "name": "Elias Lindqvist",
+      "age": 5,
+      "household": "h3",
+      "traits": [
+        "placid",
+        "clinging",
+        "bright"
+      ],
+      "values": [],
+      "loyalty": 75
+    }
+  ],
+  "request": {
+    "id": "q1",
+    "family": "Voss",
+    "sponsor": "r6",
+    "voters": [
+      "r1",
+      "r2",
+      "r4",
+      "r5",
+      "r6",
+      "r7"
+    ],
+    "ties": [
+      {
+        "source": "r1",
+        "target": "r6",
+        "affection": 60,
+        "trust": 55,
+        "respect": 60
+      },
+      {
+        "source": "r2",
+        "target": "r6",
+        "affection": 55,
+        "trust": 50,
+        "respect": 45
+      },
+      {
+        "source": "r4",
+        "target": "r6",
+        "affection": 80,
+        "trust": 70,
+        "respect": 75
+      },
+      {
+        "source": "r5",
+        "target": "r6",
+        "affection": 75,
+        "trust": 65,
+        "respect": 60
+      },
+      {
+        "source": "r7",
+        "target": "r6",
+        "affection": 45,
+        "trust": 60,
+        "respect": 45
+      },
+      {
+        "source": "r2",
+        "target": "r1",
+        "affection": 50,
+        "trust": 60,
+        "respect": 50
+      },
+      {
+        "source": "r7",
+        "target": "r1",
+        "affection": 50,
+        "trust": 80,
+        "respect": 50
+      }
+    ]
+  }
+}

@@ -37,9 +37,65 @@ public sealed class Bridge
 
     public string AnswerItem(string item, string answer) => Result(sim.AnswerItem(item, answer));
 
+    public string TableProposal(string kind, string target) => Result(sim.TableProposal(kind, target));
+    public string MakePromise(string to, string kind, string target) => Result(sim.MakePromise(to, kind, target));
+    public string CallVote(string request, string keeperChoice) => Result(sim.CallVote(request, keeperChoice));
+
     public string CloseReckoning() => Result(sim.CloseReckoning());
 
     // ---------------------------------------------------------------- readouts
+
+    public string Dials(string resident) => Json(json =>
+    {
+        json.WriteStartArray();
+        foreach (var tie in sim.Dials(resident))
+        {
+            json.WriteStartObject();
+            json.WriteString("toward", tie.Toward);
+            json.WriteNumber("affection", tie.Affection);
+            json.WriteNumber("trust", tie.Trust);
+            json.WriteNumber("respect", tie.Respect);
+            json.WriteEndObject();
+        }
+        json.WriteEndArray();
+    });
+
+    public string VoteResult() => Json(json =>
+    {
+        if (sim.VoteResult() is not VoteReadout vote) { json.WriteNullValue(); return; }
+        json.WriteStartObject();
+        json.WriteString("request", vote.Request);
+        json.WriteString("sponsor", vote.Sponsor);
+        json.WriteString("proposal", vote.Proposal);
+        json.WriteNumber("slot", vote.Slot);
+        json.WriteBoolean("held", vote.Held);
+        json.WriteBoolean("passed", vote.Passed);
+        json.WriteString("line", vote.Line);
+        json.WriteString("result", vote.Result);
+        json.WriteStartArray("ballots");
+        foreach (var b in vote.Ballots)
+        {
+            json.WriteStartObject();
+            json.WriteString("resident", b.Resident);
+            json.WriteNumber("loyalty", b.Loyalty);
+            json.WriteNumber("trust", b.Trust);
+            json.WriteNumber("heat", b.Heat);
+            json.WriteNumber("values", b.Values);
+            json.WriteNumber("ambition", b.Ambition);
+            json.WriteString("item", b.Item);
+            json.WriteString("answer", b.Answer);
+            json.WriteNumber("support", b.Support);
+            json.WriteNumber("credibility", b.Credibility);
+            json.WriteBoolean("conflict", b.Conflict);
+            json.WriteBoolean("isKeeper", b.IsKeeper);
+            json.WriteNumber("total", b.Total);
+            json.WriteBoolean("yes", b.Yes);
+            json.WriteString("line", b.Line);
+            json.WriteEndObject();
+        }
+        json.WriteEndArray();
+        json.WriteEndObject();
+    });
 
     public string Scenarios() => Json(json =>
     {
@@ -158,6 +214,16 @@ public sealed class Bridge
             if (one.Loyalty is int loyalty) json.WriteNumber("loyalty", loyalty);
             else json.WriteNull("loyalty");
             json.WriteBoolean("frail", one.Frail);
+            if (one.Ambition is AmbitionReadout ambition)
+            {
+                json.WriteStartObject("ambition");
+                json.WriteString("kind", ambition.Kind);
+                json.WriteString("for", ambition.For);
+                json.WriteString("strength", ambition.Strength);
+                json.WriteString("line", ambition.Line);
+                json.WriteEndObject();
+            }
+            else json.WriteNull("ambition");
             json.WriteEndObject();
         }
         json.WriteEndArray();
@@ -244,6 +310,7 @@ public sealed class Bridge
         json.WriteBoolean("closed", agenda.Closed);
         json.WriteNumber("unanswered", agenda.Unanswered);
         json.WriteString("line", agenda.Line);
+        Words(json, "notices", agenda.Notices);
         Items(json, "items", agenda.Items);
         Items(json, "withoutSlot", agenda.WithoutSlot);
         json.WriteEndObject();

@@ -159,6 +159,15 @@ internal static class Describe
         return shown;
     }
 
+    public static AmbitionReadout? Ambition(State state, Templates text, ResidentState speaker)
+    {
+        if (speaker.Ambition is not PlaceAmbition wish) return null;
+        ResidentState person = state.Resident(wish.For)!;
+        string key = "ambition.place." + (speaker.Id == person.Id ? "self." : "other.") + wish.Strength;
+        return new AmbitionReadout(Rules.Place, wish.For, wish.Strength, text.Line(key,
+            ("speaker", speaker.Name), ("name", person.Name), ("age", Digits.Of(person.Age))));
+    }
+
     public static AgendaReadout Agenda(State state, Templates text)
     {
         if (!state.WinterResolved)
@@ -171,10 +180,18 @@ internal static class Describe
         int unanswered = seated.Count(item => item.Answer == "");
         bool closed = state.Phase != Phase.Reckoning;
         string line = closed ? text.Line("agenda.closed", ("year", Digits.Of(state.Year)))
+            : seated.Count == 0 && state.Motion != null ? text.Line("agenda.motion")
             : seated.Count == 0 ? text.Line("agenda.empty")
             : text.Line("agenda.summary", ("items", Digits.Of(seated.Count)), ("waiting", Digits.Of(unanswered)));
+        var notices = new List<string>();
+        if (state.Apprentice != "")
+            notices.Add(text.Line("meeting.thanks", ("engineer", state.Resident(state.FurnaceEngineer)!.Name),
+                ("apprentice", state.Resident(state.Apprentice)!.Name)));
+        if (state.Harms.Count == 0 && state.Households.All(h => h.Fixed is Heat.Warm or Heat.Adequate))
+            notices.Add(text.Line("meeting.milestone", ("year", Digits.Of(state.Year))));
         return new AgendaReadout(true, state.Year, Rules.AgendaSlots, closed, unanswered, line,
-            seated.Select(item => Item(state, text, item)).ToList(), withoutSlot.Select(item => Item(state, text, item)).ToList());
+            seated.Select(item => Item(state, text, item)).ToList(), withoutSlot.Select(item => Item(state, text, item)).ToList())
+            { Notices = notices };
     }
 
     private static AgendaItemReadout Item(State state, Templates text, AgendaItemFact item)
@@ -191,18 +208,31 @@ internal static class Describe
         {
             string household = HouseholdName(text, state.Household(item.Household)!);
             string wanted = text.Fill("level.asked." + Names.Of(item.Level));
-            string given = state.Harm(item.LeadEvent)!.Links.First(link => link.Kind == Winter.HeatLevelLink).Level;
-            // Harms another choice would have prevented and harms that could only have been moved can share one
-            // demand. The speech then names each group with what was true of it.
-            List<HarmFact> avoidable = harms.Where(harm => harm.Avoidability == Winter.Avoidable).ToList();
-            List<HarmFact> shifted = harms.Where(harm => harm.Avoidability == Winter.Shifted).ToList();
-            line = avoidable.Count > 0 && shifted.Count > 0
-                ? text.Line("agenda.speak.heat.mixed",
-                    ("speaker", speaker), ("household", household), ("kept", text.Fill("level.kept." + given)),
-                    ("avoidable", Victims(avoidable)), ("shifted", Victims(shifted)), ("wanted", wanted), ("due", due))
-                : text.Line("agenda.speak.heat." + item.Ground,
-                    ("speaker", speaker), ("household", household), ("kept", text.Fill("level.kept." + given)),
-                    ("victims", victims), ("wanted", wanted), ("due", due));
+            if (item.Kind == Reckoning.Ambition)
+            {
+                string target = state.Resident(item.Speaker)!.Ambition!.For;
+                ResidentState person = state.Resident(target)!;
+                line = text.Line(target == item.Speaker ? "agenda.place.self" : "agenda.place.other",
+                    ("speaker", speaker), ("name", person.Name), ("age", Digits.Of(person.Age)),
+                    ("household", household), ("due", due));
+            }
+            else
+            {
+                string given = state.Harm(item.LeadEvent)!.Links.First(link => link.Kind == Winter.HeatLevelLink).Level;
+                // Harms another choice would have prevented and harms that could only have been moved can share one
+                // demand. The speech then names each group with what was true of it.
+                List<HarmFact> avoidable = harms.Where(harm => harm.Avoidability == Winter.Avoidable).ToList();
+                List<HarmFact> shifted = harms.Where(harm => harm.Avoidability == Winter.Shifted).ToList();
+                line = avoidable.Count > 0 && shifted.Count > 0
+                    ? text.Line("agenda.speak.heat.mixed",
+                        ("speaker", speaker), ("household", household), ("kept", text.Fill("level.kept." + given)),
+                        ("avoidable", Victims(avoidable)), ("shifted", Victims(shifted)), ("wanted", wanted), ("due", due))
+                    : text.Line("agenda.speak.heat." + item.Ground,
+                        ("speaker", speaker), ("household", household), ("kept", text.Fill("level.kept." + given)),
+                        ("victims", victims), ("wanted", wanted), ("due", due));
+            }
+            if (item.Household == state.Resident(state.Keeper)!.Household)
+                line += "\n" + text.Fill("agenda.own");
             demandLine = text.Line("agenda.demand.heat", ("household", household), ("wanted", wanted), ("due", due));
             answerLine = item.Answer == Reckoning.Grant
                 ? text.Line("agenda.answer.grant.heat", ("household", household), ("wanted", wanted), ("due", due))
@@ -219,6 +249,18 @@ internal static class Describe
         if (item.Answer == Reckoning.Promise) answerLine = text.Line("agenda.answer.promise", ("promise", item.Promise), ("due", due));
         if (item.Answer == Reckoning.Refuse) answerLine = text.Line("agenda.answer.refuse");
 
+        if (item.Slot > 0 && item.Answer is "" or Reckoning.Promise &&
+            Reckoning.GrantProblem(state, item) is { } conflict)
+        {
+            string warning = text.Line(conflict.Kind == Reckoning.WarmPlaces
+                ? "agenda.conflict.warm" : "agenda.conflict.heat", ("due", due));
+            if (item.Answer == Reckoning.Promise) answerLine += "\n" + warning;
+            else line += "\n" + warning;
+        }
+
+        else if (item.Answer == Reckoning.Promise && Reckoning.HeatConflict(state, item, includePromises: true) != null)
+            answerLine += "\n" + text.Line("agenda.conflict.pledge", ("due", due));
+
         var backers = new List<BackerReadout>(item.Backers.Count);
         foreach (BackerFact backer in item.Backers)
         {
@@ -230,7 +272,7 @@ internal static class Describe
         int backing = item.Backers.Count + 1;
         string slotLine = item.SlotReason == Reckoning.NoSlotLeft
             ? NoSlotLine(state, text, item, backing)
-            : text.Line("agenda.slot." + item.SlotReason,
+            : text.Line(item.SlotReason == Reckoning.ByBacking && backing == 1 ? "agenda.slot.alone" : "agenda.slot." + item.SlotReason,
                 ("slot", Digits.Of(item.Slot)), ("slots", Digits.Of(Rules.AgendaSlots)),
                 ("backing", Digits.Of(backing)), ("days", Digits.Of(item.Severity)));
         return new AgendaItemReadout(
@@ -251,6 +293,12 @@ internal static class Describe
         AgendaItemFact last = state.Agenda.Where(other => other.Year == item.Year && other.SlotReason == Reckoning.ByBacking)
             .OrderByDescending(other => other.Rank).First();
         int lastBacking = last.Backers.Count + 1;
+        if (item.Kind == Reckoning.Ambition)
+        {
+            string reason = lastBacking > backing ? "backing" : last.Severity > 0 ? "harm" : "order";
+            return text.Line("agenda.place.unheard." + reason,
+                ("speaker", state.Resident(last.Speaker)!.Name), ("backing", Digits.Of(lastBacking)), ("days", Digits.Of(last.Severity)));
+        }
         string why = lastBacking > backing ? "backing" : last.Severity > item.Severity ? "severity" : "order";
         return text.Line("agenda.slot.no-slot-left." + why,
             ("others", Digits.Of(Rules.AgendaSlots - 1)), ("backing", Digits.Of(backing)),
@@ -263,17 +311,21 @@ internal static class Describe
         int open = state.Promises.Count(promise => promise.State == Reckoning.Open);
         string line = promises.Count == 0 ? text.Line("ledger.empty")
             : text.Line("ledger.summary", ("promises", Digits.Of(promises.Count)), ("open", Digits.Of(open)));
-        // Judging a promise kept or broken arrives with the second year, in Part 5. Until then none comes due.
+        // An early hearing is settled but is not due this year.
         return new LedgerReadout(line, text.Line("ledger.due.none"), promises, Array.Empty<PromiseReadout>(), Array.Empty<PromiseReadout>());
     }
 
     private static PromiseReadout Promise(State state, Templates text, PromiseFact promise)
     {
         string maker = state.Resident(promise.Maker)!.Name;
-        string line = promise.Kind == Reckoning.HeatDemand
+        string line = promise.Kind == Admissions.Hearing
+            ? text.Line("promise.vote", ("maker", maker), ("family", state.Scenario.Request!.Family), ("due", Digits.Of(promise.YearDue)))
+            : promise.Kind == Reckoning.HeatDemand
             ? text.Line("promise.heat", ("maker", maker), ("household", HouseholdName(text, state.Household(promise.Household)!)),
                 ("wanted", text.Fill("level.asked." + Names.Of(promise.Level))), ("made", Digits.Of(promise.YearMade)), ("due", Digits.Of(promise.YearDue)))
             : text.Line("promise.apprentice-place", ("maker", maker), ("made", Digits.Of(promise.YearMade)), ("due", Digits.Of(promise.YearDue)));
+        if (promise.Kind == Admissions.Hearing && promise.State == Reckoning.Kept)
+            line = text.Line("promise.heard", ("family", state.Scenario.Request!.Family), ("year", Digits.Of(promise.YearSettled)));
         return new PromiseReadout(
             promise.Id, promise.Maker, promise.Binds, text.Fill("promise.binds." + promise.Binds), promise.Beneficiaries.ToList(),
             promise.Kind, promise.Household, Names.Of(promise.Level), promise.YearMade, promise.YearDue, promise.Witnesses.ToList(),
