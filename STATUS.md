@@ -1,6 +1,8 @@
 # Inherit the Winter status
 
-**Step 0 · Part 4 is built and waits for review and play.** Branch `part-4-succession` at [a317c3e](https://github.com/oJerico/inherit-the-winter/commit/a317c3e8015b5fb2cfdee3d4c84a0feb5b1ed5e3) · [186 tests passed](https://github.com/oJerico/inherit-the-winter/actions/runs/50346820502) · [Build 20](https://github.com/oJerico/inherit-the-winter/actions/runs/50346820191) built and passed its page check. It is not published: GitHub refuses the deploy until `github-pages` allows the branch. [HANDOFF](HANDOFF.md) holds the review notes, three questions for Jerico and the test sheets for tests C and D. ChatGPT reviews next. Nobody is building.
+**Being built: the working changes (backlog page, code-rule test, lessons archive rule), by Claude, since 18:16 UTC on 2026-12-18**
+
+**Step 0 · Part 4 is built and waits for review and play.** Branch `part-4-succession` at [a317c3e](https://github.com/oJerico/inherit-the-winter/commit/a317c3e8015b5fb2cfdee3d4c84a0feb5b1ed5e3) · [186 tests passed](https://github.com/oJerico/inherit-the-winter/actions/runs/50346820502) · [Build 20](https://github.com/oJerico/inherit-the-winter/actions/runs/50346820191) built and passed its page check. It is not published: GitHub refuses the deploy until `github-pages` allows the branch. [HANDOFF](HANDOFF.md) holds the review notes, three questions for Jerico and the test sheets for tests C and D. ChatGPT reviews next.
 
 **On `main`: Part 3.** [Play Build 18](https://ojerico.github.io/inherit-the-winter/?build=18) · [Merged source d1f6376](https://github.com/oJerico/inherit-the-winter/commit/d1f6376f6c76b7bf3431d0e38235cfc671c11f39) · [Checks](https://github.com/oJerico/inherit-the-winter/actions/runs/50312259129)
 
