@@ -22,7 +22,7 @@
 
 ## Waiting on Jerico
 
-1. **Play Build 17.** Which claim did you favor? Did your vote and the residents’ reasons make sense? Could you finish a quiet year in under two minutes? One more from the review: should the Keeper be able to win a vote with a promise and then grant the place to someone else? The [optional step](HANDOFF.md#part-3-phone-test) shows it.
+1. **Play Build 17.** Which claim did you favor? Did your vote and the residents’ reasons make sense? Could you finish a quiet year in under two minutes?
 2. **Before Step 1**, decide on the simulation pace, the engine trial and refused heat offers. [ARCHITECTURE](ARCHITECTURE.md#shared-recommendations-before-step-1) holds what both assistants recommend. A cloud environment for Claude is set up then too.
 3. **Open design choices** include the Hall's former use, the visual style and household stoves.
 4. **Housekeeping** — the `part-1b-rename` and `part-2-reckoning` branch rules in Settings, Environments, `github-pages` can go.
@@ -31,7 +31,7 @@
 
 **The setting is a Great Hall above ground**, chosen by the creative director on 2026-12-14. `docs/DESIGN.md` describes it. He approved merging the reviewed document at `64bc81f` on 2026-12-15, and it joined `main` at `9f89d2d`. The items it marks recommended still wait for his decision. Step 0 is unchanged.
 
-**Director decisions.** Residents choose partners subject to kinship rules. Admissions stop at 60 and births continue. The middle test run targets 35–55 residents by year 50. Founder succession or sufficient public demand triggers the first leadership vote. The additional posts are storekeeper, builder, teacher and expedition leader. A wing starts with a plain name, and the Keeper grants its lasting name at the Reckoning. The great door stays barred all winter with no exceptions, and newcomers enter at the thaw.
+**Director decisions.** The Keeper may win a vote with a promise and then grant the place to someone else, and Part 5 charges for it. Residents choose partners subject to kinship rules. Admissions stop at 60 and births continue. The middle test run targets 35–55 residents by year 50. Founder succession or sufficient public demand triggers the first leadership vote. The additional posts are storekeeper, builder, teacher and expedition leader. A wing starts with a plain name, and the Keeper grants its lasting name at the Reckoning. The great door stays barred all winter with no exceptions, and newcomers enter at the thaw.
 
 The PC game uses Godot 4 with C#. All visual styles remain open until Jerico approves one. The Hall’s former use and household stoves remain open. The recommendation is to test the Hall without stoves first.
 

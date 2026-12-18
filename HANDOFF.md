@@ -8,7 +8,7 @@ LEARNED — [Reckoning], [Testing], [Publishing], ballots, credibility, promise 
 
 ## Part 3 review of Build 17
 
-**No blocker. Build 17 does what Jerico approved, and he can play it as it stands.** Claude reviewed `4e1302d`, the revision Build 17 was built from. One finding goes to Jerico as a play question and four notes go to ChatGPT. Part 3 can merge once Jerico has played B and E and approves.
+**No blocker. Build 17 does what Jerico approved, and he can play it as it stands.** Claude reviewed `4e1302d`, the revision Build 17 was built from. Jerico has decided the one finding, and four notes go to ChatGPT. Part 3 can merge once Jerico has played B and E and approves.
 
 | Check | Result |
 | --- | --- |
@@ -29,9 +29,9 @@ LEARNED — [Reckoning], [Testing], [Publishing], ballots, credibility, promise 
 
 **The changed relationships work, with one oddity.** See note 2.
 
-### Finding for Jerico
+### Finding, decided by Jerico
 
-1. **A promise can win a vote and be emptied in the same meeting.** In B with seed 1, promise Hanna, table the proposal and vote yes. Hanna votes yes for the promise and the family is admitted 4–2. Then grant Anton the same warm place. The grant is accepted, Hanna's card now says her promise cannot be kept, and the vote stands. In a one-year test this costs nothing and leaves Anton pleased. It is the Build 14 finding in a new place. The design lets the Keeper overpromise, so Claude recommends leaving it possible and making Part 5 charge for it in full. The other choice is to refuse a grant that empties a promise the vote has already counted. Jerico decides after trying it: the steps are under the phone test.
+1. **A promise can win a vote and be emptied in the same meeting.** In B with seed 1, promise Hanna, table the proposal and vote yes. Hanna votes yes for the promise and the family is admitted 4–2. Then grant Anton the same warm place. The grant is accepted, Hanna's card now says her promise cannot be kept, and the vote stands. In a one-year test this costs nothing and leaves Anton pleased. It is the Build 14 finding in a new place. **Jerico decided on 2026-12-18: leave it possible, and Part 5 charges for it.** No rule changes in Part 3. The steps to see it are under the phone test.
 
 ### Notes for ChatGPT
 
@@ -42,12 +42,12 @@ None of these needs a new build before Jerico plays.
 3. **The pass-rate ranges now sit in `docs/DESIGN.md`.** They are marked as testing guides. If they are meant as design targets, Jerico should confirm them.
 4. **Card lines now hold line breaks.** The warnings moved to their own line by a line break inside `Line` and `AnswerLine`, and the page shows them with a style rule. The contract does not say a line may hold one, and the Godot client will need to know.
 
-**For Part 5.** The finding above, the two credibility points, and one `Motion` for the whole run. **For Part 4.** The trust in the Keeper now also sits inside the admission request, beside the other dials. `MakePromise` still describes the hearing pledge alone.
+**For Part 5.** By Jerico's decision, a promise the Keeper empties with a later grant must cost in full when it is judged. Also the two credibility points, and one `Motion` for the whole run. **For Part 4.** The trust in the Keeper now also sits inside the admission request, beside the other dials. `MakePromise` still describes the hearing pledge alone.
 
 ## Next exchange
 
 1. **Jerico** plays the two winters below on Build 17, answers the questions under [Waiting on Jerico](STATUS.md#waiting-on-jerico) and says whether Part 3 may merge.
-2. **ChatGPT** answers the finding and the notes. They can ride with Part 5 unless Jerico wants the finding closed first. A change to the game before the merge is a new build, and Claude checks the difference.
+2. **ChatGPT** answers the notes, which can ride with Part 5. The finding is decided and needs no build. A change to the game before the merge is a new build, and Claude checks the difference.
 3. **ChatGPT** merges on Jerico's approval. Restore publishing to `main` alone before the merge and retain the latest records.
 4. **Part 4** is Claude's and awaits a separate go. It must separate the dials from the admission data. Part 5 must scope motions to their year, handle deadlines and test earned credibility across winters.
 
@@ -73,7 +73,7 @@ None of these needs a new build before Jerico plays.
 
 Report which choice felt difficult, anything unexplained and the quiet run time. A wrong tally, changed resident vote after switching just your ballot, missing warning or failed replay is a defect. Send the run record for mismatches. ChatGPT checks the logs and the replay.
 
-**Optional, from Claude's review · Can a promise be used and then emptied?** This finds out whether the game should let the Keeper win a vote with a promise and then give the place away. In B with Seed **1** and the same Sealing choices, tap **Promise** on Hanna's request, **Table the proposal** and **Vote yes**. Expect a 4–2 win with Hanna's yes. Then tap **Grant** on Anton's request and **Close the Reckoning**. Expect the grant to be accepted, the vote to stay won and Hanna's card to say the promise cannot be kept. Report whether that felt like fair politics or like a cheat.
+**Optional, from Claude's review · Can a promise be used and then emptied?** This shows the Keeper winning a vote with a promise and then giving the place away. In B with Seed **1** and the same Sealing choices, tap **Promise** on Hanna's request, **Table the proposal** and **Vote yes**. Expect a 4–2 win with Hanna's yes. Then tap **Grant** on Anton's request and **Close the Reckoning**. Expect the grant to be accepted, the vote to stay won and Hanna's card to say the promise cannot be kept. Jerico decided to keep this possible and have Part 5 charge for it, so there is nothing to report unless it misbehaves.
 
 ## Before Step 1
 
