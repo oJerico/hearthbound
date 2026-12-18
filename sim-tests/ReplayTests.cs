@@ -140,9 +140,12 @@ public static class ReplayTests
             .OrderBy(method => method.Name, StringComparer.Ordinal).ToList();
         Check.That(commands.Count >= 6, "the test found the simulation's commands");
 
-        // One run that uses every command, replayed. Seed 1 brings a demand to the Reckoning, so an item is answered.
-        Simulation sim = Play.Start(1);
-        Play.Winter(sim, "warm,cold,adequate", "none");
+        // Two requests leave one slot for the admission vote.
+        Simulation sim = Play.Start(1, "good-winter");
+        Play.Winter(sim, "adequate,adequate,adequate", "r6");
+        Play.Accepted(sim.MakePromise("r6", "call-vote", "q1"), "promise a hearing");
+        Play.Accepted(sim.TableProposal("admission", "q1"), "table admission");
+        Play.Accepted(sim.CallVote("q1"), "call the vote");
         Play.Reckon(sim, Play.Promise);
         RunRecord record = sim.RunRecord();
         foreach (MethodInfo command in commands)

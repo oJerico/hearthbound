@@ -37,9 +37,59 @@ public sealed class Bridge
 
     public string AnswerItem(string item, string answer) => Result(sim.AnswerItem(item, answer));
 
+    public string TableProposal(string kind, string target) => Result(sim.TableProposal(kind, target));
+    public string MakePromise(string to, string kind, string target) => Result(sim.MakePromise(to, kind, target));
+    public string CallVote(string request) => Result(sim.CallVote(request));
+
     public string CloseReckoning() => Result(sim.CloseReckoning());
 
     // ---------------------------------------------------------------- readouts
+
+    public string Dials(string resident) => Json(json =>
+    {
+        json.WriteStartArray();
+        foreach (var tie in sim.Dials(resident))
+        {
+            json.WriteStartObject();
+            json.WriteString("toward", tie.Toward);
+            json.WriteNumber("affection", tie.Affection);
+            json.WriteNumber("trust", tie.Trust);
+            json.WriteNumber("respect", tie.Respect);
+            json.WriteEndObject();
+        }
+        json.WriteEndArray();
+    });
+
+    public string VoteResult() => Json(json =>
+    {
+        if (sim.VoteResult() is not VoteReadout vote) { json.WriteNullValue(); return; }
+        json.WriteStartObject();
+        json.WriteString("request", vote.Request);
+        json.WriteString("sponsor", vote.Sponsor);
+        json.WriteString("proposal", vote.Proposal);
+        json.WriteNumber("slot", vote.Slot);
+        json.WriteBoolean("held", vote.Held);
+        json.WriteBoolean("passed", vote.Passed);
+        json.WriteString("line", vote.Line);
+        json.WriteString("result", vote.Result);
+        json.WriteStartArray("ballots");
+        foreach (var b in vote.Ballots)
+        {
+            json.WriteStartObject();
+            json.WriteString("resident", b.Resident);
+            json.WriteNumber("loyalty", b.Loyalty);
+            json.WriteNumber("trust", b.Trust);
+            json.WriteNumber("heat", b.Heat);
+            json.WriteNumber("values", b.Values);
+            json.WriteNumber("ambition", b.Ambition);
+            json.WriteNumber("total", b.Total);
+            json.WriteBoolean("yes", b.Yes);
+            json.WriteString("line", b.Line);
+            json.WriteEndObject();
+        }
+        json.WriteEndArray();
+        json.WriteEndObject();
+    });
 
     public string Scenarios() => Json(json =>
     {

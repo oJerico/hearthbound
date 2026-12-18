@@ -180,6 +180,7 @@ internal static class Describe
         int unanswered = seated.Count(item => item.Answer == "");
         bool closed = state.Phase != Phase.Reckoning;
         string line = closed ? text.Line("agenda.closed", ("year", Digits.Of(state.Year)))
+            : seated.Count == 0 && state.Motion != null ? text.Line("agenda.motion")
             : seated.Count == 0 ? text.Line("agenda.empty")
             : text.Line("agenda.summary", ("items", Digits.Of(seated.Count)), ("waiting", Digits.Of(unanswered)));
         return new AgendaReadout(true, state.Year, Rules.AgendaSlots, closed, unanswered, line,
@@ -296,7 +297,9 @@ internal static class Describe
     private static PromiseReadout Promise(State state, Templates text, PromiseFact promise)
     {
         string maker = state.Resident(promise.Maker)!.Name;
-        string line = promise.Kind == Reckoning.HeatDemand
+        string line = promise.Kind == Admissions.Hearing
+            ? text.Line("promise.vote", ("maker", maker), ("family", state.Scenario.Request!.Family), ("due", Digits.Of(promise.YearDue)))
+            : promise.Kind == Reckoning.HeatDemand
             ? text.Line("promise.heat", ("maker", maker), ("household", HouseholdName(text, state.Household(promise.Household)!)),
                 ("wanted", text.Fill("level.asked." + Names.Of(promise.Level))), ("made", Digits.Of(promise.YearMade)), ("due", Digits.Of(promise.YearDue)))
             : text.Line("promise.apprentice-place", ("maker", maker), ("made", Digits.Of(promise.YearMade)), ("due", Digits.Of(promise.YearDue)));

@@ -49,7 +49,7 @@ Every command is also rejected in the wrong phase, and when it names a household
 | `Agenda` | Up to three items in slot order, each with speaker, backers and why each backs, demand, the harms behind it, its finished line, why it has its slot and the answer it was given. Also the eligible demands that got no slot, and thanks and milestones. Before the winter has passed it says the agenda is not set. | 2, proposals and thanks in 3 |
 | `Why(resident)` | The loyalty total, where the resident stood when the run began, how far the total has moved since, and every contribution with its amount, its source and its finished line. The contributions always add up to the total. When the sum falls outside 0 to 100, a line named `limit` carries the difference. The Keeper has no loyalty, and a resident nobody knows is answered as not found. | 2 |
 | `Memories(resident)` | Each memory: year, event, type, whom the event befell, who it is held against, strength, whether it is secondhand, whether it was made right, what it adds to loyalty now and its finished line | 2 |
-| `Dials(resident)` | Affection, Trust and Respect toward each other resident | 2 |
+| `Dials(resident)` | Affection, Trust and Respect toward each other resident, in ID order. Unspecified ties start at 50. | 3 |
 | `VoteResult` | Each voter's choice with reasons and amounts, and the outcome | 3 for admission, 4 for leadership |
 | `Succession` | Old Keeper, new Keeper, the mandate, and which promises moved with the office | 4 |
 | `Chronicle` | A summary line and every year whose Reckoning has closed, oldest first. Each year has its Keeper and its entries in order, and each entry has its kind, the event and the agenda item behind it where there is one, the residents involved and a finished line. | 2 |
@@ -153,6 +153,13 @@ Each of these changes cites the demand's lead event and names the item. The numb
 
 ### Vote
 
+In B and E the starting state defines one outside request, its sponsor, directed ties and eligible voters. During the Reckoning `VoteResult` shows that request and after closing it retains the outcome. Otherwise it is null. The Keeper can ignore the request. No slot is used until `TableProposal("admission", request)` takes the next vacant slot. The motion has a separate agenda ID and appears in `VoteResult`, outside the list of demands answered by the Keeper. A duplicate proposal or full agenda is refused. Closing waits for `CallVote(request)` once tabled. Only one ballot per listed voter, including the Keeper. Arrival falls after the second year.
+
+Before tabling, `MakePromise(sponsor, "call-vote", request)` may pledge a hearing by next year's Reckoning once. No result can be promised. It binds the office, names the sponsor as beneficiary and has the usual witnesses. Part 5 judges this deadline. The sponsor may still receive a hearing immediately.
+
+For admission the first tuning uses whole points. Loyalty and trust toward the sponsor each contribute their distance from 50 divided by ten, rounded toward zero. The Keeper has neutral loyalty and sponsoring contributes +2 instead of self-trust. Cold quarters cost 3 and a strong competing wish costs 2. Fairness, Merit and Freedom add 2 each for the family's chance to join and work. Safety and Tradition subtract 2 each for the cost of taking on a household. Other values add nothing. Each ballot records all five contributions at the vote. Positive totals mean yes. Only a strict majority carries the motion. A proposal ends a quiet meeting streak. There is no leadership election in this test.
+
+
 Each voter's record holds the choice and its reasons with amounts: loyalty from memories, current conditions against expectation, and how far each side's promises serve the voter's ambition and values at that side's credibility. A tied leadership vote leaves the Keeper in office, and a tied admission vote fails. The scenario data says which residents can vote. The Keeper and a challenger each vote for themselves in a leadership vote, and the Keeper votes like any other resident on an admission.
 
 ### Compliance
@@ -195,7 +202,7 @@ The record also holds the checksum after each finished phase, and it has a text 
 inherit-the-winter-run 1
 scenario bad-winter
 rules 5
-data b4bace8a830edc19
+data 9bd9992e8b0f3d5e
 seed 1
 command SetHeat h1 warm
 command SetHeat h2 cold
@@ -300,7 +307,7 @@ These questions are left for the Part 2 review.
 - Do a year's comparisons and expectation keep counting in later years, or fade? Step 0 has two years, so Part 5 needs the answer.
 - A grant is recorded as an answer on its item and nothing yet enforces it, because no scenario has a next Sealing. Part 5 must hold that Sealing to it, or the grant must be judged like a promise.
 - A promise changes nobody's loyalty when it is made. Should people believe a first promise for nothing, or should a Keeper's credibility discount it from the start?
-- `Dials(resident)` is marked Part 2 in the readout table and is in none of Part 2's four checkpoints. Nothing in Part 2 reads a dial. Claude recommends marking it Part 3, where votes first use them.
+- Part 3 introduces directed dials with the first admission vote.
 - Grudging compliance changes nothing yet. Should it, in Step 0, or is showing where loyalty will stand enough?
 - A refusal is recorded on the Sealing and is not an event of its own. The architecture notes for Step 1 make it one. Step 0 has nothing that needs to cite it.
 

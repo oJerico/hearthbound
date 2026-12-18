@@ -93,7 +93,12 @@ internal static class History
             people.Add(sealing.Keeper);
             Add(Demand, item.LeadEvent, item.Id, line, people.ToArray());
         }
-        if (items.Count == 0)
+        if (state.Motion is Motion motion && motion.Year == sealing.Year)
+        {
+            VoteReadout vote = Admissions.Read(state, text, state.Scenario.Request!);
+            Add("admission", motion.Event, motion.Id, vote.Result, vote.Ballots.Select(b => b.Resident).ToArray());
+        }
+        else if (items.Count == 0)
         {
             Add(QuietReckoning, "", "", text.Line("chronicle.quiet-reckoning", ("streak", Digits.Of(QuietStreak(state, sealing.Year)))), sealing.Keeper);
         }
@@ -122,7 +127,7 @@ internal static class History
         {
             int one = state.Sealings[at].Year;
             if (one > year) continue;
-            if (state.Agenda.Exists(item => item.Year == one)) break;
+            if (state.Motion?.Year == one || state.Agenda.Exists(item => item.Year == one)) break;
             streak++;
         }
         return streak;

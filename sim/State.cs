@@ -118,6 +118,7 @@ internal sealed class State
     /// <summary>
     /// Every demand brought to a Reckoning, with or without a slot, in ID order. Only <see cref="Reckoning"/> changes it.
     /// </summary>
+    public Motion? Motion { get; set; }
     public List<AgendaItemFact> Agenda { get; } = new();
 
     /// <summary>The promise ledger, in the order the promises were made. Only <see cref="Reckoning"/> adds to it.</summary>
@@ -254,6 +255,26 @@ internal sealed class State
                 + $" events={string.Join(",", item.Events)} lead={item.LeadEvent} severity={Digits.Of(item.Severity)}"
                 + $" slot={Digits.Of(item.Slot)} reason={item.SlotReason} rank={Digits.Of(item.Rank)}"
                 + $" answer={Dash(item.Answer)} promise={Dash(item.Promise)}");
+        }
+        if (Scenario.Request is RequestData request)
+        {
+            Line($"request {request.Id} sponsor={request.Sponsor}");
+            foreach (ResidentState voter in Residents)
+            {
+                if (request.Voters.Contains(voter.Id)) Line($"voter {voter.Id}");
+                foreach (ResidentState other in Residents)
+                {
+                    if (voter == other) continue;
+                    DialReadout tie = Admissions.Dials(this, voter.Id, other.Id);
+                    Line($"tie {voter.Id} {other.Id} {Digits.Of(tie.Affection)} {Digits.Of(tie.Trust)} {Digits.Of(tie.Respect)}");
+                }
+            }
+        }
+        if (Motion is Motion motion)
+        {
+            Line($"proposal {motion.Id} year={Digits.Of(motion.Year)} slot={Digits.Of(motion.Slot)} event={motion.Event}");
+            foreach (Ballot vote in motion.Ballots)
+                Line($"vote {vote.Resident} {Digits.Of(vote.Loyalty)} {Digits.Of(vote.Trust)} {Digits.Of(vote.Heat)} {Digits.Of(vote.Values)} {Digits.Of(vote.Ambition)}");
         }
         foreach (PromiseFact promise in Promises)
         {

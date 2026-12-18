@@ -18,7 +18,7 @@ internal sealed record ScenarioData(
     string Id, string Title, string Intro, int Year,
     int HeatBudget, int CostCold, int CostAdequate, int CostWarm, int WarmPlaces,
     string Keeper, string FurnaceEngineer, string Apprentice,
-    IReadOnlyList<HouseholdData> Households, IReadOnlyList<ResidentData> Residents)
+    IReadOnlyList<HouseholdData> Households, IReadOnlyList<ResidentData> Residents, RequestData? Request = null)
 {
     public int Cost(Heat level) => level switch
     {
@@ -259,12 +259,34 @@ internal sealed class GameData
             Number(file, cost, "cold", 0, 1000), Number(file, cost, "adequate", 0, 1000), Number(file, cost, "warm", 0, 1000),
             Number(file, heat, "warmPlaces", 0, 1000),
             Words(file, root, "keeper"), Words(file, root, "furnaceEngineer"), Words(file, root, "apprentice", allowEmpty: true),
-            households, residents);
+            households, residents, ReadRequest(file, root, residents));
         Check(file, scenario);
         return scenario;
     }
 
     /// <summary>The facts every starting state must satisfy, so that no later rule meets a state it cannot handle.</summary>
+    private static RequestData? ReadRequest(string file, JsonElement root, List<ResidentData> people)
+    {
+        if (!root.TryGetProperty("request", out JsonElement request)) return null;
+        string id = Words(file, request, "id");
+        if (!Ids.TryNumber(id, 'q', out _)) throw Wrong(file, "invalid request ID");
+        string sponsor = Words(file, request, "sponsor");
+        List<string> voters = WordList(file, request, "voters");
+        if (!voters.Contains(sponsor) || !voters.Contains(Words(file, root, "keeper")) ||
+            voters.Distinct(StringComparer.Ordinal).Count() != voters.Count ||
+            voters.Any(v => !people.Exists(person => person.Id == v && person.Age >= Rules.SpeakingAge)))
+            throw Wrong(file, "request voters must be distinct eligible residents including the Keeper and sponsor");
+        var ties = new List<TieData>();
+        foreach (JsonElement pair in Part(file, request, "ties", JsonValueKind.Array).EnumerateArray())
+        {
+            string from = Words(file, pair, "source"), to = Words(file, pair, "target");
+            if (from == to || !people.Exists(r => r.Id == from) || !people.Exists(r => r.Id == to)
+                || ties.Exists(t => t.From == from && t.To == to)) throw Wrong(file, "invalid or duplicate directed tie");
+            ties.Add(new TieData(from, to, Number(file, pair, "affection", 0, 100), Number(file, pair, "trust", 0, 100), Number(file, pair, "respect", 0, 100)));
+        }
+        return new RequestData(id, Words(file, request, "family"), sponsor, voters, ties);
+    }
+
     private static void Check(string file, ScenarioData scenario)
     {
         if (file != ScenarioFolder + scenario.Id + ".json") throw Wrong(file, $"the file name and the ID {scenario.Id} must match");
@@ -282,6 +304,7 @@ internal sealed class GameData
         foreach (ResidentData resident in scenario.Residents)
         {
             bool isKeeper = resident.Id == keeper.Id;
+            if (isKeeper && scenario.Request?.Sponsor == resident.Id) throw Wrong(file, "the Keeper cannot sponsor their own hearing");
             if (resident.Ambition is PlaceAmbition wish)
             {
                 if (isKeeper || resident.Age < Rules.SpeakingAge) throw Wrong(file, $"resident {resident.Id} cannot bring a place ambition");
