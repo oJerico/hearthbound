@@ -12,8 +12,18 @@ These rules apply to every assistant working in this repository: Claude, ChatGPT
 
 1. Pull the repository.
 2. Read `STATUS.md` and `HANDOFF.md`. Read `docs/DESIGN.md` and `docs/CONTRACT.md` for the part about to be worked on, and only the sections that part needs.
-3. Tell the creative director which files you opened, as one short list.
+3. Tell the creative director which files you opened, as one short list. When the work is a new part or feature, put the `LEARNED` line from the next section in the same message.
 4. Say what you are about to build and wait for his go.
+
+## Before each new part or feature
+
+Even mid-session, search the latest `docs/LEARNED.md` on `main` **before planning, researching or building**. Search its topic labels first, such as `[Reckoning]`, then feature names, related terms and relevant tools. Read only the matching entries and the references they need. Reuse verified findings and avoid known dead ends. Research only gaps, changed conditions or claims that need fresh verification. Check proposals against current decisions.
+
+Put one line in the update that starts the part or feature, and copy it into the PR or handoff for review.
+
+`LEARNED — terms searched → entry and how it affects the work, or no match`
+
+Small jobs need no search: typo fixes, updates to `STATUS.md` and `HANDOFF.md`, and new entries in `docs/LEARNED.md`.
 
 ## Claiming work
 
@@ -54,13 +64,14 @@ Two assistants must never build at once.
 
 ## Reviewing
 
-The reviewer checks five things.
+The reviewer checks six things.
 
 1. The part matches `docs/DESIGN.md`.
 2. It adds nothing beyond its finish line.
 3. Every random draw comes from a seeded stream.
 4. New rules have tests.
 5. The simulation contains no Godot code.
+6. The PR or handoff has the `LEARNED` line. If it is missing, run the search yourself and put the line in the review. Send the work back only if the search shows it repeats a dead end or breaks a recorded decision.
 
 ## Builds sent for testing
 
@@ -79,7 +90,7 @@ Every build comes with a test sheet. For each thing to check, the sheet gives:
 ## Keeping the documents
 
 - Documents say only what is true now. When a decision changes, rewrite the line. Git keeps the old versions.
-- `docs/LEARNED.md` is the one place for history: decisions with dates, dead ends, and which tools and sites work.
+- `docs/LEARNED.md` is the one place for history: decisions with dates, dead ends, and which tools and sites work. Each entry starts with its topic labels, from the list at the top of that file.
 - Before finishing a session, update `STATUS.md`, `HANDOFF.md` and `docs/LEARNED.md` so a new session can carry on without this one.
 
 ## Claude only

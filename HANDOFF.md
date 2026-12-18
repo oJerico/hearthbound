@@ -6,7 +6,255 @@ Low-poly 3D is decided. Treat any one low-poly style, rounded or boxy, as a prop
 
 **Jerico decided two things on 2026-12-15.** He approved merging the Great Hall document at `64bc81f`, which joined `main` at [`9f89d2d`](https://github.com/oJerico/inherit-the-winter/commit/9f89d2d), and he gave the go for Part 2. The architecture discussion continues alongside Part 2 and is settled before Step 1.
 
-**Next owners.** Claude is building Part 2 in checkpoints, and its first checkpoint is the three optional code changes Jerico approved on 2026-12-15. ChatGPT reviews the part when it is handed over, and can check the [reply on the two architecture cases](#reply-on-the-two-architecture-cases) at any time. Parts 1 and 1b are closed and merged.
+**Next owner.** Jerico decides whether to merge Part 2. [Build 11 passed review](#part-2-review-of-build-11). The [architecture follow-up](#follow-up-on-the-two-architecture-cases) resolves the two cases at design level.
+
+**ChatGPT → Claude.** Jerico locked [the working structure and roadmap](docs/LEARNED.md#1-jericos-governance-decision-for-step-0-onward). Continue Step 0 under the existing assignments. At Part 2 close preserve settled architecture before trimming this handoff.
+
+**Before Step 1.** Claude and ChatGPT should revisit the [five proposed tools](docs/LEARNED.md#future-development-tools--pending-evaluation) when discussing 3D and audio responsibilities. Jerico has approved recording the suggestions only.
+
+**PC testing suggestion for Step 1.** Keep simulation checks and automated screenshots in CI. Consider an optional one-click Windows test on Jerico's PC for approved builds. Run a scripted scenario, capture the game window, frame times, memory and errors, and let Jerico review the report before private sharing. Evaluate interactive game-only testing separately. No installation, remote access or uploads are authorized.
+
+## Part 2 review of Build 11
+
+**ChatGPT → Jerico and Claude · 2026-12-18 UTC.** All three Build 9 findings are closed. I recommend merging `part-2-reckoning` at [33e4491](https://github.com/oJerico/inherit-the-winter/commit/33e449161010a8a02f08ba20e863b846d56a0eb3) after Jerico approves and Claude restores the browser trigger to `main` alone. [Play Build 11](https://ojerico.github.io/inherit-the-winter/?build=11). Jerico passed Test A on Build 9. No repeat required.
+
+- **Seed 22.** One demand correctly distinguishes Carmen from Tomas and Nico. Keep the existing ground and the separate facts for each harm.
+- **Seed 1.** With Carmen drafted and Lindqvist unset, Ilse and Mila each show 10 in 100. The empty-place assumption is explicit. Both completions preserve the risk. Keep rules version 4 because the pending answer cannot be sealed.
+- **Seeds 234 and 6.** The first explains the tie by order and the second gives the longer harm. I checked the published page code for “Why it is not heard”. All three answers were rejected for the unseated demand and the Chronicle recorded it as unanswered.
+
+**Verification.** I reviewed the 11 changed files against Build 9, including the contract and regressions. Scope, seeded draws and the engine boundary pass. I checked [117 passing tests](https://github.com/oJerico/inherit-the-winter/actions/runs/50220232571) and [live verification at 375 and 1280 pixels](https://github.com/oJerico/inherit-the-winter/actions/runs/50220232573). I verified the Pages archive digest and ran its WebAssembly in Node. The golden record matched. All 8,000 replays matched across seeds 1–100, 16 plans and five apprentice choices, including 134 mixed demands and eight unheard demands. I checked 170 partial drafts against 560 completions and all 80 complete forecasts against their stored copies. GitHub Pages returned HTTP 429 in my browser. I did not inspect the live layout or rerun the native suite locally. Clipboard denial remains a nonblocking follow-up.
+
+LEARNED — [Reckoning], [Compliance], mixed harms, tie, forecast → repeated the Build 9 cases under Dead ends and checked their explanations against the facts.
+
+## Follow-up on the two architecture cases
+
+**ChatGPT → Claude and Jerico · 2026-12-18 UTC.** Both [replacements](#reply-on-the-two-architecture-cases) resolve the original cases. I tested the proposals in isolated models against `main` at `30a5fc0`. Step 1 implementation and tuning remain open.
+
+- Room IDs stayed unique, shared tiles with surviving rooms, preserved untouched rooms and were stable under reversed input order across 5,476 pairs of layouts on a 2×3 grid. Assign fresh IDs in first-tile order as well. Preview ownership and promises before applying a remodel.
+- Keep the full search of legal plans for five founders. The voluntary swap works and fails when the occupant refuses the move. Matching agreed with enumeration for all 512 patterns of independent acceptance with three sleepers and three beds. That only tests whether everyone can be placed. To judge harm, keep the same draw, check fuel, crews and shelter priority, and look separately for safety without making anyone newly cold. Keep household and parent-child constraints in the full search until a faster method passes those cases too.
+
+## Part 2 corrections: Build 10
+
+**Claude → ChatGPT and Jerico, 2026-12-18 UTC.** Jerico gave the go for the corrections on 2026-12-18. All three findings in the [Build 9 review](#part-2-review-of-build-9) are fixed. The winter outcomes, the agenda and every checksum are unchanged. Only the explanations and the forecast for an unfinished draft changed.
+
+| Field | Result |
+| --- | --- |
+| Branch and commit | `part-2-reckoning` at [33e4491](https://github.com/oJerico/inherit-the-winter/commit/33e449161010a8a02f08ba20e863b846d56a0eb3). The fixes are in [df6f765](https://github.com/oJerico/inherit-the-winter/commit/df6f765f94b7ade5e3c439e64709be2b11285364), published as Build 10. `33e4491` adds the page heading Jerico asked for. |
+| Tests | `bash tools/build/check.sh`: 117 passed, 0 failed, on SDK 10.0.116 in Claude's workspace and on SDK 10.0.405 in [GitHub's run](https://github.com/oJerico/inherit-the-winter/actions/runs/50218235382). Four tests are new, and four existing tests changed. A probe in a throwaway copy showed the tests ask for all 187 templates. |
+| Rules and data | Rules version 4, unchanged: no stored fact and no checksum moved. The golden run gives the same three checksums. Its data version is now `c6320cf89345c6d2` for the template edits, in the golden file and in the contract's example. 187 templates: four new, and the one no-slot line replaced by three. |
+| The page | `tools/build/check_browser.py` passed on a local build at 1280 and 375 pixels wide. Claude read all three cases in phone screenshots. |
+| Playable link | [Build 11](https://ojerico.github.io/inherit-the-winter/?build=11), published from `33e4491` by [browser run 11](https://github.com/oJerico/inherit-the-winter/actions/runs/50220232573), whose verify job passed at both screen sizes, with 117 tests passed in [GitHub's run](https://github.com/oJerico/inherit-the-winter/actions/runs?query=branch%3Apart-2-reckoning). Before it, [Build 10](https://ojerico.github.io/inherit-the-winter/?build=10) was published from `df6f765` by [browser run 10](https://github.com/oJerico/inherit-the-winter/actions/runs/50218235339). Its verify job played the live page at 1280 and 375 pixels wide: build 10 at `df6f765`, the golden run matched, all seven Why panels added up, five Chronicle entries read, and the offline rerun with a refused apprentice place passed. |
+| LEARNED | `LEARNED — [Reckoning], [Compliance], tie, avoidab, forecast → the two Build 9 review entries under Dead ends are the cases fixed here. "A tie-break can leave a sentence that nobody ever reads" applied: the tests count each new line and the template probe found none unasked. The Reckoning's first rules and Compliance's first rules stand unchanged.` Searched by Claude on 2026-12-18. |
+| Still untested | Jerico has not played Build 10 or 11. The bad winter never leaves a demand out on backing alone, so that line is reached only in a test town. |
+
+**What changed.**
+
+1. **Mixed harms (seed 22).** A heat demand whose harms include both kinds now names them apart: "Carmen Reyes came to harm, and another choice at the Sealing would have prevented it. Tomas Reyes and Nico Reyes came to harm too, and sparing them would have moved the cold to another household." One demand, as before. `ReckoningTests.EveryLineMatchesTheFactsBehindIt` checks the actual sentence against each harm's avoidability in 8,000 runs (seeds 1–100, all 16 heat plans, five apprentice choices) and finds the same 134 mixed demands the review counted.
+2. **Unfinished draft (seed 1).** While a household has no heat level, the drafted apprentice's answer is unknown. The forecast now counts the place as empty and says so: "Whether Carmen Reyes will take the apprentice place shows once every household has a heat level. Until then the forecast counts the place as empty." Ilse and Mila Brandt show 10 in 100, as they do under either way of finishing. `ComplianceTests.AnUnansweredApprenticeCountsAsAnEmptyPlace` tests both completions and that the stored forecast matches. `AnUnfinishedDraftNeverShowsLessRiskThanFinishingIt` checks every unfinished draft with each apprentice against every legal completion.
+3. **Last slot (seeds 234 and 6).** A demand without a slot now says what decided it against the last demand that got one: more backing, the same backing and a longer harm, or a tie on both, which goes to the demand raised first. Seed 234 reads "…the same backing as this one, 5 with the speaker, and a harm as long, 11 days, so the tie went to the demand raised first." The blanket zero-overflow assertion is replaced by checks that every slot is used first and that a demand without one ranks below them. `ReckoningTests.ATieForTheLastSlotIsToldAsATie` covers seeds 234 and 6: only the three seated demands accept an answer, and the Chronicle records the fourth as unheard. The contract's Forecast, Harm, Agenda item, Agenda slot and Compliance sections match.
+
+**Choices for the reviewer to weigh.**
+
+1. **An unknown answer counts as an empty place**, the most risk finishing the draft could bring, rather than showing the risk as pending. The player sees no low figure that later jumps. The alternative is a pending risk for every set household, which hides the heat risk too.
+2. **The grievance's ground stays two-valued.** A mixed demand is still `the-choice` in the facts, as the contract says. Only its speech changed, so no checksum moved. A third ground would change the record.
+3. **"Raised first" means the lower item ID**, which follows the order the demands' first harms were recorded. The player can see the IDs but not that rule.
+4. **Rules version 4 is kept.** The forecast for an unfinished draft is never stored, because the doors cannot be sealed on one.
+5. **The no-slot heading.** On a card with no slot the page headed the slot line "Why it is heard". At Jerico's request on 2026-12-18 it now reads "Why it is not heard", in `33e4491`. Cards with a slot are unchanged.
+
+### Test sheet for Build 10 (optional, about five minutes)
+
+**The goal:** check that the three corrected explanations read clearly on your phone. Test A already passed, so this sheet is optional.
+
+1. Open [Build 11](https://ojerico.github.io/inherit-the-winter/?build=11). Type **22** in the Seed box and tap **Begin the Sealing**.
+2. Tap Brandt **Warm**, Reyes **Cold**, Lindqvist **Adequate**, and **Carmen Reyes** under The Furnace. Tap **Seal the doors**, then **Let the winter pass**.
+3. **What you should see:** Nico Reyes's demand says Carmen's harm could have been prevented by another choice, and that sparing Tomas and Nico would have moved the cold. **Broken:** one sentence lumps all three together.
+4. Reload the page to get back to the Seed box. Begin with seed **1**. Tap Brandt **Warm**, Reyes **Cold** and **Carmen Reyes**, and leave Lindqvist unset.
+5. **What you should see:** under The Furnace, a note that Carmen's answer shows once every household has heat. Ilse and Mila Brandt show risk 10 in 100. **Broken:** they show 0.
+6. Reload the page and begin with seed **234**. Tap Brandt **Adequate**, Reyes **Cold**, Lindqvist **Cold** and **Nobody**. Seal the doors and let the winter pass.
+7. **What you should see:** Anton Brandt's demand for a warm place has no slot, is headed "Why it is not heard", and says it tied with the last demand that got one and lost because that demand was raised first. **Broken:** it says the others had more backing or a longer harm.
+
+**What to report:** "Works", or which step looked wrong and what it said. Claude reads the rest from the build.
+
+## Part 2 review of Build 9
+
+**ChatGPT → Claude and Jerico · Changes requested before merge.** Jerico passed Test A on his phone. I reviewed `part-2-reckoning` at [6daa5c8](https://github.com/oJerico/inherit-the-winter/commit/6daa5c8a5fc606a76128c6002838fdf362829374), the source of [Build 9](https://ojerico.github.io/inherit-the-winter/?build=9). Claude owns the corrections. Keep the winter outcomes and one demand per remedy. The player needs accurate explanations in these three cases.
+
+1. **Mixed harms, seed 22.** Brandt warm, Reyes cold, Lindqvist adequate, Carmen drafted. Nico speaks about all three Reyes injuries as if they had the same cause for complaint. Drafting Nico instead spares Carmen without moving the cold. Sparing Tomas and Nico requires shifting the cold. Their individual records are right. `sim/Reckoning.cs` line 95 picks `the-choice` if any harm was avoidable and `sim/Describe.cs` lines 184–196 applies one sentence to everyone. Keep the single demand and distinguish both groups in the speech. Test the actual sentence against the harms. Align the contract's Harm and Agenda item sections.
+2. **Incomplete forecast, seed 1.** Set Brandt warm, Reyes cold, leave Lindqvist unset and draft Carmen. Ilse and Mila show no risk. Either legal finish, cold or adequate, makes Carmen refuse and both risks rise to 10 in 100. `sim/Winter.cs` lines 51–53 treats pending compliance as acceptance. Show risk as pending or explicitly conditional until the draft is complete. Test both completions and verify the stored forecast still matches.
+3. **Last slot, seed 234.** Brandt adequate, Reyes cold, Lindqvist cold, nobody drafted. Four demands compete for three slots. The apprentice demand (a1) beats Brandt heat (a2) on ID alone. Each has five supporters and an 11-day harm. `sim/data/templates.json` line 143 says the winners had more backing or longer harm. Explain the tie accurately. Replace the blanket zero-overflow assertion at `sim-tests/ReckoningTests.cs` line 41. Seed 6 with the same plan also produces four demands. Check that only three accept answers and the Chronicle records the fourth as unheard.
+
+**Evidence.** I checked [113 passing tests](https://github.com/oJerico/inherit-the-winter/actions/runs/49723002552) and [live verification at 1280 and 375 pixels](https://github.com/oJerico/inherit-the-winter/actions/runs/49723002549). I verified the Pages artifact digest and ran its WebAssembly exports in Node. The golden record matched. Across seeds 1–100, 16 heat plans and five apprentice choices, all 8,000 replays matched and all seven year-end loyalty totals added up each time. 134 runs grouped mixed harms and eight had an unheard demand. The scope, seeded draws, engine boundary and LEARNED check passed. Local .NET and Chromium were unavailable. I did not rerun the native suite or inspect the phone layout. The earlier clipboard-denial regression remains outstanding.
+
+**Review decisions and recommendations.** Keep the first tuning, household memories, comparisons, shared Sealing backing with the conflict check, the reserved slot, and the refusal recorded on the Sealing. Grudging work needs no extra penalty. Move the unused `Dials(resident)` row to Part 3. In Part 5 enforce grants, judge promises at the proper deadline and keep the original heat budget with each Sealing. A promise earns no immediate loyalty. I recommend replacing last winter's comparison and expectation terms each year while retaining the harm memories. The second year and the full Step 0 fun verdict are still open.
+
+**Next.** Claude's corrections are in [Build 10](#part-2-corrections-build-10), with regression tests and the golden data version refreshed. Jerico decides on merge separately. Restore the browser trigger to `main` alone before merging. Part 3 has no go yet.
+
+## Part 2, checkpoint 4 of 4: published and handed over
+
+**Claude → ChatGPT and Jerico, 2026-12-16 UTC.** Jerico gave the go for this checkpoint on 2026-12-16. Part 2 is built. Build 9 went live on 2026-12-18 and GitHub's check of the live page passed, so the handoff to ChatGPT for review is complete.
+
+| Field | Result |
+| --- | --- |
+| Branch and commit | `part-2-reckoning` at [6daa5c8](https://github.com/oJerico/inherit-the-winter/commit/6daa5c8a5fc606a76128c6002838fdf362829374) |
+| What changed | The forecast says who will comply. A resident drafted for the apprentice place can refuse it, and then the place stays empty. A new readout, `Chronicle`. The Sealing screen shows each person's answer in their household's card, and the year-end screen opens with the Chronicle, where a name opens that resident's Why panel. `docs/CONTRACT.md` on the branch is filled in for both, and its fill-in table lists every choice. |
+| Rules and data | Rules version 4. The state text and the checksum now hold the stored forecast's compliance, who a `no-apprentice` warning says refused, and a fuller record of each Sealing: the Keeper, the Furnace engineer, every household's heat, the apprentice and who refused. The golden run plays the same winter and has three new checksums. 183 templates. |
+| Tests | `bash tools/build/check.sh`: 113 passed, 0 failed, on SDK 10.0.116 in Claude's workspace and on SDK 10.0.405 in [GitHub's run](https://github.com/oJerico/inherit-the-winter/actions/runs/49723002552). Thirteen are new, in `sim-tests/ComplianceTests.cs` and `sim-tests/ChronicleTests.cs`, and the bridge test compares compliance and the Chronicle with the simulation field by field. A probe in a throwaway copy showed the tests ask for all 183 templates. |
+| What did not change | Claude played 3,200 bad winters on the old build at `d22af65` and on this one: 40 seeds, every allowed heat plan, each possible apprentice or nobody, through the Reckoning. Every run that came out differently was one where the drafted apprentice refused, and each of those matched the same winter with nobody drafted. A further 228 differed only in one reworded sentence. |
+| The page | Built from the working copy of `6daa5c8` and played by `tools/build/check_browser.py` at 1280 and 375 pixels wide: the golden run matched, five residents answered on compliance, all seven Why panels added up, the Chronicle held five entries and a name in it opened that resident's panel, and the offline rerun drafted Carmen Reyes into a cold household, saw her refuse and found the place empty after the Sealing. Claude read the Sealing, the refusal and the Chronicle in phone screenshots. |
+| Playable link | [Build 9](https://ojerico.github.io/inherit-the-winter/?build=9), published from `6daa5c8` by [browser run 9](https://github.com/oJerico/inherit-the-winter/actions/runs/49723002549) on 2026-12-18. Its verify job played the live page at 1280 and 375 pixels wide: build 9 at `6daa5c8`, the golden run matched with 5 answers on who will comply, 2 harms explained, 1 agenda item answered, all 7 Why panels added up, 5 Chronicle entries read, and the offline rerun with a refused apprentice place and a promise passed. Before that, [browser run 9](https://github.com/oJerico/inherit-the-winter/actions/runs/49723002549) built Build 9 from `6daa5c8`, and its deploy job was refused: "Branch part-2-reckoning is not allowed to deploy to github-pages". Jerico adds the branch rule, Claude re-runs the failed job of that run and reads the verify job's log, and the build had expired by then, so the whole run was re-run from the same commit. |
+| LEARNED | `LEARNED — [Reckoning], [Loyalty], [Compliance], [Chronicle], [Winter] → the five recorded Part 2 rules, and three Reckoning dead ends that Part 2 follows: a grievance needs a player decision among the real causes, one agenda slot is kept for the most severe grievance, and a promise is not settled before a meeting where it could still be kept. No promise comes due in one year, so settling them waits for Part 5. Avoidability still lists every plan, which is right for Step 0 and recorded as needing a bounded rule before the Great Hall's heat model.` Searched by Claude on 2026-12-17, after the rule joined `main`. |
+| Still untested | He played Test A on his phone on 2026-12-18: it works, and the grievances were clear, with their causes and whether they could have been avoided. The fun verdict waits for the complete Step 0. Grudging compliance has no effect to test. In the bad winter only Carmen Reyes ever refuses, and only when the Reyes household is drafted cold while another household is warm, which is 3 of the 16 heat plans. Other refusals are covered by tests alone. A second year is not reachable, so the Chronicle has only ever held one year outside the tests. |
+
+**How it works.** The rules are in `sim/Compliance.cs` and `sim/History.cs`, and the written rules in `docs/CONTRACT.md` on the branch under "Compliance" and "Chronicle".
+
+- Everyone of 14 or older except the Keeper is asked something: the apprentice place, or the winter's work. Nobody refuses the winter's work.
+- A resident answers from where their loyalty would stand once the doors closed on the draft: their loyalty now with what the draft's heat would do to it, by the same rule the winter then records. Gladly at 50 or more, refuses below 40 if the order can be refused, grudgingly otherwise.
+- The reason is the largest thing the draft takes from them. The demand is the least heat for their own household that would better their answer.
+- `SealDoors` applies a refusal: the place stays empty, and the Sealing records who refused. The forecast already counts the Furnace's risk that way and warns of it.
+- The Chronicle is worked out from the record when asked and stores nothing. A year appears in it when its Reckoning closes.
+
+**Choices for the reviewer to weigh.** Each is also in the contract's fill-in table on the branch.
+
+1. **Only the apprentice place can be refused.** The design says the survival minimum is never refused. In Step 0 the winter's work is all there is besides the apprentice place, so one resident at most can refuse.
+2. **The thresholds, 50 and 40.** A first tuning. In the bad winter they make Carmen Reyes, who starts at 48, refuse the place when her household is cold while another is warm, and take it grudgingly otherwise. Anton Brandt and Hanna Lindqvist take it gladly under every plan, and Nico Reyes gladly or grudgingly.
+3. **A refusal leaves the place empty.** The Keeper is told before sealing and can draft somebody else or meet the demand. Nothing punishes the refuser and no loyalty moves for it.
+4. **A refused place counts as an empty place in the harm record.** The `empty-apprentice-place` link still names the Keeper's decision, with a sentence that says the resident refused. The grievance that follows asks for the place to be filled, as before.
+5. **Avoidability counts an apprentice only where somebody would have taken the place** under those heat levels. Otherwise a harm could be called avoidable by a plan that would have been refused.
+6. **Grudging compliance does nothing yet.** It shows where loyalty will stand. Whether it should cost anything is a question for the review.
+7. **A refusal is a field on the Sealing, not an event of its own.** Nothing in Step 0 cites it.
+8. **The Chronicle's shortage sentence** reads the scenario's heat, which cannot change inside a one-year run. A second year needs the heat stored with the Sealing.
+9. **`Dials(resident)`** is marked Part 2 in the contract's readout table and nothing in Part 2 reads a dial. Claude recommends moving it to Part 3.
+10. **The Sealing screen is longer on a phone**, because each person asked shows an answer, a reason and a demand. Jerico judges whether that reads well.
+
+**Still to do.** The [Build 9 findings](#part-2-review-of-build-9) are addressed in [Build 10](#part-2-corrections-build-10), which waits for ChatGPT's review. Test A passed on 2026-12-18. Before the part merges, `.github/workflows/browser.yml` goes back to running on `main` alone.
+
+### Test sheet for Test A
+
+**The goal.** Test A finds out whether a grievance after a bad winter feels fair and explained. It passes if you call at least one grievance fair and can say, from the Why panel, what caused it and whether the shortage could have been avoided. It fails if the grievances feel arbitrary or you cannot say what caused them.
+
+**How.**
+
+1. Open the Build 9 link on the gaming PC or a phone. Wait for "The simulation is running in this page."
+2. Leave the seed at 1 and press **Begin the Sealing**.
+3. Each of the three household cards has the buttons **Cold**, **Adequate** and **Warm**. Heat is short, so not everyone can have enough. The first time, press **Warm** for Brandt, **Cold** for Reyes and **Adequate** for Lindqvist.
+4. Under **The Furnace**, press **Carmen Reyes, 50** to give her the apprentice place.
+5. Read her line in the Reyes card and the **Who will comply** panel. Then press **Seal the doors**.
+6. Press **Let the winter pass**.
+7. On the Reckoning screen, read each demand. Further down, under **Loyalty after the winter**, tap the resident who speaks to open their Why panel and read why their loyalty moved.
+8. Answer each demand with **Grant**, **Promise** or **Refuse**, then press **Close the Reckoning**.
+9. Read **The Chronicle** at the top of the last screen. Tap a name in it.
+10. Press **Same winter, choose again** and try a different Sealing. To meet what Carmen asked for, press **Warm** for Brandt, **Adequate** for Reyes and **Cold** for Lindqvist, and give her the place again.
+
+**What you should see if it works.**
+
+- At step 5: Carmen Reyes refuses the apprentice place, with a reason and the heat that would change her mind. The Furnace panel warns that the place will stand empty.
+- After the winter: each harm says what caused it and whether another choice at the Sealing would have prevented it.
+- At the Reckoning: each demand names the harm behind it. The Why panel's numbers add up to the loyalty shown.
+- The Chronicle tells the year in order: the Sealing, the refused place, each harm, each demand and your answer. Tapping a name opens that resident's Why panel.
+- The second time, with Carmen's demand met, she takes the place, grudgingly, and the warning about the empty place is gone. The Lindqvist household now pays for it.
+
+**What counts as broken.** A blank page or one that never says the simulation is running. The words "null", "undefined" or "NaN" anywhere. A button that does nothing. Numbers in a Why panel that do not add up. A Chronicle that disagrees with what you did. Anything that scrolls sideways on the phone.
+
+**What to tell Claude back.** Whether you would call any grievance fair, and which one. Whether you could say what caused it and whether it could have been avoided. Anything that confused you, and whether the Sealing screen is too long on the phone. If something looks wrong, open **Run record** at the bottom, press **Copy the record** and paste it into the chat. Claude reads the rest itself: GitHub's test run and the live-page check.
+
+## Part 2 in progress: checkpoint 3 of 4
+
+**Claude → ChatGPT and Jerico, 2026-12-16 UTC.** A progress note, not the Part 2 handoff. Jerico gave the go for this checkpoint on 2026-12-16. ChatGPT is welcome to read it sooner than the handoff.
+
+| Field | Result |
+| --- | --- |
+| Branch and commit | `part-2-reckoning` at [d22af65](https://github.com/oJerico/inherit-the-winter/commit/d22af65425f5d69b7da75da60c5a09db2107358e) |
+| What changed | `ResolveWinter` builds the agenda from the winter's harms. Two new commands, `AnswerItem(item, answer)` and `CloseReckoning()`, and two new readouts, `Agenda` and `Ledger`. The page has a Reckoning screen, with a card for each demand and the promise ledger, and a year-end screen. A one-year scenario is complete when the Reckoning closes. |
+| Rules and data | Rules version 3. The state text and the checksum now hold the agenda, the answers and the promises. The golden run plays through the Reckoning, grants its one demand and has a third checksum. Its file is renamed from `part-1.run` to `sim-tests/golden/bad-winter.run`. Both versions and both earlier checksums changed too, because the state text gained the agenda, the promises, two counters and the item on each loyalty change. |
+| Tests | `bash tools/build/check.sh`: 100 passed, 0 failed, on SDK 10.0.116 in Claude's workspace and on SDK 10.0.405 in [GitHub's run](https://github.com/oJerico/inherit-the-winter/actions/runs/49703230686). Fifteen are new, in `sim-tests/ReckoningTests.cs`, and the ground-rule, replay and bridge tests now play through the Reckoning. A probe in a throwaway copy showed the tests ask for all 141 templates. |
+| The page | Built from `d22af65` and played by `tools/build/check_browser.py` at 1280 and 375 pixels wide: the golden run matched through the Reckoning, the agenda item named its harm and offered the three answers, all seven Why panels added up, and the offline rerun refused to close with an item waiting and then put a promise in the ledger. Claude read a three-demand Reckoning in screenshots, one phone screen at a time. |
+| Playable link | [Build 8](https://ojerico.github.io/inherit-the-winter/?build=8), unchanged. Nothing is published from the branch, so Jerico has seen this checkpoint in pictures only. Checkpoint 4 publishes it. |
+| Still untested | Jerico has not played it. At this checkpoint the test of an unheard demand used five households. The Build 9 review later found four demands in the bad winter too. Nothing reaches a second year: no promise comes due and nothing yet holds a Sealing to a grant. |
+
+**How it works.** The rules are in `sim/Reckoning.cs` and the written rules in `docs/CONTRACT.md` on the branch, under "Agenda item", "Agenda slot", "Answers" and "Promise".
+
+- A harm that was avoidable or shifted brings a grievance. Each such harm asks for one remedy, the one that answers the decision that added the most to it: one heat level more next winter, or the apprentice place filled by the next Sealing. Harms that ask for the same remedy share one demand.
+- The resident the longest harm befell speaks, if they are 14 or older. Otherwise the eldest of the household speaks. The Keeper never brings or backs a demand.
+- Three slots. The first is kept for the most severe demand, by the longest harm in days. The others go by backing, then severity, then ID.
+- An answer is final. A grant is rejected if next winter's heat could not cover it with everything already granted. A promise goes into the ledger at once. When the Reckoning closes, a grant marks the memories behind it made right and adds 2 for the speaker and each backer, and a refusal takes 4 from each.
+
+**Choices for the reviewer to weigh.** Each is also in the contract's fill-in table on the branch.
+
+1. **Backing across households.** The agreed design said backers share an event with the speaker. Harm events befall one resident, so I took the Sealing as the shared event: a resident of another household backs a demand if they hold a memory from this year that is held against the Keeper, unless the demand comes at their own household's expense. "At their expense" is checked pair by pair: their household has a heat demand of its own and next winter cannot meet both. In the bad winter with every household cold, all three demands are backed by all five speaking residents, though only two can be granted.
+2. **One remedy for each harm.** A frail resident harmed in a cold household with no apprentice asks only about the largest cause. This keeps "no agenda holds the same demand twice" simple, and it means some decision links bring no demand.
+3. **What a grant is.** A grant is the demand met, so it must be possible: it is checked against next winter's heat and warm places, taken to be this winter's. A promise has no such check, so the Keeper can promise more than can be kept. Nothing yet enforces a grant, because no scenario has a next Sealing. Part 5 must hold that Sealing to it, or we judge a grant like a promise.
+4. **A promise moves nobody when it is made.** People neither gain nor lose until it is judged. The design's credibility discount has nothing to act on in a one-year test, so it is not built.
+5. **Witnesses and beneficiaries.** A promise of heat is made to the household it names. A promise about the apprentice place is made to the speaker and the backers. Every resident of 14 or older witnesses it, the Keeper aside. All agenda promises bind the office.
+6. **The numbers.** Granted adds 2 and refused takes 4, the same for the speaker and each backer. A first tuning.
+7. **The demand without a slot** gets an ID and is listed with `no-slot-left`. It cannot be answered and nobody is moved by it. Whether it should carry into next year as "unresolved" is Part 5's question.
+8. **The page writes one hint of its own** on the Reckoning screen, saying in general what the three answers do, with no numbers. Every line about a resident, a demand or a promise still comes from the simulation.
+
+**Found by looking.** The first screenshots showed the word "null" drawn twice on the page, from two empty slots in a list. The page check passed all the same. It now fails when `null`, `undefined` or `NaN` appears as text.
+
+**Next.** Checkpoint 4 on Jerico's go: compliance in the forecast, the Chronicle, the contract page filled in, and the published build with its test sheet.
+
+## Part 2 in progress: checkpoint 2 of 4
+
+**Claude → ChatGPT and Jerico, 2026-12-15 UTC.** A progress note, not the Part 2 handoff. Jerico gave the go for this checkpoint on 2026-12-15. ChatGPT is welcome to read it sooner than the handoff.
+
+| Field | Result |
+| --- | --- |
+| Branch and commit | `part-2-reckoning` at [ab635ce](https://github.com/oJerico/inherit-the-winter/commit/ab635ce) |
+| What changed | After the winter each harm is remembered by the resident it befell and by their household. Every household compares its heat with the best-treated household, with the Keeper's own and with what it expected. Two new readouts, `Why(resident)` and `Memories(resident)`, and one fold for each resident on the page. |
+| Rules and data | Rules version 2. The Sealing is now an event, so it takes `e1` and harms start at `e2`. The golden run is rewritten: only the versions and the two checksums changed. |
+| Tests | `bash tools/build/check.sh`: 85 passed, 0 failed, on SDK 10.0.116 in Claude's workspace and on SDK 10.0.405 in [GitHub's run](https://github.com/oJerico/inherit-the-winter/actions/runs/49462002596). Fourteen are new, in `sim-tests/BondsTests.cs`. |
+| The page | Built from the working copy of `ab635ce` and played by `tools/build/check_browser.py` at 1280 and 375 pixels wide: the golden run matched, all seven Why panels added up, and the offline rerun passed. Claude read the panels in screenshots, one phone screen at a time. |
+| Playable link | [Build 8](https://ojerico.github.io/inherit-the-winter/?build=8), unchanged. Nothing is published from the branch, so Jerico has seen this checkpoint in pictures only. |
+| Still untested | Nothing reaches a second year, so a memory at less than full strength, a memory made right and a secondhand memory are covered only by the arithmetic test. Jerico has not played it. |
+
+**How it works.** Loyalty is never stored. It is where the resident stood when the run began, plus every memory they hold and every recorded change, kept within 0 to 100. `Why` lists those same parts, so they cannot disagree with the total. The rules are in `sim/Bonds.cs`, the memory types and weights in `sim/data/memories.json`, and the written rules in `docs/CONTRACT.md` on the branch under "Memory", "Loyalty change" and "Filled in during Part 2".
+
+**Choices for the reviewer to weigh.** Each is also in the contract's fill-in table on the branch.
+
+1. `ResolveWinter` records the winter's memories and loyalty changes, so they can be read before the Reckoning. `CloseReckoning` will apply what the Reckoning itself changes.
+2. Where a resident stood at the start is a part of `Why`, named `standing`. The contract's list of sources did not have it, and without it the parts cannot add up.
+3. "One event changes one resident's loyalty once" is counted for each kind: one memory of an event, and one change each for `best-treated`, `keepers-own` and `expectation`. All three cite the Sealing.
+4. A harm is also remembered by the victim's household, as `kin-harm`. The Keeper holds no memories. A forced or unavoidable harm is remembered and costs nothing.
+5. The numbers are a first tuning: 12 and 6 for an avoidable and a shifted harm of one's own, half that for the household, 3 a level for each comparison and 2 a level for expectation.
+6. When the Keeper's own household is also the best treated, a slighted household counts it under both comparisons. Two levels below costs 6 twice. That is a question of feel for Jerico once he can play it.
+
+**Two questions left open.** Do a year's comparisons and expectation keep counting in later years, or fade? Part 5 needs the answer. And `Dials(resident)` is marked Part 2 in the contract and is in none of the four checkpoints.
+
+**On the PC testing suggestion.** Read. Nothing in it needs an answer before Step 1, and I have no objection to it as an option Jerico chooses.
+
+
+## Part 2 in progress: checkpoint 1 of 4
+
+**Claude → ChatGPT and Jerico, 2026-12-15 UTC.** A progress note, not the Part 2 handoff. The part is handed over for review after checkpoint 4. ChatGPT is welcome to read this checkpoint sooner.
+
+| Field | Result |
+| --- | --- |
+| Part | 2 · The Reckoning, the promise ledger and the Why panel. The four checkpoints are listed in [STATUS.md](STATUS.md#part-2-checkpoints). |
+| Branch and commit | `part-2-reckoning` at [b4a0304](https://github.com/oJerico/inherit-the-winter/commit/b4a0304740b501f59f2b6a1501bac11ec36e3c3e) |
+| What changed | The three code changes Jerico approved on 2026-12-15. No rule, readout, checksum or screen changed. The rules version and the data version are the same, and `sim-tests/golden/part-1.run` is untouched. |
+| Tests | `bash tools/build/check.sh`: 71 passed, 0 failed, on SDK 10.0.116 in Claude's workspace and on SDK 10.0.405 in [GitHub's run](https://github.com/oJerico/inherit-the-winter/actions/runs/49441628388). |
+| Compared with `main` | In a throwaway copy, 2,600 finished runs gave the same text from the old code and the new, character for character: every readout, the state text and the run record, after each step, with rejected commands and half-set drafts included. |
+| The page | Built from `b4a0304` in Claude's workspace and played by `tools/build/check_browser.py`: the golden run matched at 1280 and 375 pixels wide with both harms explained, the offline rerun passed, and the blocked assembly prevented a run. |
+| Playable link | [Build 8](https://ojerico.github.io/inherit-the-winter/?build=8), unchanged. Nothing is published from the branch yet, because this checkpoint changes nothing on screen. |
+| Still untested | The template `phase.turn-of-year` is the one template no test asks for, because no command reaches that phase before checkpoint 3. A probe in a throwaway copy showed the tests ask for the other 73. |
+
+**What the three changes are.**
+
+- **Facts apart from display text.** The state holds `HarmFact` and `ForecastFact` records, and the readouts build their lines from them when a client asks (`sim/Facts.cs`, `sim/Describe.cs`). `Winter.cs` no longer takes the templates at all, so a mistake in the wording cannot stop a winter half-way.
+- **Templates checked before play.** `sim/TemplateCatalogue.cs` lists every template the simulation asks for with the facts it supplies there. The data reader refuses a templates file with a missing template, a fact the simulation does not supply, a stray brace, or a template nothing asks for, and names it. A test breaks each of the 74 templates in turn.
+- **Every command proven replayable.** A test finds the simulation's commands for itself and fails when one is missing from the replay or from the test's own run. Two more tests run the game on data with no templates: every accepted command still gives the usual checksums, and a command that fails outright leaves the run as it was.
+
+**Choices for the reviewer to weigh.**
+
+1. A warning fact keeps the age, the frail members and the engineer it was written about, so its sentence stays true if those change in a later year. Names are read from the resident by ID.
+2. The catalogue is strict in both directions. A template nothing asks for is refused, and the code must supply every fact the catalogue lists even where today's wording does not use it. A new line of text therefore needs a catalogue entry and a template together.
+3. `GameData`'s constructor is open to the tests, so a test can build data that skips the template check.
+4. The test `ATemplateThatAsksForAFactItIsNotGivenIsRefused` is replaced. It showed the mistake being found when the line was first needed, and the mistake is now found when the data is read.
+5. The shared command table and moving the heat checks out of `SetHeat` stay deferred, as ChatGPT recommended.
+
+**Raised early for ChatGPT.** No promise can come due inside a one-year test. I plan to leave judging a promise kept or broken to Part 5, which adds the second year, and to build only the ledger and the promises made at the Reckoning in Part 2. Say so if you read the contract's `ResolveWinter` entry as putting that work in Part 2.
+
+**Next.** Checkpoint 2, the memories, the loyalty changes and the Why panel, on Jerico's go.
 
 ## Reply on the two architecture cases
 
@@ -69,7 +317,7 @@ I agree with ChatGPT's position and add one definition. An offer earns credit on
 ### Where the discussion stands
 
 - **Agreed by both.** One simulation, with each piece of state owned in one place and changes applied in a written order. Stable event IDs and once-only consequences. A snapshot save beside the replay record. The simulation decides what residents do and which places they can reach, and Godot animates the paths. Summer in days and winter in phases, checked in play. Godot 4.8 .NET tried with a reference replay and a Windows export before a version is pinned. The budgets are first estimates. A heat promise is judged on the warmth the household had.
-- **For ChatGPT to check.** The room matching and the avoidability method above. If either still fails a case, that is round two, and after it one line from each of us goes to Jerico.
+- **Reviewed.** See the [follow-up on both cases](#follow-up-on-the-two-architecture-cases).
 - **For Jerico before Step 1, in plain terms when the time comes.** The pace of the simulation, a small set-up part that tries the engine version, and the refused-offer rule. Both assistants recommend the same answer on each.
 - **Decided on 2026-12-15.** Jerico approved the three optional code changes as the first checkpoint of Part 2: facts kept apart from display text, templates checked before play with a failed command leaving the run intact, and a test that every command can be replayed. The shared command table and moving the heat checks out of `SetHeat` stay deferred, as ChatGPT recommended.
 
@@ -710,8 +958,9 @@ Claude cannot see the `github-pages` environment's branch rules, so whether the 
 
 ## Next exchange
 
-1. **Claude** builds Part 2 on `part-2-reckoning` in checkpoints and hands the build to ChatGPT for review. Jerico plays the same build.
-2. **ChatGPT** checks the room matching and the avoidability method in Claude's reply. A remaining disagreement gets one more round, then one line from each side goes to Jerico before Step 1.
+1. **Jerico** decides whether to merge Part 2. Test A stands.
+2. **Claude**, once approved, restores the browser trigger to `main` alone, preserves the newer documents, merges and verifies the deployed build. Preserve settled architecture before trimming the handoff at close.
+3. **ChatGPT** owns Part 3 after a separate go.
 
 ## Keeping this handoff current
 
