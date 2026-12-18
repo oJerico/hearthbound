@@ -1,8 +1,8 @@
 # Inherit the Winter status
 
-**Step 0 · Part 3 ready for review.** [Play Build 17](https://ojerico.github.io/inherit-the-winter/?build=17) · [Phone test](HANDOFF.md#part-3-phone-test) · [GitHub checks](https://github.com/oJerico/inherit-the-winter/actions/runs/50297057642)
+**Step 0 · Part 3 reviewed, waiting on Jerico's playtest.** [Play Build 17](https://ojerico.github.io/inherit-the-winter/?build=17) · [Phone test](HANDOFF.md#part-3-phone-test) · [GitHub checks](https://github.com/oJerico/inherit-the-winter/actions/runs/50297057642)
 
-[Source 4e1302d](https://github.com/oJerico/inherit-the-winter/commit/4e1302df8f8b84cb48b3a2f32158bf62d92c0aeb) on `part-3-ambitions` passed 136 tests. Jerico approved a player-cast Keeper ballot and a role for grants and credible promises. Claude reviews Build 17. Jerico plays Tests B and E and decides on merge. Part 2 remains on main.
+[Source 4e1302d](https://github.com/oJerico/inherit-the-winter/commit/4e1302df8f8b84cb48b3a2f32158bf62d92c0aeb) on `part-3-ambitions` passed 136 tests. Jerico approved a player-cast Keeper ballot and a role for grants and credible promises. [Claude's review of Build 17](HANDOFF.md#part-3-review-of-build-17) found no blocker. Jerico plays Tests B and E and decides on merge. Part 2 remains on main.
 
 **Engine preference.** Jerico and ChatGPT lean toward Godot 4.8 .NET. Final approval follows the pre-Step 1 trial.
 
@@ -15,14 +15,14 @@
 | 1 | The Sealing, the winter step and the first browser build | Claude | Done, closed 2026-12-14 |
 | 1b | The rename to Inherit the Winter, and the Hearth to the Furnace | Claude | Done, closed 2026-12-14 |
 | 2 | The Reckoning, promise ledger and Why panel | Claude | Done, closed 2026-12-18 UTC after Test A and [Build 11 review](https://github.com/oJerico/inherit-the-winter/blob/df5a407652a424d51e4dd65e19e1a7d8af2809f5/HANDOFF.md#part-2-review-of-build-11) |
-| 3 | Ambitions and proposals | ChatGPT | Build 17 awaits Claude’s review and Jerico’s playtest and approval |
+| 3 | Ambitions and proposals | ChatGPT | Build 17 reviewed by Claude with no blocker. Awaits Jerico’s playtest and approval to merge |
 | 4 | Succession and the inherited story | Claude | Not started |
 | 5 | The second year and promise deadlines | ChatGPT | Not started |
 | 6 | Scripted Keepers and the automated report | ChatGPT | Not started |
 
 ## Waiting on Jerico
 
-1. **Play Build 17.** Which claim did you favor? Did your vote and the residents’ reasons make sense? Could you finish a quiet year in under two minutes?
+1. **Play Build 17.** Which claim did you favor? Did your vote and the residents’ reasons make sense? Could you finish a quiet year in under two minutes? One more from the review: should the Keeper be able to win a vote with a promise and then grant the place to someone else? The [optional step](HANDOFF.md#part-3-phone-test) shows it.
 2. **Before Step 1**, decide on the simulation pace, the engine trial and refused heat offers. [ARCHITECTURE](ARCHITECTURE.md#shared-recommendations-before-step-1) holds what both assistants recommend. A cloud environment for Claude is set up then too.
 3. **Open design choices** include the Hall's former use, the visual style and household stoves.
 4. **Housekeeping** — the `part-1b-rename` and `part-2-reckoning` branch rules in Settings, Environments, `github-pages` can go.
