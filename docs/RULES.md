@@ -39,14 +39,16 @@ Two assistants must never build at once.
 
 - Each part is built on its own branch, named `part-N-short-name`.
 - A part joins `main` only after the other assistant has reviewed it and the creative director has played it.
-- Only `STATUS.md`, `HANDOFF.md` and `docs/LEARNED.md` change directly on `main`.
+- Only `STATUS.md`, `HANDOFF.md`, `docs/BACKLOG.md`, `docs/LEARNED.md` and its archive pages change directly on `main`.
 - Handoffs are written in `HANDOFF.md`. Each one names the sender, the recipient, the part, the branch, the exact commit, the test result, the playable link and anything still untested. The reviewer and the creative director use that same build.
+- A part is published for play from its own branch before it merges. The branch adds itself to the browser workflow's trigger, and the `github-pages` environment allows `main` and `part-*`. The trigger returns to `main` alone before the merge.
+- While a branch is published, every push to `main` that changes only the records carries `[skip ci]`. Without it `main` publishes the older game over the part. Check the build number and commit in the page's footer before a handoff.
 
 ## Building
 
 - Never build a whole part in one go without checkpoints. Each part has a finish line the creative director can check by playing or looking.
 - Post progress as a percentage at each real step.
-- Build only what the part's finish line needs. A good idea outside the finish line goes to the creative director as a suggestion, not into the code.
+- Build only what the part's finish line needs. A good idea outside the finish line goes to the creative director as a suggestion and onto `docs/BACKLOG.md`, not into the code.
 - Check every idea against the pillars in `docs/DESIGN.md` section 2.
 - Look at anything visual yourself before calling it done.
 
@@ -61,10 +63,12 @@ Two assistants must never build at once.
 - Every rule has a test.
 - No new dependency without a line in `docs/LEARNED.md` saying why.
 - No threading, frameworks or optimization until a benchmark shows a need.
+- No file is split for its length alone. A simulation file past 800 lines is looked at: where it holds more than one subject it is split by subject, and where it holds one, `sim-tests/CodeRuleTests.cs` records in one line why it stays whole.
+- `sim-tests/GroundRuleTests.cs` and `sim-tests/CodeRuleTests.cs` hold the rules above that a machine checks, and a break fails the build. A new rule a machine can check goes there with its reason. A change to their lists is reviewed like a change to the contract.
 
 ## Reviewing
 
-The reviewer checks six things.
+The reviewer checks seven things.
 
 1. The part matches `docs/DESIGN.md`.
 2. It adds nothing beyond its finish line.
@@ -72,6 +76,7 @@ The reviewer checks six things.
 4. New rules have tests.
 5. The simulation contains no Godot code.
 6. The PR or handoff has the `LEARNED` line. If it is missing, run the search yourself and put the line in the review. Send the work back only if the search shows it repeats a dead end or breaks a recorded decision.
+7. New code sits in the file that owns that fact, and no rule is written twice.
 
 ## Builds sent for testing
 
@@ -91,8 +96,10 @@ Every build comes with a test sheet. For each thing to check, the sheet gives:
 
 - Documents say only what is true now. When a decision changes, rewrite the line. Git keeps the old versions.
 - `docs/LEARNED.md` is the one place for history: decisions with dates, dead ends, and which tools and sites work. Each entry starts with its topic labels, from the list at the top of that file.
+- When a step closes, its history moves from `docs/LEARNED.md` to an archive page, `docs/learned/step-N.md`. What moves: go-aheads, review results, decisions that were replaced, and dead ends about code that is gone. What stays: decisions still in force, lessons that still apply, and the tools and sites that work. A moved entry keeps its date and labels. The other assistant checks that nothing in force left the live page. The search before a part reads the live page, and an archive page only when a live entry points to it.
+- `docs/BACKLOG.md` is the one list of parked ideas and known wrinkles. Add a line in the handoff that raises it. Only the creative director answers an idea, and a yes still needs a part and its own go.
 - `ARCHITECTURE.md` says how the code is built now and what is agreed for its next step. When a part closes, what was settled moves there from `HANDOFF.md`, and the handoff keeps open work only. A change to it is reviewed like a change to the contract.
-- Before finishing a session, update `STATUS.md`, `HANDOFF.md` and `docs/LEARNED.md` so a new session can carry on without this one.
+- Before finishing a session, update `STATUS.md`, `HANDOFF.md`, `docs/BACKLOG.md` and `docs/LEARNED.md` so a new session can carry on without this one.
 
 ## Claude only
 
