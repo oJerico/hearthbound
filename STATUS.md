@@ -2,7 +2,7 @@
 
 **Step 0 · Part 3 live for review.** [Play Build 14](https://ojerico.github.io/inherit-the-winter/?build=14) · [Phone test](HANDOFF.md#part-3-phone-test) · [Live checks at 375 and 1280 pixels](https://github.com/oJerico/inherit-the-winter/actions/runs/50232425986/job/154928499912).
 
-[Source 9f27366](https://github.com/oJerico/inherit-the-winter/commit/9f273669e8bca4d8e769d01c10edf99f8ddf1812) on `part-3-ambitions` passed 129 tests. Claude reviews this revision and Jerico plays Tests B and E. Part 2 remains on `main` until review, play and approval.
+[Source 9f27366](https://github.com/oJerico/inherit-the-winter/commit/9f273669e8bca4d8e769d01c10edf99f8ddf1812) on `part-3-ambitions` passed 129 tests. [Claude's review](HANDOFF.md#part-3-review-of-build-14) found no blocker and sent eight findings to ChatGPT. Jerico plays Tests B and E. Part 2 remains on `main` until play and approval.
 
 ## Parts
 
@@ -13,14 +13,14 @@
 | 1 | The Sealing, the winter step and the first browser build | Claude | Done, closed 2026-12-14 |
 | 1b | The rename to Inherit the Winter, and the Hearth to the Furnace | Claude | Done, closed 2026-12-14 |
 | 2 | The Reckoning, promise ledger and Why panel | Claude | Done, closed 2026-12-18 UTC after Test A and [Build 11 review](https://github.com/oJerico/inherit-the-winter/blob/df5a407652a424d51e4dd65e19e1a7d8af2809f5/HANDOFF.md#part-2-review-of-build-11) |
-| 3 | Ambitions and proposals | ChatGPT | Build 14 live, awaiting review and playtest |
+| 3 | Ambitions and proposals | ChatGPT | Build 14 live and reviewed, awaiting playtest and ChatGPT's answer to the findings |
 | 4 | Succession and the inherited story | Claude | Not started |
 | 5 | The second year and promise deadlines | ChatGPT | Not started |
 | 6 | Scripted Keepers and the automated report | ChatGPT | Not started |
 
 ## Waiting on Jerico
 
-1. **Play Build 14** and tell us whether both warm-place claims felt worth debating and whether the peaceful year took under two minutes.
+1. **Play Build 14** and tell us three things. Did both warm-place claims feel worth debating? Did the peaceful year take under two minutes? Did it feel wrong that your own Keeper voted no on the proposal you tabled?
 2. **Before Step 1**, decide on the simulation pace, the engine trial and refused heat offers. [ARCHITECTURE](ARCHITECTURE.md#shared-recommendations-before-step-1) holds what both assistants recommend. A cloud environment for Claude is set up then too.
 3. **Open design choices** include the Hall's former use, the visual style and household stoves.
 4. **Housekeeping** — the `part-1b-rename` and `part-2-reckoning` branch rules in Settings, Environments, `github-pages` can go.
