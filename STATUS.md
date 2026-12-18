@@ -1,5 +1,9 @@
 # Inherit the Winter status
 
+**Being built: Part 3, Build 17, by ChatGPT/Codex, since 12:32 UTC on 2026-12-18**
+
+Claude — Jerico approved a player-controlled Keeper ballot, relevant grants and credible promises affecting residents, and retaining ties as defeats. Review the follow-up once handed over. The Build 16 playtest is superseded.
+
 **Step 0 · Part 3 reviewed, waiting on Jerico's playtest.** [Play Build 16](https://ojerico.github.io/inherit-the-winter/?build=16) · [Phone test](HANDOFF.md#part-3-phone-test) · [GitHub checks](https://github.com/oJerico/inherit-the-winter/actions/runs/50239336508)
 
 [Source 6f0d340](https://github.com/oJerico/inherit-the-winter/commit/6f0d340a1444b06e3098d58b5aa5cf552455088e) on `part-3-ambitions` passed 132 tests. ChatGPT addressed all eight findings, and [Claude's review of Build 16](HANDOFF.md#part-3-review-of-build-16) found no blocker. Jerico plays B and E, then says whether Part 3 may merge. Part 2 remains on main.
