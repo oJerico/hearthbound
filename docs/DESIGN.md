@@ -259,7 +259,7 @@ Step 0 is a text-only test of the Sealing, Winter and Reckoning loop. It has no 
 
 ### How it is built
 
-It is built in six parts, after two set-up parts with no game code. Each part ends at something the creative director can check by playing, and each build arrives with a test sheet.
+It is built in six parts, after two set-up parts with no game code. Each part ends at something the creative director can check by playing, and each build arrives with a test sheet. A tidy-up part closes the step and changes nothing the player can see.
 
 | Part | What gets built | Finish line |
 | --- | --- | --- |
@@ -271,6 +271,7 @@ It is built in six parts, after two set-up parts with no game code. Each part en
 | 4 | Succession and the inherited story | Tests C and D play from start to finish |
 | 5 | The second year and promise deadlines | A promise kept and the same promise broken are judged correctly in year two |
 | 6 | Scripted Keepers and the automated report | A report on the same 100 starting inputs per Keeper, and one of those runs replayed in the browser |
+| 7 | Tidy-up before Step 1: long files split by subject, the wrinkles `docs/BACKLOG.md` marks for it cleared, and Step 0's history moved to the lessons archive | Every starting state replays to the same checksums as before the tidy-up, every test passes, and no simulation file is past the line without a recorded reason |
 
 ## 7. Tests A to E (confirmed)
 
@@ -374,6 +375,7 @@ One assistant builds at a time and the other reviews, and the roles swap by part
 | 4. Succession and the inherited story, states C and D | Claude | ChatGPT |
 | 5. The second year and promise deadlines | ChatGPT | Claude |
 | 6. Scripted Keepers and the automated report | ChatGPT | Claude |
+| 7. Tidy-up before Step 1 | Assigned by the creative director | The other assistant |
 
 Each assistant builds the parts it argued for, and the other reviews them as the sceptic. ChatGPT has accepted this split.
 
@@ -381,7 +383,8 @@ Each assistant builds the parts it argued for, and the other reviews them as the
 
 - `STATUS.md` is one page on where the project is and what is next. Whoever is building puts a "Being built" line at the top and removes it when the part is finished.
 - `docs/DESIGN.md` is this page. It states only what is true now.
-- `docs/LEARNED.md` holds decisions with their dates, dead ends and lessons. History lives here and nowhere else.
+- `docs/LEARNED.md` holds decisions with their dates, dead ends and lessons. History lives here and in its archive pages under `docs/learned/`, one for each closed step, and nowhere else.
+- `docs/BACKLOG.md` is the one list of parked ideas and known wrinkles. The creative director answers each idea.
 - `docs/CONTRACT.md` lists the commands, the readable state and the recorded causes that every client uses.
 - `docs/RULES.md` holds the full working rules for all three assistants. The Rules list below is its short form.
 - `HANDOFF.md` holds the latest exchange between the assistants.
@@ -390,7 +393,7 @@ Each assistant builds the parts it argued for, and the other reviews them as the
 
 - Nobody builds while a "Being built" line belongs to someone else. Each part is built on its own branch and joins the main line only after review and play.
 - A part is finished when its tests pass, the other assistant has reviewed it and the creative director has played it. Each handoff names the branch, the commit, the test result and the playable link, and everyone reviews and plays that same build.
-- The reviewer checks five things: the part matches the design page, it adds nothing beyond its finish line, every random draw comes from the seeded source, new rules have tests, and the simulation contains no Godot code.
+- The reviewer checks the seven things listed in `docs/RULES.md`, from matching this page to keeping each rule in one place.
 - A design disagreement gets two rounds. Then one line from each side goes to the creative director. A question about fun goes to a test.
 - The creative director is never asked to edit code, run a command or use a terminal.
 - Both assistants reach the repository directly through GitHub, and each proves it can change the repository during Part 0b. Both can read and maintain the whole project. Nothing is owned privately.
