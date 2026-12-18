@@ -20,6 +20,7 @@ One list of ideas that are parked and wrinkles that are known, so none is lost w
 | I3 | **The child's age in test D.** Elias is 14, the youngest age at which a resident speaks at the Reckoning. The design says an adult child. Make him older? A change to the starting state. | Part 4, 2026-12-18 | Not answered |
 | I4 | **Strain.** The design says acting against the Keeper's own values adds strain, and a strained Keeper sickens or resigns sooner. Step 0 has no strain. Build it in Step 0, or leave it for the full game? | Part 4 handoff, 2026-12-18 | Not answered |
 | I5 | **Reloading a save.** The same seed and the same choices always give the same winter, so reloading cannot change the dice. Keep that always, or offer a setting? It matters once Step 1 has saves. | Chat with the creative director, 2026-12-18 | Not answered |
+| I6 | **A warning before a promise that would clash.** An offer now warns before a match that would count for nothing. An agenda item warns the same way only about grants, not about promises and matches already given. Warn there too? | Part 4 correction, 2026-12-18 | Not answered |
 
 ## Known wrinkles
 

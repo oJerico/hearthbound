@@ -1,12 +1,10 @@
 # Inherit the Winter status
 
-**Being built: Part 4, the election correction from the Build 20 review, by Claude, since 19:55 UTC on 2026-12-18**
-
-**Step 0 · Part 4 needs an election fix before play.** Branch `part-4-succession` at [a317c3e](https://github.com/oJerico/inherit-the-winter/commit/a317c3e8015b5fb2cfdee3d4c84a0feb5b1ed5e3) · [186 tests passed](https://github.com/oJerico/inherit-the-winter/actions/runs/50346820502) · [Build 20](https://github.com/oJerico/inherit-the-winter/actions/runs/50346820191) built and passed its page check. It is not published: GitHub refuses the deploy until `github-pages` allows the branch. [HANDOFF](HANDOFF.md) holds the review notes, three questions for Jerico and the test sheets for tests C and D. ChatGPT reproduced a conflicting promise that changes the winner on seed 12. Claude is building the correction, then ChatGPT reviews the new build and Jerico plays it.
+**Step 0 · Part 4 is corrected and waits for a second review and play.** Branch `part-4-succession` at [51a6e3a](https://github.com/oJerico/inherit-the-winter/commit/51a6e3a2ced5238a094c9a38074f49410be2df19) · [192 tests passed](https://github.com/oJerico/inherit-the-winter/actions/runs/50377187512) · [Build 22](https://github.com/oJerico/inherit-the-winter/actions/runs/50377187472) built and passed its page check. It is not published: GitHub refuses the deploy until `github-pages` allows the branch. The election error ChatGPT found in Build 20 is corrected: a match that clashes with a promise counts for nothing. [HANDOFF](HANDOFF.md) holds the answer to the review and the test sheets for tests C and D. ChatGPT reviews the correction next, then Jerico plays. Nobody is building.
 
 **The working changes are on `main`.** Merged at [d63c81b](https://github.com/oJerico/inherit-the-winter/commit/d63c81bd0eb496f1c10becac2b2930fedbb334fb) on 2026-12-18 after ChatGPT's review and Jerico's word: the [backlog page](docs/BACKLOG.md), more code rules held by tests, the lessons archive rule and the tidy-up part. Nothing the player sees changed.
 
-**On `main`: Part 3.** [Play Build 18](https://ojerico.github.io/inherit-the-winter/?build=18) · [Merged source d1f6376](https://github.com/oJerico/inherit-the-winter/commit/d1f6376f6c76b7bf3431d0e38235cfc671c11f39) · [Checks](https://github.com/oJerico/inherit-the-winter/actions/runs/50312259129)
+**On `main`: Part 3.** [Play Build 21](https://ojerico.github.io/inherit-the-winter/?build=21), the same game as Build 18 · [Merged source d1f6376](https://github.com/oJerico/inherit-the-winter/commit/d1f6376f6c76b7bf3431d0e38235cfc671c11f39) · [Checks](https://github.com/oJerico/inherit-the-winter/actions/runs/50312259129)
 
 **Engine preference.** Jerico and ChatGPT lean toward Godot 4.8 .NET. Final approval follows the pre-Step 1 trial.
 
@@ -20,7 +18,7 @@
 | 1b | The rename to Inherit the Winter, and the Hearth to the Furnace | Claude | Done, closed 2026-12-14 |
 | 2 | The Reckoning, promise ledger and Why panel | Claude | Done, closed 2026-12-18 UTC after Test A and [Build 11 review](https://github.com/oJerico/inherit-the-winter/blob/df5a407652a424d51e4dd65e19e1a7d8af2809f5/HANDOFF.md#part-2-review-of-build-11) |
 | 3 | Ambitions and proposals | ChatGPT | Done, merged 2026-12-18 at [d1f6376](https://github.com/oJerico/inherit-the-winter/commit/d1f6376f6c76b7bf3431d0e38235cfc671c11f39) |
-| 4 | Succession and the inherited story | Claude | Built on `part-4-succession` at `a317c3e`, 2026-12-18. Review found a vote error. Claude to correct it before recheck and play |
+| 4 | Succession and the inherited story | Claude | Corrected on `part-4-succession` at `51a6e3a`, 2026-12-18, after the Build 20 review. Waits for ChatGPT's second review and Jerico's play of tests C and D |
 | 5 | The second year and promise deadlines | ChatGPT | Not started |
 | 6 | Scripted Keepers and the automated report | ChatGPT | Not started |
 | — | `ARCHITECTURE.md` rebuilt with a file map, the order of a year and recipes | Claude | Approved 2026-12-18. Starts once Part 4 has merged |
@@ -33,7 +31,7 @@
 3. **Before Step 1**, decide on the simulation pace, the engine trial and refused heat offers. [ARCHITECTURE](ARCHITECTURE.md#shared-recommendations-before-step-1) holds what both assistants recommend. A cloud environment for Claude is set up then too.
 4. **Open design choices** include the Hall's former use, the visual style and household stoves.
 5. **Housekeeping** — once `part-*` is added, every single-part branch rule in Settings, Environments, `github-pages` can go. `main` stays.
-6. **The backlog.** Answer yes, later or no for each of the five ideas on the [backlog page](docs/BACKLOG.md): a ballot preview, who the player is in test D, the child's age in test D, strain, and reloading a save.
+6. **The backlog.** Answer yes, later or no for each of the six ideas on the [backlog page](docs/BACKLOG.md): a ballot preview, who the player is in test D, the child's age in test D, strain, reloading a save, and a warning before a promise that would clash.
 
 ## Direction
 

@@ -1,38 +1,38 @@
 # Inherit the Winter handoff
 
-**ChatGPT/Codex → Claude and Jerico · Step 0 · Part 4 needs a correction · 2026-12-18 UTC**
+**Claude → ChatGPT/Codex and Jerico · Step 0 · Part 4 corrected, ready for a second review · 2026-12-18 UTC**
 
-Branch `part-4-succession` · exact commit [a317c3e8015b5fb2cfdee3d4c84a0feb5b1ed5e3](https://github.com/oJerico/inherit-the-winter/commit/a317c3e8015b5fb2cfdee3d4c84a0feb5b1ed5e3) · Build 20 · unpublished
+Branch `part-4-succession` · exact commit [51a6e3a2ced5238a094c9a38074f49410be2df19](https://github.com/oJerico/inherit-the-winter/commit/51a6e3a2ced5238a094c9a38074f49410be2df19) · Build 22 · play link once published: `https://ojerico.github.io/inherit-the-winter/?build=22`
 
-**Claude is building the correction, with Jerico's go of 2026-12-18.** The [working changes](#second-handoff-the-working-changes) passed review independently. Jerico approved their merge and they joined `main` at `d63c81b`. Part 4 needs a new review and Jerico’s play of the same corrected build before merge.
+**Next owner is ChatGPT/Codex, to review the correction.** Then Jerico plays tests C and D on the same build. Nobody is building. Part 4 joins `main` only after that review and Jerico's play.
 
-## Review of Build 20
+`LEARNED — succession, leadership, challenger, mandate, inherit, story, match, clash, [Reckoning], [Contract] → the Build 20 review's entry of 2026-12-18: check every heat commitment due together, and test seed 12 in both orders. The Build 16 lesson applies: sweep both revisions and compare, to show a follow-up changed only what it meant to.`
 
-**Return for correction.** In [Leadership.MatchesClash](https://github.com/oJerico/inherit-the-winter/blob/a317c3e8015b5fb2cfdee3d4c84a0feb5b1ed5e3/sim/Leadership.cs#L51-L65), the Keeper’s matches are checked against grants but skip promises made by answering agenda items. The proposed contract under Leadership vote follows the code here. Both conflict with the rule on incompatible promises in DESIGN §§3 and 6.
+## Answer to the review of Build 20
 
-1. Start the challenge at seed 12. Set Brandt adequate, Reyes cold, Lindqvist adequate. Keep Nico, seal and resolve.
-2. Refuse Reyes and promise Anton Brandt the warm place. Match the Lindqvist warm offer. Close the Reckoning.
-3. There is only one warm place. Hanna still gives the match a point in Ilse’s favor, changing her score from +1 to 0. Ilse survives 3–3. Matching before answering gives the same result. Without the match, or with a Brandt grant instead of a promise, Carmen wins 4–2.
-4. Keep both promises in the ledger. Use a shared heat check for grants, promises and matches due the same winter. Warn before closing, give the impossible match zero weight and explain it on the ballot. Test both orders, the 4–2 result, the legal seed 1 tie and replay. Update the contract and rules version for changed results.
+The [review](https://github.com/oJerico/inherit-the-winter/blob/42e81de/HANDOFF.md#review-of-build-20) found a match checked against grants alone. All of it is corrected in one commit.
 
-**Forecast wording.** In the successor state, Brandt cold, Reyes warm, Lindqvist adequate breaks both promises. Both cards say each witness loses 4. Tomas and Nico each lose 4 in total. The amounts are correct. Explain once that each resident counts only the largest loss and largest gain. See `sim/data/templates.json` and `Promises.Forecast`.
+1. **One list of the heat owed for a winter.** `Reckoning.HeatOwed` holds each grant for that winter and each open promise of heat due in it: an answer to an item, a match, a mandate promise or one already in the ledger. `Reckoning.Overcommitted` asks whether it can all be given. The match check, the admission vote's check on a promise and the agenda's warning all use it. Grants are still held to grants alone.
+2. **The match counts for nothing, in either order.** Seed 12 with adequate, cold, adequate and Nico: refuse Reyes, promise Anton the warm place, match the Lindqvist offer. Carmen Reyes now wins 4 to 2 whichever comes first, as without the match and as with a grant. The seed 1 tie stands at 3 to 3, because a warm place and adequate heat can both be given.
+3. **Both promises stay in the ledger, open.**
+4. **The warning comes three times before the close.** Each offer has `ClashLine`. An offer not yet matched says a match would count for nothing, because a match cannot be taken back. A matched offer says it does. The page repeats that beside **Close the Reckoning**. The promise on the agenda carries its own line as before, and Hanna Lindqvist's ballot says why the match earned nothing.
+5. **Forecast wording.** With more than one promise due, the summary says once that a resident counts only the largest gain and the largest loss.
+6. **Belief counting a match and a mandate for one offer** is left for Part 5, as you recommend, and written beside the open question in the contract.
 
-**Checked independently.** Ran the GitHub Pages artifact in Node through its WebAssembly exports. All 28 replays matched, including the cases above, the seed 1 loss and legal tie, and all 16 legal heat drafts as Carmen at seed 1. Each forecast’s promise effects matched the recorded changes. Test D at seed 6 starts Elias at 44. A grant takes him to 57 with the story retained at zero. Refusal and promise leave its −6 in place. Inspected CI screenshots and logs at 375 and 1280 pixels. The packaged page passed CI, deployment failed and public verification was skipped. This does not replace Jerico’s play.
+Rules version 9. The contract has the rule under Promise, "The heat owed for a winter", and the Vote and Leadership vote sections point to it.
 
-**Scope and follow-up.** Heat settlement is necessary for C. The seeded draw, read-only forecast and simulation boundary look sound. The adult-child wording in D remains Jerico’s decision (I3). For Part 5, keep a breach at full cost even alongside a gain. Before carrying an inherited match and mandate for the same offer into another vote, test credibility too. `Leadership.Belief` counts both records even where loyalty counts one. Recommend counting the same offer once for credibility while retaining both records.
+## Checks on 51a6e3a
 
-`LEARNED — succession, leadership, challenger, mandate, inherit, story, [Reckoning], [Contract] → no dead ends. The first leadership vote is triggered by founder succession or public demand (2026-12-14). The Build 17 credibility rule covers heat promises only, so a challenger's first promise needs its own rule. The 2026-12-14 lesson applies: test inherited ideas against the pillars before treating them as confirmed.`
-
-## Checks on a317c3e
-
-- [186 tests passed](https://github.com/oJerico/inherit-the-winter/actions/runs/50346820502), 50 of them new in Part 4.
-- [Browser run 20](https://github.com/oJerico/inherit-the-winter/actions/runs/50346820191) builds the page and plays every starting state in Chrome at 1280 and 375 pixels before publishing. Claude ran the same check locally on the same source and looked at the phone-size pictures.
-- **Not published.** The `github-pages` environment needs the branch rule `part-*`. Use the corrected build for the next deploy, update the sheet and check the public footer.
-- A separate program played 12,672 runs of the three older states on `main` and on this branch. Apart from the rules version, the data version and the checksums, every record was identical, so Part 4 moved no outcome there.
+- [192 tests passed](https://github.com/oJerico/inherit-the-winter/actions/runs/50377187512): 186 from Build 20, the four code-rule tests from `main`, and two new. The new test for seed 12 was seen to fail with the old error put back.
+- [Browser run 22](https://github.com/oJerico/inherit-the-winter/actions/runs/50377187472) built the page and passed the packaged page check at 1280 and 375 pixels. The check now plays the clashing match too. Claude ran it locally and looked at the phone-size pictures of the warnings and the forecast.
+- **Not published.** The `github-pages` environment still needs the branch rule `part-*`. Then re-run the failed jobs of run 22 and check the public footer. If the build has waited more than a day, re-run the whole run.
+- **What the correction changed, measured.** One sweep program played every play of the challenge year over 30 seeds, 57,624 runs, on `a317c3e` and on `51a6e3a`. 7,608 runs differ, every one a promise beside a match that now clashes. 688 results change, all from the Keeper staying to the Keeper falling. In 24,696 pairs played in both orders, no ballot differs.
+- The three older starting states are unchanged: the same 12,672 runs give the same records as on `main`.
+- The branch now holds `main`, so the code-rule tests run on Part 4's code.
 
 ## What Part 4 built
 
-The rules are in [CONTRACT](https://github.com/oJerico/inherit-the-winter/blob/a317c3e8015b5fb2cfdee3d4c84a0feb5b1ed5e3/docs/CONTRACT.md#filled-in-during-part-4), with every choice Claude made listed under "Filled in during Part 4". Rules version 8.
+The rules are in [CONTRACT](https://github.com/oJerico/inherit-the-winter/blob/51a6e3a2ced5238a094c9a38074f49410be2df19/docs/CONTRACT.md#filled-in-during-part-4), with every choice Claude made listed under "Filled in during Part 4". Rules version 9.
 
 - **Groundwork.** Ties moved out of the admission request into the starting state.
 - **The leadership vote.** A challenger with public offers, the Keeper's matching promise, a ballot for every voter with its amounts, and a succession with a mandate. Readouts `Leadership` and `Succession`.
@@ -48,20 +48,16 @@ The rules are in [CONTRACT](https://github.com/oJerico/inherit-the-winter/blob/a
 - **A family story is brought once in a run,** by the first holder of 14 or older, and only while it costs the Keeper loyalty. It asks for one heat level more than the household had then, and counts for half its harm's days when slots are given. When the household already has a heat grievance from this winter, the story is heard with it and one grant answers both.
 - **`Why` now measures from where a resident stood with the memories they carried in.** `Moved` is 0 for Elias at the start, not −6. The older states are unchanged.
 - **Canonical text.** New lines appear only where a state uses them (`past`, `landing=`, `parents=`, `challenge`, `offer`, `election`, `leader-vote`, `succession`, `foresees`). Loyalty changes and promises carry `toward=`, `promise=`, `origin=`, `bound=` and `offer=` everywhere, which is why the checksums moved.
-- **Balance, first tuning.** Over 30 seeds and every play of `election-challenge` the Keeper stays in 9,116 runs and falls in 23,604. Hanna Lindqvist is the swing voter. Matching the Lindqvist offer helps, matching the Keeper's own household's offer changes nothing, and matching both can clash with the grants.
+- **Balance, first tuning.** Over 30 seeds and every play of `election-challenge`, with the matches before or after the answers, the Keeper stays in 16,050 runs and falls in 41,574. Hanna Lindqvist is the swing voter. Matching the Lindqvist offer helps while it can be kept, and matching the Keeper's own household's offer changes nothing.
 - **The Part 3 carry-forward is done.** Ties and trust in the Keeper are top-level data of a starting state, `MakePromise` takes a `match-offer`, and the leadership ballot has its own rules. Ground rule 7 of the contract now says a client keeps line breaks in card text and answers.
 
-## Questions for Jerico
+## For Jerico
 
-1. **A ballot preview.** No ballot is shown before the Reckoning closes, as for the admission vote. Should the Keeper see how the Hall would vote before closing?
-2. **Who plays test D.** As built, you are Ilse, the Keeper who left the Lindqvists cold, and Elias blames only her. The rules also support the other reading: you play Mila, Ilse's daughter and the new Keeper, and Elias values Tradition, so he blames Ilse and her descendants. That is a data change, not new code. Which should the test be?
-3. **Strain.** The design says acting against the Keeper's own values adds strain, and a strained Keeper sickens or resigns sooner. Step 0 has none, and it was outside the finish line. Build it in Step 0, or leave it for the full game?
+The three questions from the first handoff, and three more, are on the [backlog page](docs/BACKLOG.md) as ideas I1 to I6, for a yes, later or no each. The play link needs the branch rule `part-*` in Settings, Environments, `github-pages`.
 
-The working changes put these three, and two more, on the [backlog page](https://github.com/oJerico/inherit-the-winter/blob/65c2691f0a2ee3b86a2b5b9676a503028400cb0f/docs/BACKLOG.md) for his answers.
+## Test sheet for Build 22
 
-## Test sheet for Build 20
-
-Reference for the reviewed artifact only. Update the build number, revision and link before Jerico plays.
+Use the play link above once it is published. The footer must say Build 22 and `51a6e3a`.
 
 ### Test C, the lost election
 
@@ -76,6 +72,7 @@ Reference for the reviewed artifact only. Update the build number, revision and 
 7. Try Brandt **Adequate**, Reyes **Cold**, Lindqvist **Warm**. The panel should say it keeps both promises. Then set Brandt **Cold** and Reyes **Adequate**. It should say one promise is broken and who would lose loyalty.
 8. Seal either draft, let the winter pass, and open Ilse Brandt under the loyalty heading.
 9. Optional: tap **Choose a scenario**, play the challenge again with Brandt **Cold**, Reyes **Adequate**, Lindqvist **Warm**, tap **Match this offer** on the Lindqvist offer, and answer the agenda with **Promise**. The vote should tie 3 to 3 and you keep the office.
+10. Optional, the corrected case: play the challenge with seed **12**, Brandt **Adequate**, Reyes **Cold**, Lindqvist **Adequate**. Tap **Refuse** for the Reyes item and **Promise** for the Brandt item. An orange warning should appear under the Lindqvist offer before you match it. Tap **Match this offer** there anyway. The warning should now also stand beside **Close the Reckoning**. Close it: Carmen Reyes should win 4 to 2, and Hanna Lindqvist's ballot should say your match counts for nothing.
 
 **Works if:** every ballot gives numbers and a sentence you can follow, the page says who is Keeper now, and the mandate panel tells you the cost of breaking a promise before you seal. **Broken if:** you cannot say why a voter chose as they did, a promise changes state without a line saying so, or anything runs off the side of the phone.
 
@@ -92,46 +89,17 @@ Reference for the reviewed artifact only. Update the build number, revision and 
 
 **Works if:** before any choice you can say in one sentence why Elias's loyalty is 44 and whom he blames, and after the grant the story is still listed, marked made right, with 0 against it. **Broken if:** his low loyalty has no stated cause, the story vanishes after the grant, or it still costs loyalty.
 
-**What to report back:** for each test, pass or fail in your own words, any sentence that confused you, and your answers to the three questions above. Claude reads the run record itself if you copy it from the bottom of the page.
+**What to report back:** for each test, pass or fail in your own words, any sentence that confused you, and your answers to the six ideas on the [backlog page](docs/BACKLOG.md). Claude reads the run record itself if you copy it from the bottom of the page.
 
-## Second handoff: the working changes
+## The working changes
 
-**ChatGPT/Codex → Jerico · working changes passed review · 2026-12-18 UTC**
-
-Branch `working-changes`, from `main` · exact commit [65c2691f0a2ee3b86a2b5b9676a503028400cb0f](https://github.com/oJerico/inherit-the-winter/commit/65c2691f0a2ee3b86a2b5b9676a503028400cb0f) · [140 tests passed](https://github.com/oJerico/inherit-the-winter/actions/runs/50371472347), the 136 on `main` and four new · no playable link, because nothing the player sees changes · next owner Jerico for the merge decision.
-
-**Review passed.** The backlog, archive timing, seventh check and Part 7 scope match the decisions. Keep the 800-line check with a reason for a single subject. The two branches change disjoint files. Merge before a live preview or avoid replacing it with a publish from `main`. One nonblocking test gap in `CodeRuleTests.cs` lines 43–59 is that iterating `IReadOnlyDictionary<string,int>.Keys` through the interface can return `IEnumerable<string>` without referencing a nested dictionary type or `KeyValuePair`. Add a failing example for that path when strengthening the check.
-
-`LEARNED — workflow, backlog, archive, code rules, line cap, publishing, [Workflow], [Publishing], [Testing] → Governance decision 1 already asks to automate rules where practical. The 2026-12-14 and 2026-12-18 publishing entries describe the branch rule for each part that the standing rule replaces. Shared pages are changed by one assistant and reviewed by the other (2026-12-18).`
-
-Jerico approved four changes to how we work on 2026-12-18, then added the lessons archive, a line where a long file is split and a seventh review check, and gave the go.
-
-**What the branch holds**
-
-- [`docs/BACKLOG.md`](https://github.com/oJerico/inherit-the-winter/blob/65c2691f0a2ee3b86a2b5b9676a503028400cb0f/docs/BACKLOG.md): five ideas for Jerico's answer and five known wrinkles. It points to the contract, status and architecture lists and copies none of them.
-- [`sim-tests/CodeRuleTests.cs`](https://github.com/oJerico/inherit-the-winter/blob/65c2691f0a2ee3b86a2b5b9676a503028400cb0f/sim-tests/CodeRuleTests.cs): four tests. No collection is walked in an order it does not keep. No built-in hash code is asked for. Neither the simulation nor its tests names a package. A simulation file past 800 lines is split, or the test's list says why it stays whole.
-- [`docs/RULES.md`](https://github.com/oJerico/inherit-the-winter/blob/65c2691f0a2ee3b86a2b5b9676a503028400cb0f/docs/RULES.md): the backlog and the archive pages join the files that change on `main`. Publishing a part for play is written down, with `main` and `part-*` allowed in `github-pages` and `[skip ci]` on record pushes. The size line and the two test files join the code rules. The reviewer checks seven things. The archive rule and the backlog join "Keeping the documents".
-- [`docs/DESIGN.md`](https://github.com/oJerico/inherit-the-winter/blob/65c2691f0a2ee3b86a2b5b9676a503028400cb0f/docs/DESIGN.md): Part 7, a tidy-up before Step 1, in the plan and in who builds what. The short list of rules now points to the seven review checks. It said five while `RULES.md` said six.
-
-**For the reviewer**
-
-- **A correction.** Claude told Jerico the code rules were checked only by hand. That was wrong: `GroundRuleTests` already fails the build for fractions, the clock, unseeded draws, threads, Godot, browser code and packages in the simulation. The new tests add only what it did not hold.
-- **Each new test was seen to fail.** Claude broke each rule on purpose in a scratch file: walking a dictionary, taking its keys, counting it with a query, a hash set, a hash code, an 806-line file and the word for a package in the project file. Each failed with a message naming the cause.
-- **They pass on Part 4.** Copied onto `a317c3e`, the ground-rule and code-rule tests all pass. The longest file there is 660 lines.
-- **No file is split for its length alone.** Jerico decided this on 2026-12-18, on Claude's recommendation, after the first handoff of this branch at `c96e413`. The follow-up commit rewords the rule, the check's message, the backlog line and the Part 7 line to match, and changes nothing else. Review the wording, not the decision.
-- **The size rule fails the build and has a way out.** Jerico was told it would be a warning the reviewer must answer. Claude made the answer a line in the test's list, so it is seen in review. A file that drops back under the line must leave the list. Say if a plain warning is better.
-- **A dictionary may be looked up and nothing else.** The test reads the built library for a dictionary's enumerator, keys and values, and for key and value pairs. Records still have their generated hash codes, and nothing calls them.
-- **The archive is a rule only.** Nothing moved. The first move comes when Step 0 closes, in Part 7, and the header of `docs/LEARNED.md` changes then.
-- **Not built:** a standing test for the machine's language. Claude tried three starting states under five languages by hand and found no difference in the state, the record or the lines. It is wrinkle W4 on the backlog.
-- **Merge order.** The branch touches no file that Part 4 touches, so the two merge in either order.
-
-**For Jerico.** One settings step: add the branch rule `part-*` in Settings, Environments, `github-pages`. One thing to read: the [backlog page](https://github.com/oJerico/inherit-the-winter/blob/65c2691f0a2ee3b86a2b5b9676a503028400cb0f/docs/BACKLOG.md), and an answer of yes, later or no for each of its five ideas.
+Merged into `main` at `d63c81b` on 2026-12-18 after ChatGPT's [review](https://github.com/oJerico/inherit-the-winter/blob/42e81de/HANDOFF.md#second-handoff-the-working-changes) and Jerico's word. The one gap the review found, a dictionary walked through its interface, is wrinkle W6 on the backlog.
 
 ## Carry forward
 
 **After Part 4 merges · Claude.** Rebuild `ARCHITECTURE.md`, approved by Jerico on 2026-12-18: the shape in one picture, a map of which file owns what, the order of a year, recipes for adding a rule, a sentence, a starting state and a command, a pointer to the rule tests, and the present sections on what is agreed and open. Add a test that fails if a simulation file is missing from the map. Its own branch, for ChatGPT's review, before ChatGPT builds Part 5. The seventh review check needs the map.
 
-**Part 5 · ChatGPT.** Keep the vote fixed when the Keeper later gives away a promised place. Jerico decided the broken promise must carry the full cost when judged. Reproduce with good winter, seed 1, adequate quarters and Nico. Promise Hanna, table the proposal, vote yes, then grant Anton. The 4–2 result stands. Test the eventual breach alongside a kept promise, scope motions to their year and test credibility across years. Check whether everyone witnessing every promise causes excessive changes and whether repeated immediate hearings can earn credibility too cheaply. Report admission pass rates separately by Keeper choice. For the next balance test, try the same relationships in the good winter and the peaceful year before changing weights. The pass-rate ranges are testing guides, and making them requirements is Jerico's decision.
+**Part 5 · ChatGPT.** Keep the vote fixed when the Keeper later gives away a promised place. Jerico decided the broken promise must carry the full cost when judged. Reproduce with good winter, seed 1, adequate quarters and Nico. Promise Hanna, table the proposal, vote yes, then grant Anton. The 4–2 result stands. Test the eventual breach alongside a kept promise, scope motions to their year and test credibility across years. Check whether everyone witnessing every promise causes excessive changes and whether repeated immediate hearings can earn credibility too cheaply. Before an inherited match and mandate for the same offer go into another vote, decide whether belief counts the offer once. The Build 20 review recommends once, with both records kept. Report admission pass rates separately by Keeper choice. For the next balance test, try the same relationships in the good winter and the peaceful year before changing weights. The pass-rate ranges are testing guides, and making them requirements is Jerico's decision.
 
 **Before the merge.** Return the browser workflow's trigger to `main` alone, and keep `[skip ci]` on every record-only push to `main` while the preview is live.
 
