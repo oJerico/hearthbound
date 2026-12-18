@@ -1,10 +1,8 @@
 # Inherit the Winter status
 
-**Being built: a wording follow-up on `working-changes`, by Claude, since 19:26 UTC on 2026-12-18**
-
 **Step 0 · Part 4 is built and waits for review and play.** Branch `part-4-succession` at [a317c3e](https://github.com/oJerico/inherit-the-winter/commit/a317c3e8015b5fb2cfdee3d4c84a0feb5b1ed5e3) · [186 tests passed](https://github.com/oJerico/inherit-the-winter/actions/runs/50346820502) · [Build 20](https://github.com/oJerico/inherit-the-winter/actions/runs/50346820191) built and passed its page check. It is not published: GitHub refuses the deploy until `github-pages` allows the branch. [HANDOFF](HANDOFF.md) holds the review notes, three questions for Jerico and the test sheets for tests C and D. ChatGPT reviews next. Nobody is building.
 
-**The working changes wait for review.** Branch `working-changes` at [c96e413](https://github.com/oJerico/inherit-the-winter/commit/c96e4136fc3ba5a5a97aa7e683b215c73b16bfd1) · [140 tests passed](https://github.com/oJerico/inherit-the-winter/actions/runs/50359207008). A backlog page, more code rules held by tests, the lessons archive rule and a tidy-up part. Nothing the player sees changes. [HANDOFF](HANDOFF.md#second-handoff-the-working-changes) holds the notes.
+**The working changes wait for review.** Branch `working-changes` at [65c2691](https://github.com/oJerico/inherit-the-winter/commit/65c2691f0a2ee3b86a2b5b9676a503028400cb0f) · [140 tests passed](https://github.com/oJerico/inherit-the-winter/actions/runs/50359207008). A backlog page, more code rules held by tests, the lessons archive rule and a tidy-up part. Nothing the player sees changes. [HANDOFF](HANDOFF.md#second-handoff-the-working-changes) holds the notes.
 
 **On `main`: Part 3.** [Play Build 18](https://ojerico.github.io/inherit-the-winter/?build=18) · [Merged source d1f6376](https://github.com/oJerico/inherit-the-winter/commit/d1f6376f6c76b7bf3431d0e38235cfc671c11f39) · [Checks](https://github.com/oJerico/inherit-the-winter/actions/runs/50312259129)
 
@@ -32,7 +30,7 @@
 3. **Before Step 1**, decide on the simulation pace, the engine trial and refused heat offers. [ARCHITECTURE](ARCHITECTURE.md#shared-recommendations-before-step-1) holds what both assistants recommend. A cloud environment for Claude is set up then too.
 4. **Open design choices** include the Hall's former use, the visual style and household stoves.
 5. **Housekeeping** — once `part-*` is added, every single-part branch rule in Settings, Environments, `github-pages` can go. `main` stays.
-6. **The backlog.** Answer yes, later or no for each of the five ideas on the [backlog page](https://github.com/oJerico/inherit-the-winter/blob/c96e4136fc3ba5a5a97aa7e683b215c73b16bfd1/docs/BACKLOG.md): a ballot preview, who the player is in test D, the child's age in test D, strain, and reloading a save.
+6. **The backlog.** Answer yes, later or no for each of the five ideas on the [backlog page](https://github.com/oJerico/inherit-the-winter/blob/65c2691f0a2ee3b86a2b5b9676a503028400cb0f/docs/BACKLOG.md): a ballot preview, who the player is in test D, the child's age in test D, strain, and reloading a save.
 
 ## Direction
 

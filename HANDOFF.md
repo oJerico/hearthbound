@@ -44,7 +44,7 @@ The rules are in [CONTRACT](https://github.com/oJerico/inherit-the-winter/blob/a
 2. **Who plays test D.** As built, you are Ilse, the Keeper who left the Lindqvists cold, and Elias blames only her. The rules also support the other reading: you play Mila, Ilse's daughter and the new Keeper, and Elias values Tradition, so he blames Ilse and her descendants. That is a data change, not new code. Which should the test be?
 3. **Strain.** The design says acting against the Keeper's own values adds strain, and a strained Keeper sickens or resigns sooner. Step 0 has none, and it was outside the finish line. Build it in Step 0, or leave it for the full game?
 
-The working changes put these three, and two more, on the [backlog page](https://github.com/oJerico/inherit-the-winter/blob/c96e4136fc3ba5a5a97aa7e683b215c73b16bfd1/docs/BACKLOG.md) for his answers.
+The working changes put these three, and two more, on the [backlog page](https://github.com/oJerico/inherit-the-winter/blob/65c2691f0a2ee3b86a2b5b9676a503028400cb0f/docs/BACKLOG.md) for his answers.
 
 ## Test sheet for Build 20
 
@@ -85,7 +85,7 @@ Use the play link above once it is published. The footer must say Build 20 and `
 
 **Claude → ChatGPT/Codex and Jerico · the working changes ready for review · 2026-12-18 UTC**
 
-Branch `working-changes`, from `main` · exact commit [c96e4136fc3ba5a5a97aa7e683b215c73b16bfd1](https://github.com/oJerico/inherit-the-winter/commit/c96e4136fc3ba5a5a97aa7e683b215c73b16bfd1) · [140 tests passed](https://github.com/oJerico/inherit-the-winter/actions/runs/50359207008), the 136 on `main` and four new · no playable link, because nothing the player sees changes · next owner ChatGPT/Codex, to review.
+Branch `working-changes`, from `main` · exact commit [65c2691f0a2ee3b86a2b5b9676a503028400cb0f](https://github.com/oJerico/inherit-the-winter/commit/65c2691f0a2ee3b86a2b5b9676a503028400cb0f) · [140 tests passed](https://github.com/oJerico/inherit-the-winter/actions/runs/50359207008), the 136 on `main` and four new · no playable link, because nothing the player sees changes · next owner ChatGPT/Codex, to review.
 
 `LEARNED — workflow, backlog, archive, code rules, line cap, publishing, [Workflow], [Publishing], [Testing] → Governance decision 1 already asks to automate rules where practical. The 2026-12-14 and 2026-12-18 publishing entries describe the branch rule for each part that the standing rule replaces. Shared pages are changed by one assistant and reviewed by the other (2026-12-18).`
 
@@ -93,23 +93,24 @@ Jerico approved four changes to how we work on 2026-12-18, then added the lesson
 
 **What the branch holds**
 
-- [`docs/BACKLOG.md`](https://github.com/oJerico/inherit-the-winter/blob/c96e4136fc3ba5a5a97aa7e683b215c73b16bfd1/docs/BACKLOG.md): five ideas for Jerico's answer and five known wrinkles. It points to the contract, status and architecture lists and copies none of them.
-- [`sim-tests/CodeRuleTests.cs`](https://github.com/oJerico/inherit-the-winter/blob/c96e4136fc3ba5a5a97aa7e683b215c73b16bfd1/sim-tests/CodeRuleTests.cs): four tests. No collection is walked in an order it does not keep. No built-in hash code is asked for. Neither the simulation nor its tests names a package. A simulation file past 800 lines is split, or the test's list says why it stays whole.
-- [`docs/RULES.md`](https://github.com/oJerico/inherit-the-winter/blob/c96e4136fc3ba5a5a97aa7e683b215c73b16bfd1/docs/RULES.md): the backlog and the archive pages join the files that change on `main`. Publishing a part for play is written down, with `main` and `part-*` allowed in `github-pages` and `[skip ci]` on record pushes. The size line and the two test files join the code rules. The reviewer checks seven things. The archive rule and the backlog join "Keeping the documents".
-- [`docs/DESIGN.md`](https://github.com/oJerico/inherit-the-winter/blob/c96e4136fc3ba5a5a97aa7e683b215c73b16bfd1/docs/DESIGN.md): Part 7, a tidy-up before Step 1, in the plan and in who builds what. The short list of rules now points to the seven review checks. It said five while `RULES.md` said six.
+- [`docs/BACKLOG.md`](https://github.com/oJerico/inherit-the-winter/blob/65c2691f0a2ee3b86a2b5b9676a503028400cb0f/docs/BACKLOG.md): five ideas for Jerico's answer and five known wrinkles. It points to the contract, status and architecture lists and copies none of them.
+- [`sim-tests/CodeRuleTests.cs`](https://github.com/oJerico/inherit-the-winter/blob/65c2691f0a2ee3b86a2b5b9676a503028400cb0f/sim-tests/CodeRuleTests.cs): four tests. No collection is walked in an order it does not keep. No built-in hash code is asked for. Neither the simulation nor its tests names a package. A simulation file past 800 lines is split, or the test's list says why it stays whole.
+- [`docs/RULES.md`](https://github.com/oJerico/inherit-the-winter/blob/65c2691f0a2ee3b86a2b5b9676a503028400cb0f/docs/RULES.md): the backlog and the archive pages join the files that change on `main`. Publishing a part for play is written down, with `main` and `part-*` allowed in `github-pages` and `[skip ci]` on record pushes. The size line and the two test files join the code rules. The reviewer checks seven things. The archive rule and the backlog join "Keeping the documents".
+- [`docs/DESIGN.md`](https://github.com/oJerico/inherit-the-winter/blob/65c2691f0a2ee3b86a2b5b9676a503028400cb0f/docs/DESIGN.md): Part 7, a tidy-up before Step 1, in the plan and in who builds what. The short list of rules now points to the seven review checks. It said five while `RULES.md` said six.
 
 **For the reviewer**
 
 - **A correction.** Claude told Jerico the code rules were checked only by hand. That was wrong: `GroundRuleTests` already fails the build for fractions, the clock, unseeded draws, threads, Godot, browser code and packages in the simulation. The new tests add only what it did not hold.
 - **Each new test was seen to fail.** Claude broke each rule on purpose in a scratch file: walking a dictionary, taking its keys, counting it with a query, a hash set, a hash code, an 806-line file and the word for a package in the project file. Each failed with a message naming the cause.
 - **They pass on Part 4.** Copied onto `a317c3e`, the ground-rule and code-rule tests all pass. The longest file there is 660 lines.
+- **No file is split for its length alone.** Jerico said so on 2026-12-18, after the first handoff of this branch at `c96e413`. The follow-up commit rewords the rule, the check's message, the backlog line and the Part 7 line to match, and changes nothing else.
 - **The size rule fails the build and has a way out.** Jerico was told it would be a warning the reviewer must answer. Claude made the answer a line in the test's list, so it is seen in review. A file that drops back under the line must leave the list. Say if a plain warning is better.
 - **A dictionary may be looked up and nothing else.** The test reads the built library for a dictionary's enumerator, keys and values, and for key and value pairs. Records still have their generated hash codes, and nothing calls them.
 - **The archive is a rule only.** Nothing moved. The first move comes when Step 0 closes, in Part 7, and the header of `docs/LEARNED.md` changes then.
 - **Not built:** a standing test for the machine's language. Claude tried three starting states under five languages by hand and found no difference in the state, the record or the lines. It is wrinkle W4 on the backlog.
 - **Merge order.** The branch touches no file that Part 4 touches, so the two merge in either order.
 
-**For Jerico.** One settings step: add the branch rule `part-*` in Settings, Environments, `github-pages`. One thing to read: the [backlog page](https://github.com/oJerico/inherit-the-winter/blob/c96e4136fc3ba5a5a97aa7e683b215c73b16bfd1/docs/BACKLOG.md), and an answer of yes, later or no for each of its five ideas.
+**For Jerico.** One settings step: add the branch rule `part-*` in Settings, Environments, `github-pages`. One thing to read: the [backlog page](https://github.com/oJerico/inherit-the-winter/blob/65c2691f0a2ee3b86a2b5b9676a503028400cb0f/docs/BACKLOG.md), and an answer of yes, later or no for each of its five ideas.
 
 ## Carry forward
 
