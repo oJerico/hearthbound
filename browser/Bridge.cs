@@ -122,6 +122,7 @@ public sealed class Bridge
             json.WriteBoolean("canMatch", offer.CanMatch);
             json.WriteString("line", offer.Line);
             json.WriteString("matchLine", offer.MatchLine);
+            json.WriteString("clashLine", offer.ClashLine);
             json.WriteEndObject();
         }
         json.WriteEndArray();

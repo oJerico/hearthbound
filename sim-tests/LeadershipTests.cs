@@ -288,16 +288,111 @@ public static class LeadershipTests
             Play.Accepted(sim.AnswerItem(own.Id, Play.Grant), "the Keeper grants their own household the warm place");
             Play.Accepted(sim.MakePromise("h3", "match-offer", "o1"), "and then promises it to the Lindqvist household too");
             OfferReadout offer = sim.Leadership()!.Offers[0];
-            Check.That(offer.MatchLine.EndsWith("\nYour matching promises cannot all be kept in year 11 beside what this Reckoning has granted, so they count for nothing in the vote.", StringComparison.Ordinal),
-                "the clash is said before the vote: " + offer.MatchLine);
+            Check.Same("The heat you have granted and promised for year 11 cannot all be given, so your matching promises count for nothing in the vote.", offer.ClashLine, "the clash is said before the vote");
+            Check.That(!offer.MatchLine.Contains('\n'), "apart from the line that says the offer was matched");
             Play.Reckon(sim);
             LeaderBallotReadout hanna = sim.Leadership()!.Ballots.Single(ballot => ballot.Resident == "r7");
             Check.That(hanna is { Match: "p2", MatchPoints: 0, MatchConflict: true, OfferPoints: 2 }, "the match earns nothing: " + hanna.Line);
-            Check.That(hanna.Line.Contains("Ilse Brandt’s matching promise counts for nothing. The promises could not all be kept beside what the Reckoning granted."), "and the ballot says why: " + hanna.Line);
+            Check.That(hanna.Line.Contains("Ilse Brandt’s matching promise counts for nothing. More heat is granted and promised for next winter than the Furnace can give."), "and the ballot says why: " + hanna.Line);
             Check.Same("open", sim.Ledger().Promises.Single(promise => promise.Id == "p2").State, "the promise still stands in the ledger");
             return;
         }
         throw new Exception("no seed up to 200 brings the Keeper's own household to ask for the warm place");
+    }
+
+    /// <summary>
+    /// The case the review of Build 20 found. There is one warm place. The Keeper promises it to their own household
+    /// in answer to an item and matches the offer that names it for the Lindqvist household. Both words cannot be
+    /// kept, so the match counts for nothing, whichever was given first, and the vote is the one held without it.
+    /// </summary>
+    public static void AMatchThatCannotBeKeptBesideAPromiseCountsForNothing()
+    {
+        const string clash = "The heat you have granted and promised for year 11 cannot all be given, so your matching promises count for nothing in the vote.";
+        const string wouldClash = "A match here could not be kept in year 11 beside the heat you have already granted and promised, so it would count for nothing in the vote.";
+        const string pledge = "The heat commitments for year 11 clash. Conflicting promises earn no support.";
+
+        Simulation Winter()
+        {
+            Simulation sim = Play.Start(12, Challenge);
+            Play.Winter(sim, "adequate,cold,adequate", "r6");
+            Check.Same("a1:h1:warm,a2:h2:adequate", string.Join(",", sim.Agenda().Items.OrderBy(item => item.Id, StringComparer.Ordinal).Select(item => $"{item.Id}:{item.Household}:{item.Level}")),
+                "seed 12: the Keeper's own household asks for the warm place and the Reyes household for adequate heat");
+            return sim;
+        }
+        string Ballots(Simulation sim) => string.Join(" ", sim.Leadership()!.Ballots.Select(ballot => $"{ballot.Resident}:{ballot.Total}:{ballot.MatchPoints}:{(ballot.MatchConflict ? 1 : 0)}"));
+
+        // The promise first, then the match.
+        Simulation first = Winter();
+        Play.Accepted(first.AnswerItem("a2", Play.Refuse), "refuse the Reyes household");
+        Check.Same("", first.Leadership()!.Offers[0].ClashLine, "before the promise a match of the warm offer could be kept");
+        Play.Accepted(first.AnswerItem("a1", Play.Promise), "promise the Keeper's own household the warm place");
+        OfferReadout open = first.Leadership()!.Offers[0];
+        Check.That(open is { Id: "o1", Household: "h3", Level: "warm", CanMatch: true }, "the warm offer can still be matched");
+        Check.Same(wouldClash, open.ClashLine, "and says, while the match can still be left unmade, that it would count for nothing");
+        Play.Accepted(first.MakePromise("h3", "match-offer", "o1"), "match it all the same");
+        Check.Same(clash, first.Leadership()!.Offers[0].ClashLine, "the clash is said before the vote");
+        Check.Same(wouldClash, first.Leadership()!.Offers[1].ClashLine, "and the other offer says a further match would count for nothing too");
+        Check.That(first.Agenda().Items.Single(item => item.Id == "a1").AnswerLine.EndsWith("\n" + pledge, StringComparison.Ordinal), "and on the promise it clashes with");
+        Play.Accepted(first.CloseReckoning(), "CloseReckoning");
+
+        LeadershipReadout vote = first.Leadership()!;
+        Check.That(vote.Offers.All(offer => offer.ClashLine == ""), "once the vote is held the ballots say it, and the offers no longer warn");
+        Check.That(vote is { Held: true, KeeperStays: false, ForKeeper: 2, ForChallenger: 4 }, "Carmen Reyes wins 4 to 2: " + vote.Result);
+        LeaderBallotReadout hanna = vote.Ballots.Single(ballot => ballot.Resident == "r7");
+        Check.That(hanna is { Offer: "o1", OfferPoints: 2, Match: "p3", MatchPoints: 0, MatchConflict: true, Total: 1, ForChallenger: true }, "Hanna Lindqvist counts the offer and not the match: " + hanna.Line);
+        Check.That(hanna.Line.Contains("Ilse Brandt’s matching promise counts for nothing. More heat is granted and promised for next winter than the Furnace can give."), "and her ballot says why: " + hanna.Line);
+        Check.Same("h1:warm:answer:open,h3:warm:match:open", string.Join(",", first.Ledger().Promises.Where(promise => promise.YearDue == 11 && promise.Origin != "mandate")
+            .OrderBy(promise => promise.Household, StringComparer.Ordinal).Select(promise => $"{promise.Household}:{promise.Level}:{promise.Origin}:{promise.State}")),
+            "both promises stay in the ledger, open");
+        Check.That(Simulation.Replay(first.RunRecord().ToText()).Matches, "and the run replays");
+
+        // The match first, then the promise: the same ballots, so the order of the two words decides nothing.
+        Simulation second = Winter();
+        Play.Accepted(second.MakePromise("h3", "match-offer", "o1"), "match the warm offer first");
+        Check.Same("", second.Leadership()!.Offers[0].ClashLine, "alone, the match can be kept");
+        Play.Accepted(second.AnswerItem("a2", Play.Refuse), "refuse the Reyes household");
+        Play.Accepted(second.AnswerItem("a1", Play.Promise), "then promise the warm place at home");
+        Check.Same(clash, second.Leadership()!.Offers[0].ClashLine, "the clash is said as soon as it exists");
+        Play.Accepted(second.CloseReckoning(), "CloseReckoning");
+        Check.That(second.Leadership() is { KeeperStays: false, ForKeeper: 2, ForChallenger: 4 }, "the other order: 4 to 2 as well: " + second.Leadership()!.Result);
+        Check.Same(Ballots(first), Ballots(second), "every ballot is the same in either order");
+        Check.That(Simulation.Replay(second.RunRecord().ToText()).Matches, "and that run replays too");
+
+        // Without the match, and with a grant in place of the promise: the same vote, so the clashing match changed nothing.
+        Simulation without = Winter();
+        Play.Accepted(without.AnswerItem("a2", Play.Refuse), "refuse");
+        Play.Accepted(without.AnswerItem("a1", Play.Promise), "promise");
+        Play.Accepted(without.CloseReckoning(), "CloseReckoning");
+        Check.That(without.Leadership() is { KeeperStays: false, ForKeeper: 2, ForChallenger: 4 }, "without the match: 4 to 2: " + without.Leadership()!.Result);
+        Check.Same(1, without.Leadership()!.Ballots.Single(ballot => ballot.Resident == "r7").Total, "and Hanna Lindqvist's score is the same +1");
+
+        Simulation granted = Winter();
+        Play.Accepted(granted.AnswerItem("a2", Play.Refuse), "refuse");
+        Play.Accepted(granted.AnswerItem("a1", Play.Grant), "grant the warm place at home");
+        Play.Accepted(granted.MakePromise("h3", "match-offer", "o1"), "and match the warm offer");
+        Play.Accepted(granted.CloseReckoning(), "CloseReckoning");
+        Check.That(granted.Leadership() is { KeeperStays: false, ForKeeper: 2, ForChallenger: 4 }, "a grant and the match: 4 to 2: " + granted.Leadership()!.Result);
+    }
+
+    /// <summary>
+    /// A match that can be kept beside everything else owed still counts. Seed 1: the Lindqvist household warm, the
+    /// offer matched and the one item answered with a promise of adequate heat, which the Furnace can give as well.
+    /// </summary>
+    public static void AMatchThatCanBeKeptBesideAPromiseStillCounts()
+    {
+        Simulation sim = Play.Start(1, Challenge);
+        Play.Winter(sim, "cold,adequate,warm", "r6");
+        Check.Same("a1:h1:adequate", string.Join(",", sim.Agenda().Items.Select(item => $"{item.Id}:{item.Household}:{item.Level}")), "seed 1: one item, adequate heat for the Keeper's own household");
+        Play.Accepted(sim.MakePromise("h3", "match-offer", "o1"), "match the warm offer");
+        Play.Accepted(sim.AnswerItem("a1", Play.Promise), "and promise adequate heat at home");
+        Check.That(sim.Leadership()!.Offers.All(offer => offer.ClashLine == ""), "a warm place and adequate heat can both be given: no clash");
+        Check.That(!sim.Agenda().Items[0].AnswerLine.Contains("clash"), "and the promise is not marked either");
+        Play.Accepted(sim.CloseReckoning(), "CloseReckoning");
+        LeadershipReadout vote = sim.Leadership()!;
+        Check.That(vote is { Held: true, KeeperStays: true, ForKeeper: 3, ForChallenger: 3 }, "the vote ties 3 to 3 and Ilse Brandt stays: " + vote.Result);
+        LeaderBallotReadout hanna = vote.Ballots.Single(ballot => ballot.Resident == "r7");
+        Check.That(hanna is { Match: "p2", MatchConflict: false, ForChallenger: false } && hanna.MatchPoints > 0, "the match counts on Hanna Lindqvist's ballot: " + hanna.Line);
+        Check.That(Simulation.Replay(sim.RunRecord().ToText()).Matches, "and the run replays");
     }
 
     /// <summary>The challenge year played so that Ilse Brandt loses: the Lindqvist household cold and the best heat at home.</summary>

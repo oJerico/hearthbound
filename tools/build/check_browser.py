@@ -323,6 +323,44 @@ def play_challenge(page, width):
     print(f"{width}px: the successor's winter with two mandate promises due, one kept and one broken, and its replay passed")
 
 
+def play_clash(page, width):
+    """One warm place promised twice: at home in answer to an item, and to the Lindqvists by a match. The page warns before the match, after it and beside the Close button, and the match counts for nothing."""
+    page.locator('[data-scenario="election-challenge"]').click()
+    page.locator("#seed").fill("12")
+    page.locator("#begin").click()
+    expect(page.locator("body")).to_have_attribute("data-phase", "sealing")
+    for home, level in zip(("h1", "h2", "h3"), ("adequate", "cold", "adequate")):
+        tap(page, "SetHeat", [home, level])
+    tap(page, "SealDoors", [])
+    tap(page, "ResolveWinter", [])
+    read_report(page, "reckoning")
+    read_agenda(page)
+    expect(page.locator("[data-clash-line]")).to_have_count(0)
+    tap(page, "AnswerItem", ["a2", "refuse"])
+    tap(page, "AnswerItem", ["a1", "promise"])
+    expect(page.locator('[data-clash-line="o1"]')).to_contain_text("A match here could not be kept in year 11")
+    expect(page.locator("#close-clash")).to_have_count(0)
+    page.locator('[data-match="o1"]').click()
+    expect(page.locator('[data-match-line="o1"]')).to_contain_text("You matched this offer")
+    expect(page.locator('[data-clash-line="o1"]')).to_contain_text("your matching promises count for nothing in the vote")
+    expect(page.locator("#close-clash")).to_contain_text("your matching promises count for nothing in the vote")
+    expect(page.locator('[data-item-card="a1"] [data-answer-line]')).to_contain_text("Conflicting promises earn no support")
+    fits(page, "a match that clashes with a promise")
+    if os.getenv("SCREENSHOTS"):
+        page.locator("#challenge").screenshot(path=f"build/browser-{width}-clash.png")
+        page.locator("#close-clash").screenshot(path=f"build/browser-{width}-clash-close.png")
+    page.locator("#close").click()
+    read_report(page, "turn-of-year")
+    expect(page.locator("#challenge")).to_have_attribute("data-stays", "false")
+    expect(page.locator("#leader-result")).to_contain_text("The Hall voted 4 for Carmen Reyes and 2 for Ilse Brandt")
+    expect(page.locator('[data-leader-ballot="r7"]')).to_contain_text("matching promise counts for nothing")
+    expect(page.locator('[data-leader-ballot="r7"]')).to_have_attribute("data-for", "challenger")
+    expect(page.locator("[data-clash-line]")).to_have_count(0)
+    fits(page, "after a vote lost with a clashing match")
+    page.locator("#choose-winter").click()
+    print(f"{width}px: a match that clashes with a promise warned of before it, after it and at the close, counted for nothing, and its replay passed")
+
+
 def play_grudge(page, width):
     """Test D: a child carries a family story into year 20, brings it to the Reckoning, and one grant makes it right while the memory stays."""
     page.locator('[data-scenario="inherited-grudge"]').click()
@@ -406,6 +444,7 @@ with sync_playwright() as playwright:
             page.screenshot(path=f"build/browser-{width}-start.png")
         play_new_winters(page, width)
         play_challenge(page, width)
+        play_clash(page, width)
         play_grudge(page, width)
         page.locator('[data-scenario="bad-winter"]').click()
         # The golden run, tapped in the page.

@@ -41,6 +41,7 @@ h4 { color: var(--muted); margin: 16px 0 6px }
 .good { color: var(--good) }
 .refusal { color: var(--bad); font-weight: 550; margin: 10px 0 }
 .refusal::before { content: '✕ '; font-weight: bold }
+.caution { color: var(--ember); border-left: 3px solid var(--ember); padding-left: 12px; margin: 10px 0 }
 .notice { padding: 20px 5vw; color: var(--bad) }
 
 .steps { display: flex; flex-wrap: wrap; gap: 6px 10px; margin-bottom: 14px; font-size: 13px; color: var(--muted) }

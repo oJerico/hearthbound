@@ -145,7 +145,7 @@ public static class PromiseTests
         Check.That(sim.Residents().Single(resident => resident.Id == "r5").Loyalty is null, "and the new Keeper has none");
 
         ForecastReadout forecast = sim.Forecast();
-        Check.Same("Promises that come due this winter: 2. Give every household a heat level to see which of them this draft keeps.", forecast.PromisesLine, "the forecast, before any heat is set");
+        Check.Same("Promises that come due this winter: 2. Give every household a heat level to see which of them this draft keeps. Each resident counts only the largest gain and the largest loss among them, so the amounts on two cards are never added together.", forecast.PromisesLine, "the forecast, before any heat is set");
         Check.That(forecast.Promises.All(promise => promise is { Outcome: "undecided", Origin: "mandate", Given: "", Effects.Count: 0 }), "nothing is decided yet");
         Check.Same("The Lindqvist household has no heat level yet.", forecast.Promises[0].Line, "and the line says why");
         Check.Same("It is part of the mandate, so breaking it weighs more. Kept, it adds 2 to the loyalty of each person it was made to. Broken, it takes 12 from each of them and 4 from each "
@@ -181,7 +181,7 @@ public static class PromiseTests
         Simulation sim = Play.Start(1, Successor);
         Play.Heat(sim, "cold,adequate,warm");
         ForecastReadout forecast = sim.Forecast();
-        Check.Same("Promises that come due this winter: 2. This draft keeps 1 and breaks 1.", forecast.PromisesLine, "the summary");
+        Check.Same("Promises that come due this winter: 2. This draft keeps 1 and breaks 1. Each resident counts only the largest gain and the largest loss among them, so the amounts on two cards are never added together.", forecast.PromisesLine, "the summary");
         PromiseForecast lindqvist = forecast.Promises[0], brandt = forecast.Promises[1];
         Check.That(lindqvist is { Promise: "p2", Household: "h3", Level: "warm", Given: "warm", Outcome: "kept" }, "the warm place is kept");
         Check.Same("This draft keeps it: the Lindqvist household is set to warm.", lindqvist.Line, "its line");

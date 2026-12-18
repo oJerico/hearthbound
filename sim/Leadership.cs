@@ -45,24 +45,17 @@ internal static class Leadership
     }
 
     /// <summary>
-    /// Whether the Keeper's matches could all be kept next winter together with what this Reckoning has granted.
-    /// A match that could not is worth nothing to anyone.
+    /// Whether the Keeper has matched an offer this year while owing next winter more heat than the Furnace can
+    /// give: the matches together with every grant and every other open promise due that winter. A match made
+    /// into such a clash is worth nothing to anyone, whichever came first.
     /// </summary>
-    public static bool MatchesClash(State state)
-    {
-        var wanted = new List<(string Household, Heat Level)>();
-        foreach (PromiseFact promise in state.Promises)
-        {
-            if (promise.Origin == ByMatch && promise.YearMade == state.Year) wanted.Add((promise.Household, promise.Level!.Value));
-        }
-        if (wanted.Count == 0) return false;
-        foreach (AgendaItemFact item in state.Agenda)
-        {
-            if (item.Year == state.Year && item.Answer == Reckoning.Grant && item.Demand == Reckoning.HeatDemand)
-                wanted.Add((item.Household, item.Level!.Value));
-        }
-        return Reckoning.HeatProblem(state, wanted) is not null;
-    }
+    public static bool MatchesClash(State state) =>
+        state.Promises.Exists(promise => promise.Origin == ByMatch && promise.YearMade == state.Year)
+        && Reckoning.Overcommitted(state, state.Year + 1) is not null;
+
+    /// <summary>Whether matching this offer now would leave next winter owed more heat than the Furnace can give.</summary>
+    public static bool MatchWouldClash(State state, OfferData offer) =>
+        Reckoning.Overcommitted(state, state.Year + 1, (offer.Household, offer.Level)) is not null;
 
     /// <summary>
     /// What a voter makes of a person's word: their trust in them, moved by every promise that person answered for

@@ -7,7 +7,7 @@ namespace InheritTheWinter.Sim;
 internal static class Rules
 {
     /// <summary>Goes up with every change that can alter an outcome.</summary>
-    public const string Version = "8";
+    public const string Version = "9";
 
     public const string Strong = "strong", Weak = "weak", Place = "place";
     public const int NeutralDial = 50, VoteStep = 10;

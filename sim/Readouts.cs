@@ -228,7 +228,15 @@ public sealed record BeliefReadout(string Person, int Trust, int Kept, int Broke
 /// until the Keeper does. <see cref="CanMatch"/> says whether <c>MakePromise</c> would accept a match now.
 /// </summary>
 public sealed record OfferReadout(
-    string Id, string Household, string Level, int DueYear, string Match, bool CanMatch, string Line, string MatchLine);
+    string Id, string Household, string Level, int DueYear, string Match, bool CanMatch, string Line, string MatchLine)
+{
+    /// <summary>
+    /// Empty unless a match of this offer is caught in a clash: more heat owed for that winter than can be given.
+    /// On a matched offer it says the match counts for nothing. On an offer that can still be matched it says a
+    /// match would. A client shows it as a warning, and shows a matched offer's again where the Reckoning is closed.
+    /// </summary>
+    public string ClashLine { get; init; } = "";
+}
 
 /// <summary>
 /// One ballot in a leadership vote. <see cref="Role"/> is <c>keeper</c>, <c>challenger</c> or <c>voter</c>. Every

@@ -329,14 +329,46 @@ internal static class Reckoning
     public static (string Kind, int Need, int Have)? HeatConflict(State state, AgendaItemFact item, bool includePromises)
     {
         if (item.Demand != HeatDemand) return null;
+        if (includePromises) return Overcommitted(state, item.DueYear, (item.Household, item.Level!.Value));
         var wanted = new List<(string Household, Heat Level)> { (item.Household, item.Level!.Value) };
         foreach (AgendaItemFact other in state.Agenda)
         {
             if (other.Id == item.Id || other.DueYear != item.DueYear || other.Demand != HeatDemand) continue;
-            if (other.Answer == Grant || (includePromises && other.Answer == Promise))
-                wanted.Add((other.Household, other.Level!.Value));
+            if (other.Answer == Grant) wanted.Add((other.Household, other.Level!.Value));
         }
         return HeatProblem(state, wanted);
+    }
+
+    /// <summary>
+    /// Every level of heat the office owes a winter, however it came to owe it: each grant this Hall has given for
+    /// that winter, and each open promise of heat that falls due in it, whether it answered an item, matched a
+    /// challenger's offer, came with a mandate or stood in the ledger before. One list, so that a grant, a promise
+    /// and a match are all held to the same Furnace.
+    /// </summary>
+    public static List<(string Household, Heat Level)> HeatOwed(State state, int year)
+    {
+        var owed = new List<(string Household, Heat Level)>();
+        foreach (AgendaItemFact item in state.Agenda)
+        {
+            if (item.DueYear == year && item.Demand == HeatDemand && item.Answer == Grant) owed.Add((item.Household, item.Level!.Value));
+        }
+        foreach (PromiseFact promise in state.Promises)
+        {
+            if (promise.YearDue == year && promise.Kind == HeatDemand && promise.State == Open) owed.Add((promise.Household, promise.Level!.Value));
+        }
+        return owed;
+    }
+
+    /// <summary>
+    /// What runs out when everything owed for a winter is given together, with <paramref name="more"/> beside it
+    /// when something further is being weighed. Null when it can all be given. A word that is part of more than
+    /// the Furnace can give earns nothing in a vote, because nobody can tell which word will be the one broken.
+    /// </summary>
+    public static (string Kind, int Need, int Have)? Overcommitted(State state, int year, (string Household, Heat Level)? more = null)
+    {
+        List<(string Household, Heat Level)> owed = HeatOwed(state, year);
+        if (more is (string, Heat) further) owed.Add(further);
+        return HeatProblem(state, owed);
     }
 
     /// <summary>

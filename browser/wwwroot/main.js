@@ -353,6 +353,11 @@ function reckoning(view) {
             view.leadership && !view.leadership.held
                 ? el('p', { class: 'line', id: 'close-warning', text: 'Closing the Reckoning holds the leadership vote. Nothing can be answered or matched after it.' })
                 : null,
+            // A match that counts for nothing is said once more here, where the vote is about to be held.
+            view.leadership && !view.leadership.held
+                ? view.leadership.offers.filter(offer => offer.match && offer.clashLine).slice(0, 1)
+                    .map(offer => el('p', { class: 'line caution', id: 'close-clash', text: offer.clashLine }))
+                : null,
             refusalFor('close'),
             el('button', { class: 'primary', id: 'close', 'data-key': 'close', text: 'Close the Reckoning', onclick: () => {
                 if (send('close', 'CloseReckoning')) window.scrollTo(0, 0);
@@ -568,9 +573,10 @@ function challengePanel(view, open) {
         el('ul', { class: 'offers' }, vote.offers.map(offer => el('li', { 'data-offer': offer.id, 'data-matched': offer.match || null },
             el('p', { class: 'line verdict', text: offer.line }),
             offer.matchLine ? el('p', { class: 'line good', 'data-match-line': offer.id, text: offer.matchLine }) : null,
+            offer.clashLine ? el('p', { class: 'line caution', 'data-clash-line': offer.id, text: offer.clashLine }) : null,
             open && offer.canMatch ? match(offer) : null))),
         open && vote.offers.some(offer => offer.canMatch)
-            ? el('p', { class: 'hint', text: 'A match is your own promise of the same heat, written into the ledger. The household weighs it by how far it believes your word, and it counts for nothing if it cannot be kept beside what you grant.' })
+            ? el('p', { class: 'hint', text: 'A match is your own promise of the same heat, written into the ledger. The household weighs it by how far it believes your word, and it counts for nothing if it cannot be kept beside everything else you grant and promise for that winter.' })
             : null,
         refusalFor('challenge'),
         vote.held ? null : el('p', { class: 'fact' }, el('span', { class: 'key', text: 'Voters' }), vote.voters.map(id => view.person(id).name).join(', ')),

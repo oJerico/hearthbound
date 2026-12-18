@@ -43,7 +43,7 @@ Every command is also rejected in the wrong phase, and when it names a household
 | `Settlement` | Heat budget and heat used, the cost of each heat level, the number of warm places and how many are taken, the drafted or fixed allocation, the Furnace engineer, the apprentice, and which residents can hold the apprentice place | 1 |
 | `Households` | Members, drafted heat level and last winter's level | 1 |
 | `Residents` | Name, age, household, post, traits, values, loyalty to the Keeper and whether the resident is frail. The Keeper has no loyalty figure. An optional ambition carries its kind, named resident (`for`), strength and finished line. | 1 |
-| `Forecast` | For the current draft: each household's expected outcome and warnings, each member's risk with its causes, the warnings that concern everyone, and whether a shortage is unavoidable. From Part 2, a summary line and each asked resident's compliance: the order, whether it can be refused, the answer, their loyalty now and where it would stand, the reason and the demand, each with a finished line. From Part 4, every promise of heat that comes due this winter: whether the draft keeps it, breaks it or leaves it undecided, what that would do to each resident's loyalty, and a line that says what is at stake. After `SealDoors`, the stored copy. | 1, compliance in 2, promises in 4 |
+| `Forecast` | For the current draft: each household's expected outcome and warnings, each member's risk with its causes, the warnings that concern everyone, and whether a shortage is unavoidable. From Part 2, a summary line and each asked resident's compliance: the order, whether it can be refused, the answer, their loyalty now and where it would stand, the reason and the demand, each with a finished line. From Part 4, every promise of heat that comes due this winter: whether the draft keeps it, breaks it or leaves it undecided, what that would do to each resident's loyalty, and a line that says what is at stake. When more than one comes due, the summary line says once that a resident counts only the largest gain and the largest loss. After `SealDoors`, the stored copy. | 1, compliance in 2, promises in 4 |
 | `WinterReport` | A summary line, every harm with its cause record, and the residents who came through unharmed | 1 |
 | `Ledger` | Every promise record, a summary of which promises came due and whether each was kept or broken, and the promises still pending in this meeting. None of these takes an agenda slot. Each promise also says how it came to be made (`answer`, `hearing`, `match` or `mandate`), who answers for it now, and the offer it matched or kept. | 2, due promises and origins in 4 |
 | `Agenda` | Up to three items in slot order, each with speaker, backers and why each backs, demand, the harms behind it, its finished line, why it has its slot and the answer it was given. Also the eligible demands that got no slot, and thanks and milestones. Before the winter has passed it says the agenda is not set. | 2, proposals and thanks in 3 |
@@ -51,7 +51,7 @@ Every command is also rejected in the wrong phase, and when it names a household
 | `Memories(resident)` | Each memory: year, event, type, whom the event befell, who it is held against, where its blame lands, strength, whether it is secondhand, whether it was made right, what it adds to loyalty to the Keeper now and its finished line | 2, landing in 4 |
 | `Dials(resident)` | Affection, Trust and Respect toward each other resident, in ID order. Unspecified ties start at 50. See Ties. | 3, every starting state in 4 |
 | `VoteResult` | The admission vote: each voter's choice with reasons and amounts, and the outcome | 3 |
-| `Leadership` | The challenge for the office of Keeper: who stands, who can vote, the Keeper's years in office, each offer with whether the Keeper matched it or still can, and, once the Reckoning has closed, every ballot with its amounts and the result. Null when the starting state has no challenge. | 4 |
+| `Leadership` | The challenge for the office of Keeper: who stands, who can vote, the Keeper's years in office, each offer with whether the Keeper matched it or still can and, in `ClashLine`, a warning when a match of it is or would be caught in a clash, and, once the Reckoning has closed, every ballot with its amounts and the result. Null when the starting state has no challenge. | 4 |
 | `Succession` | The latest change of Keeper: the year it was decided, old Keeper, new Keeper, the mandate, and which promises moved with the office. Null when there was none. | 4 |
 | `Chronicle` | A summary line and every year whose Reckoning has closed, oldest first. Each year has its Keeper and its entries in order, and each entry has its kind, the event and the agenda item behind it where there is one, the residents involved and a finished line. | 2 |
 | `RunRecord` | The replay record described below | 1 |
@@ -148,6 +148,13 @@ What Part 2 builds of this: a promise is made by answering an agenda item with `
 
 The Keeper who answers for the promise is never moved by it. The forecast shows each due promise with its outcome under the draft and these same effects, so the forecast and the winter cannot disagree. A promise about the apprentice place is not yet judged: that waits for Part 5.
 
+**The heat owed for a winter.** One list holds everything the office owes a winter: each grant of heat for that winter, and each open promise of heat due in it, whether it answered an item, matched a challenger's offer, came with a mandate or stood in the ledger before. Every check on a word uses this list.
+
+- When the list cannot all be given from that winter's budget and warm places, each promise and each match in it earns nothing in a vote, in whichever order they were given. Nobody can tell which word would be the one broken.
+- Both stay in the ledger, open, and each is judged when its winter comes.
+- A grant is still held to the grants alone. A promise never reserves heat and never bars a later grant.
+- The clash is said before the Reckoning closes: on the promise that answered an item, on a matched offer, and on an offer not yet matched, where a match would count for nothing. An offer carries it in `ClashLine`, apart from its other lines, so a client can show it as a warning and repeat a matched offer's where the Reckoning is closed.
+
 ### Starting ambitions
 
 The good winter (`good-winter`) and peaceful year (`peaceful-year`) use the same year, ages, heat, last winter and apprentice. Both have seven measures of heat and one warm place. The peaceful year starts with stronger loyalty and weaker ambitions. Neither changes winter draws. A `place` ambition names a resident of the speaker’s household, including the speaker if appropriate. Only a non-Keeper of speaking age may bring one. Strength is `strong` or `weak`. No ambition is represented by null.
@@ -193,7 +200,7 @@ Other voters decide independently. Each adds the following whole points at the m
 - Loyalty and trust toward the sponsor each contribute their distance from 50 divided by ten, rounded toward zero. The sponsor receives +2 in place of self-trust.
 - Cold quarters cost 3. Fairness, Merit and Freedom add 2 each. Safety and Tradition subtract 2 each.
 - A strong wish for a warm place costs 2 until a grant secures warm quarters for that household. A promise leaves the wish unresolved.
-- The family needs beds and fuel. A heat grant for the voter’s own household adds 2. A heat promise instead adds 2 times credibility divided by 100, rounded to the nearest point with halves up. A promise that cannot fit alongside the grants and other heat promises for that winter adds zero. Grants take precedence. Refusals, unanswered items, apprentice decisions and promises to hold a vote add nothing.
+- The family needs beds and fuel. A heat grant for the voter’s own household adds 2. A heat promise instead adds 2 times credibility divided by 100, rounded to the nearest point with halves up. A promise adds zero when the heat owed for that winter cannot all be given (see Promise, "The heat owed for a winter"). Grants take precedence. Refusals, unanswered items, apprentice decisions and promises to hold a vote add nothing.
 - Credibility starts with the voter’s trust toward the Keeper, defaulting to 50. Add 25 for each kept promise by this Keeper that the resident witnessed or benefited from and subtract 25 for each known breach. Count each once, then clamp to 0–100. Part 3 starts with no history. Part 5 supplies multi-year settlement. The ballot effect does not itself change loyalty.
 
 `VoteResult` freezes these facts when the vote is called. Each ballot has `Resident`, `IsKeeper`, `Yes` and `Line`. For residents, `Total` sums `Loyalty`, `Trust`, `Heat`, `Values`, `Ambition` and `Support`. The associated heat `Item` and its `Answer` are empty when absent. `Credibility` and `Conflict` apply only to a promise. For the Keeper all scores are zero and only the explicit choice decides. Later answers never change a ballot. Rules version 7 requires both arguments and rejects older run records.
@@ -212,7 +219,7 @@ A starting state can hold a challenge for the office of Keeper, as `challenge`: 
 - Trust: the voter's Trust in the challenger less 50, divided by 10, rounded toward zero.
 - Tenure: when this year is 8 or more past the Keeper’s first Sealing, a voter who holds Freedom adds 2 and a voter who holds Tradition takes 2 away.
 - The offer to the voter's own household: 2 points for each heat level above cold, at the voter's belief in the challenger.
-- The Keeper's match of that offer: the same worth at the voter's belief in the Keeper, taken away. It counts for nothing when the Keeper's matches could not all be kept next winter beside what this Reckoning granted.
+- The Keeper's match of that offer: the same worth at the voter's belief in the Keeper, taken away. It counts for nothing when the heat owed for next winter cannot all be given: the matches together with every grant and every open promise of heat due that winter, in whichever order they were given (see Promise, "The heat owed for a winter").
 
 **Belief.** A voter's belief in a person's word is their Trust in that person, plus 25 for each promise that person answers for and kept, less 25 for each they broke, where the voter was a beneficiary or a witness, kept within 0 to 100. A worth at a belief is the worth times the belief divided by 100, rounded to the nearest point with halves up.
 
@@ -277,8 +284,8 @@ The record also holds the checksum after each finished phase, and it has a text 
 ```
 inherit-the-winter-run 1
 scenario bad-winter
-rules 8
-data 371139da6fa2417a
+rules 9
+data ea4e6cdf04bcdc83
 seed 1
 command SetHeat h1 warm
 command SetHeat h2 cold
@@ -330,7 +337,7 @@ Part 4 adds no new command. It gives `MakePromise` a second kind, adds two reado
 - Readouts: `Leadership` and `Succession`. `Forecast` shows the promises that come due, `Ledger` shows what came due and each promise's origin, `Memories` shows where blame lands, and `Why` measures a resident from where they stood with the memories they carried in.
 - `CloseReckoning` holds the leadership vote and applies a succession. `ResolveWinter` judges the promises of heat that name this winter and brings family stories to the agenda. `StartRun` gives residents the memories the starting state says they hold.
 - Starting states: `election-challenge` and `election-successor` for test C, and `inherited-grudge` for test D. A starting state can carry `ties`, `keeperSince`, `promises`, `challenge`, `succession`, `pastHarms`, `memories` and, on a resident, `parents`.
-- The rules version is 8.
+- The rules version is 9. Version 8 was Build 20, before the review's correction to a match that clashes with a promise.
 
 Part 4 leaves these to Part 5: judging a promise about the apprentice place, holding a Sealing to what was granted, and a year that follows another inside one run. Until then a year after another is a starting state of its own.
 
@@ -400,7 +407,7 @@ Each of these was open or unstated in the agreed contract. Claude settled it whi
 | The leadership vote has its own readout, `Leadership`, and `VoteResult` stays the admission vote | Readouts, Leadership vote |
 | A challenge is starting-state data, stands in that state's own year and is decided when the Reckoning closes | Leadership vote |
 | The ballot: loyalty by fives, trust in the challenger by tens, tenure of 8 years through Freedom and Tradition at 2 points, the offer at 2 points a level at the voter's belief in the challenger | Leadership vote |
-| The Keeper can match each offer once with `MakePromise`, and a match counts at the voter's belief in the Keeper, or for nothing when the matches cannot all be kept beside this Reckoning's grants | Commands, Leadership vote |
+| The Keeper can match each offer once with `MakePromise`, and a match counts at the voter's belief in the Keeper, or for nothing when the heat owed for next winter cannot all be given | Commands, Leadership vote |
 | Belief in a person's word: Trust, moved 25 by each promise they answer for that the voter saw kept or broken. This answers the open question on how credibility affects a first promise: by Trust alone. | Leadership vote |
 | No ballot is shown before the Reckoning closes, as for the admission vote | Leadership vote |
 | The offers become mandate promises, open office promises pass to the new Keeper, and the former Keeper stays as a resident | Succession |
@@ -409,6 +416,8 @@ Each of these was open or unstated in the agreed contract. Claude settled it whi
 | Promises of heat are judged in `ResolveWinter` against the sealed heat. Kept adds 2 for those it was made to. Broken takes 8 from them and 2 from witnesses, and a broken mandate promise takes 12 and 4. | Promise |
 | A resident counts the heaviest kept and the heaviest broken promise once each in a year | Promise |
 | The forecast lists each due promise with its outcome under the draft and its effects, and compliance counts them and can name `promise-broken` as the reason | Readouts, Compliance |
+| One list of the heat owed for a winter serves every check on a word: grants, promises that answered an item, matches, mandate promises and promises already in the ledger. The review of Build 20 found a match checked against grants alone, which let a clashing match turn a lost vote into a tie. Rules version 9. | Promise, Vote, Leadership vote |
+| With more than one promise due, the forecast says once that a resident counts only the largest gain and the largest loss | Readouts |
 | A year after a succession is a starting state of its own until Part 5 builds the second year | Succession, What Part 4 adds |
 | A starting state can tell past harms and the memories held of them | Memory |
 | A family story has the type `family-story`, the weight of the harmed resident's own memory and half strength | Memory |
@@ -426,7 +435,7 @@ These questions carry forward to the second year.
 
 - Do a year's comparisons and expectation keep counting in later years, or fade? Step 0 has two years, so Part 5 needs the answer.
 - A grant is recorded as an answer on its item and nothing yet enforces it, because no scenario has a next Sealing. Part 5 must hold that Sealing to it, or the grant must be judged like a promise.
-- After a lost election the ledger holds both the former Keeper's match and the new Keeper's mandate promise for the same offer. Both pass to the new Keeper, and the rule that the heaviest counts once keeps the cost single. Should a match lapse when its maker loses the office?
+- After a lost election the ledger holds both the former Keeper's match and the new Keeper's mandate promise for the same offer. Both pass to the new Keeper, and the rule that the heaviest counts once keeps the cost single. Should a match lapse when its maker loses the office? Belief still counts both records where loyalty counts one. Before such a pair goes into another vote, decide whether belief counts the offer once. The review of Build 20 recommends once, with both records kept.
 - A family story is brought once in a run. In a game of many years, when may a refused story come back?
 - A story that lands on the policy costs no Keeper anything. Should a Keeper who repeats the policy inherit it?
 - Grudging compliance changes nothing yet. Should it, in Step 0, or is showing where loyalty will stand enough?

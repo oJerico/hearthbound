@@ -76,6 +76,8 @@ internal static class Describe
             : Settled(Sim.Promises.Undecided) > 0 ? text.Line("forecast.promises.pending", ("due", Digits.Of(promises.Count)))
             : text.Line("forecast.promises.summary", ("due", Digits.Of(promises.Count)),
                 ("kept", Digits.Of(Settled(Reckoning.Kept))), ("broken", Digits.Of(Settled(Reckoning.Broken))));
+        // Each card names what its own promise would do. Said once, so that two cards are not read as two losses.
+        if (promises.Count > 1) promisesLine += " " + text.Fill("forecast.promises.once");
         return new ForecastReadout(
             stored, forecast.Complete, forecast.ShortageUnavoidable, shortageLine, households, Warnings(state, text, forecast.Warnings),
             ComplianceLine(text, forecast), forecast.Compliance.Select(one => Complies(state, text, one)).ToList())
@@ -443,11 +445,14 @@ internal static class Describe
             PromiseFact? match = state.Promises.Find(promise => promise.Origin == Sim.Leadership.ByMatch && promise.Offer == offer.Id && promise.YearMade == state.Year);
             string matchLine = match is null ? ""
                 : text.Line("offer.matched", ("promise", match.Id), ("household", household), ("wanted", wanted), ("due", due));
-            if (match is not null && clash) matchLine += "\n" + text.Line("offer.match.clash", ("due", due));
             string line = text.Line("offer.heat", ("challenger", challenger), ("household", household), ("wanted", wanted), ("due", due));
             if (offer.Household == state.Resident(keeperId)!.Household) line += "\n" + text.Fill("offer.own");
             if (offer.Household == state.Resident(challenge.Challenger)!.Household) line += "\n" + text.Line("offer.theirs", ("challenger", challenger));
-            offers.Add(new OfferReadout(offer.Id, offer.Household, Names.Of(offer.Level), state.Year + 1, match?.Id ?? "", open && match is null, line, matchLine));
+            // Said while the match can still be left unmade, because a match cannot be taken back, and said again once it is made.
+            string clashLine = match is not null && clash ? text.Line("offer.match.clash", ("due", due))
+                : open && match is null && Sim.Leadership.MatchWouldClash(state, offer) ? text.Line("offer.match.would-clash", ("due", due))
+                : "";
+            offers.Add(new OfferReadout(offer.Id, offer.Household, Names.Of(offer.Level), state.Year + 1, match?.Id ?? "", open && match is null, line, matchLine) { ClashLine = clashLine });
         }
 
         var ballots = new List<LeaderBallotReadout>();
