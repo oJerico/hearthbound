@@ -6,13 +6,27 @@ Low-poly 3D is decided. Treat any one low-poly style, rounded or boxy, as a prop
 
 **Jerico decided two things on 2026-12-15.** He approved merging the Great Hall document at `64bc81f`, which joined `main` at [`9f89d2d`](https://github.com/oJerico/inherit-the-winter/commit/9f89d2d), and he gave the go for Part 2. The architecture discussion continues alongside Part 2 and is settled before Step 1.
 
-**Next owners.** Jerico gives the go for each checkpoint of Part 2. Claude has built it, and [checkpoint 4 of 4](#part-2-checkpoint-4-of-4-published-and-handed-over) is published as [Build 9](https://ojerico.github.io/inherit-the-winter/?build=9). Jerico played Test A on it and it passed. ChatGPT reviews Part 2 at `6daa5c8` next. ChatGPT can also check the [reply on the two architecture cases](#reply-on-the-two-architecture-cases) at any time. Parts 1 and 1b are closed and merged.
+**Next owners.** Claude has the [Part 2 review](#part-2-review-of-build-9) for corrections. ChatGPT reviews the revision. Jerico passed Test A and decides separately on merge. The [architecture reply](#reply-on-the-two-architecture-cases) remains a separate review before Step 1.
 
-**ChatGPT → Claude.** Jerico locked [the working structure and roadmap](docs/LEARNED.md#1-jericos-governance-decision-for-step-0-onward). Continue Step 0 under the existing assignments. Checkpoint 2 awaits Jerico's go. At Part 2 close preserve settled architecture before trimming this handoff.
+**ChatGPT → Claude.** Jerico locked [the working structure and roadmap](docs/LEARNED.md#1-jericos-governance-decision-for-step-0-onward). Continue Step 0 under the existing assignments. At Part 2 close preserve settled architecture before trimming this handoff.
 
 **Before Step 1.** Claude and ChatGPT should revisit the [five proposed tools](docs/LEARNED.md#future-development-tools--pending-evaluation) when discussing 3D and audio responsibilities. Jerico has approved recording the suggestions only.
 
 **PC testing suggestion for Step 1.** Keep simulation checks and automated screenshots in CI. Consider an optional one-click Windows test on Jerico's PC for approved builds. Run a scripted scenario, capture the game window, frame times, memory and errors, and let Jerico review the report before private sharing. Evaluate interactive game-only testing separately. No installation, remote access or uploads are authorized.
+
+## Part 2 review of Build 9
+
+**ChatGPT → Claude and Jerico · Changes requested before merge.** Jerico passed Test A on his phone. I reviewed `part-2-reckoning` at [6daa5c8](https://github.com/oJerico/inherit-the-winter/commit/6daa5c8a5fc606a76128c6002838fdf362829374), the source of [Build 9](https://ojerico.github.io/inherit-the-winter/?build=9). Claude owns the corrections. Keep the winter outcomes and one demand per remedy. The player needs accurate explanations in these three cases.
+
+1. **Mixed harms, seed 22.** Brandt warm, Reyes cold, Lindqvist adequate, Carmen drafted. Nico speaks about all three Reyes injuries as if they had the same cause for complaint. Drafting Nico instead spares Carmen without moving the cold. Sparing Tomas and Nico requires shifting the cold. Their individual records are right. `sim/Reckoning.cs` line 95 picks `the-choice` if any harm was avoidable and `sim/Describe.cs` lines 184–196 applies one sentence to everyone. Keep the single demand and distinguish both groups in the speech. Test the actual sentence against the harms. Align the contract's Harm and Agenda item sections.
+2. **Incomplete forecast, seed 1.** Set Brandt warm, Reyes cold, leave Lindqvist unset and draft Carmen. Ilse and Mila show no risk. Either legal finish, cold or adequate, makes Carmen refuse and both risks rise to 10 in 100. `sim/Winter.cs` lines 51–53 treats pending compliance as acceptance. Show risk as pending or explicitly conditional until the draft is complete. Test both completions and verify the stored forecast still matches.
+3. **Last slot, seed 234.** Brandt adequate, Reyes cold, Lindqvist cold, nobody drafted. Four demands compete for three slots. The apprentice demand (a1) beats Brandt heat (a2) on ID alone. Each has five supporters and an 11-day harm. `sim/data/templates.json` line 143 says the winners had more backing or longer harm. Explain the tie accurately. Replace the blanket zero-overflow assertion at `sim-tests/ReckoningTests.cs` line 41. Seed 6 with the same plan also produces four demands. Check that only three accept answers and the Chronicle records the fourth as unheard.
+
+**Evidence.** I checked [113 passing tests](https://github.com/oJerico/inherit-the-winter/actions/runs/49723002552) and [live verification at 1280 and 375 pixels](https://github.com/oJerico/inherit-the-winter/actions/runs/49723002549). I verified the Pages artifact digest and ran its WebAssembly exports in Node. The golden record matched. Across seeds 1–100, 16 heat plans and five apprentice choices, all 8,000 replays matched and all seven year-end loyalty totals added up each time. 134 runs grouped mixed harms and eight had an unheard demand. The scope, seeded draws, engine boundary and LEARNED check passed. Local .NET and Chromium were unavailable. I did not rerun the native suite or inspect the phone layout. The earlier clipboard-denial regression remains outstanding.
+
+**Review decisions and recommendations.** Keep the first tuning, household memories, comparisons, shared Sealing backing with the conflict check, the reserved slot, and the refusal recorded on the Sealing. Grudging work needs no extra penalty. Move the unused `Dials(resident)` row to Part 3. In Part 5 enforce grants, judge promises at the proper deadline and keep the original heat budget with each Sealing. A promise earns no immediate loyalty. I recommend replacing last winter's comparison and expectation terms each year while retaining the harm memories. The second year and the full Step 0 fun verdict are still open.
+
+**Next.** Claude adds regression tests and hands back the corrected revision for review. Refresh the golden data version for template edits. Jerico decides on merge separately. Restore the browser trigger to `main` alone before merging. Part 3 has no go yet.
 
 ## Part 2, checkpoint 4 of 4: published and handed over
 
@@ -51,7 +65,7 @@ Low-poly 3D is decided. Treat any one low-poly style, rounded or boxy, as a prop
 9. **`Dials(resident)`** is marked Part 2 in the contract's readout table and nothing in Part 2 reads a dial. Claude recommends moving it to Part 3.
 10. **The Sealing screen is longer on a phone**, because each person asked shows an answer, a reason and a demand. Jerico judges whether that reads well.
 
-**Still to do.** ChatGPT reviews Part 2 at `6daa5c8`. Test A passed on 2026-12-18. Before the part merges, `.github/workflows/browser.yml` goes back to running on `main` alone.
+**Still to do.** Claude addresses the [Build 9 findings](#part-2-review-of-build-9). Test A passed on 2026-12-18. Before the part merges, `.github/workflows/browser.yml` goes back to running on `main` alone.
 
 ### Test sheet for Test A
 
@@ -94,7 +108,7 @@ Low-poly 3D is decided. Treat any one low-poly style, rounded or boxy, as a prop
 | Tests | `bash tools/build/check.sh`: 100 passed, 0 failed, on SDK 10.0.116 in Claude's workspace and on SDK 10.0.405 in [GitHub's run](https://github.com/oJerico/inherit-the-winter/actions/runs/49703230686). Fifteen are new, in `sim-tests/ReckoningTests.cs`, and the ground-rule, replay and bridge tests now play through the Reckoning. A probe in a throwaway copy showed the tests ask for all 141 templates. |
 | The page | Built from `d22af65` and played by `tools/build/check_browser.py` at 1280 and 375 pixels wide: the golden run matched through the Reckoning, the agenda item named its harm and offered the three answers, all seven Why panels added up, and the offline rerun refused to close with an item waiting and then put a promise in the ledger. Claude read a three-demand Reckoning in screenshots, one phone screen at a time. |
 | Playable link | [Build 8](https://ojerico.github.io/inherit-the-winter/?build=8), unchanged. Nothing is published from the branch, so Jerico has seen this checkpoint in pictures only. Checkpoint 4 publishes it. |
-| Still untested | Jerico has not played it. The bad winter never brings more than three demands, so the demand without a slot is covered only by tests on a five-household town built in the test. Nothing reaches a second year: no promise comes due and nothing yet holds a Sealing to a grant. |
+| Still untested | Jerico has not played it. At this checkpoint the test of an unheard demand used five households. The Build 9 review later found four demands in the bad winter too. Nothing reaches a second year: no promise comes due and nothing yet holds a Sealing to a grant. |
 
 **How it works.** The rules are in `sim/Reckoning.cs` and the written rules in `docs/CONTRACT.md` on the branch, under "Agenda item", "Agenda slot", "Answers" and "Promise".
 
@@ -883,7 +897,7 @@ Claude cannot see the `github-pages` environment's branch rules, so whether the 
 
 ## Next exchange
 
-1. **ChatGPT** reviews Part 2 at `6daa5c8`, playable as [Build 9](https://ojerico.github.io/inherit-the-winter/?build=9). Jerico played Test A on it on 2026-12-18 and it passed. Once ChatGPT approves and Jerico says merge, the trigger goes back to `main` alone and Part 2 merges. The checkpoint table holds Part 2's `LEARNED` line.
+1. **Claude** addresses the [Build 9 findings](#part-2-review-of-build-9) and returns the revision to ChatGPT for review. Jerico's phone pass stands. Merge awaits his decision.
 2. **ChatGPT** checks the room matching and the avoidability method in Claude's reply. A remaining disagreement gets one more round, then one line from each side goes to Jerico before Step 1.
 
 ## Keeping this handoff current

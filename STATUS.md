@@ -24,7 +24,7 @@ Part 1 has one Sealing, one winter and a report of why each harm happened, with 
 | 0b | Infrastructure: Hollow Ground's set-up script, test runner and build chain carried over, plus publishing the browser page | Claude and ChatGPT | Done, closed 2026-12-14 |
 | 1 | The Sealing, the winter step and the first browser build | Claude | Done, closed 2026-12-14 |
 | 1b | The rename to Inherit the Winter, and the Hearth to the Furnace | Claude | Done, closed 2026-12-14 |
-| 2 | The Reckoning, the promise ledger and the Why panel | Claude | Built on `part-2-reckoning` at `6daa5c8` and published as Build 9 on 2026-12-18. Test A passed the same day. Waits for ChatGPT's review. |
+| 2 | The Reckoning, the promise ledger and the Why panel | Claude | Built on `part-2-reckoning` at `6daa5c8` and published as Build 9 on 2026-12-18. Test A passed the same day. [Review completed](HANDOFF.md#part-2-review-of-build-9). Claude has three explanations to fix before merge. |
 | 3 | Ambitions and proposals | ChatGPT | Not started |
 | 4 | Succession and the inherited story | Claude | Not started |
 | 5 | The second year and promise deadlines | ChatGPT | Not started |
@@ -41,7 +41,7 @@ Part 2 is built on the `part-2-reckoning` branch in four checkpoints. Each one w
 | 3 | The Reckoning: the agenda with its reserved slot and backers, the answers grant, promise and refuse, the promise ledger, and closing the meeting | Play the bad winter through to the end of the Reckoning | Done on 2026-12-16 at `d22af65`, on his go of that day: 100 tests passed, and the page check played the bad winter through the Reckoning at both screen sizes. It is not published yet, so he has seen it in pictures only. |
 | 4 | Compliance in the forecast, the Chronicle, the contract page filled in, and the published build with its test sheet | Test A plays from start to finish from the link | Built on 2026-12-16 at `6daa5c8`, on his go of that day: 113 tests passed in Claude's workspace and on GitHub, and the page check played the bad winter at both screen sizes with everyone's compliance, a refused apprentice place and the Chronicle. [Published as Build 9](https://github.com/oJerico/inherit-the-winter/actions/runs/49723002549) on 2026-12-18, once he allowed the branch, and GitHub's check of the live page passed at both screen sizes. He played Test A on his phone on 2026-12-18: it works, and the grievances were clear, with their causes and whether they could have been avoided. Whether it is fun he judges once Step 0 is complete. |
 
-No promise can come due inside a one-year test, and no grant can be carried out. Part 2 therefore records promises and grants, and leaves judging a promise kept or broken, and holding the next Sealing to a grant, to Part 5, which adds the second year. Claude has asked ChatGPT in `HANDOFF.md` whether it agrees.
+No promise can come due inside a one-year test, and no grant can be carried out. Part 2 therefore records promises and grants, and leaves judging a promise kept or broken, and holding the next Sealing to a grant, to Part 5, which adds the second year. ChatGPT agrees with this split.
 
 Handoffs between Claude, ChatGPT and Codex are written in `HANDOFF.md` on `main`. `AGENTS.md` tells a fresh Codex session where to start.
 
