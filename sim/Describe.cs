@@ -159,6 +159,15 @@ internal static class Describe
         return shown;
     }
 
+    public static AmbitionReadout? Ambition(State state, Templates text, ResidentState speaker)
+    {
+        if (speaker.Ambition is not PlaceAmbition wish) return null;
+        ResidentState person = state.Resident(wish.For)!;
+        string key = "ambition.place." + (speaker.Id == person.Id ? "self." : "other.") + wish.Strength;
+        return new AmbitionReadout("place", wish.For, wish.Strength, text.Line(key,
+            ("speaker", speaker.Name), ("name", person.Name), ("age", Digits.Of(person.Age))));
+    }
+
     public static AgendaReadout Agenda(State state, Templates text)
     {
         if (!state.WinterResolved)

@@ -13,6 +13,7 @@ internal sealed class ResidentState
         Traits = data.Traits;
         Values = data.Values;
         StartingLoyalty = data.Loyalty;
+        Ambition = data.Ambition;
     }
 
     public string Id { get; }
@@ -27,6 +28,7 @@ internal sealed class ResidentState
     /// Loyalty now is this with everything since added on, which <see cref="Bonds.Loyalty"/> works out.
     /// </summary>
     public int? StartingLoyalty { get; }
+    public PlaceAmbition? Ambition { get; }
     public bool Frail => Rules.IsFrail(Age);
 }
 
@@ -195,6 +197,8 @@ internal sealed class State
         foreach (ResidentState one in Residents)
         {
             Line($"resident {one.Id} age={Digits.Of(one.Age)} household={one.Household} standing={Whole(one.StartingLoyalty)} loyalty={Whole(Bonds.Loyalty(this, one))} traits={Dash(string.Join(",", one.Traits))} values={Dash(string.Join(",", one.Values))}");
+            if (one.Ambition is PlaceAmbition wish)
+                Line($"ambition {one.Id} place for={wish.For} strength={wish.Strength}");
         }
         foreach (HouseholdState one in Households)
         {

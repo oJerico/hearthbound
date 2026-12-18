@@ -216,7 +216,7 @@ public sealed class Simulation
             return new ResidentReadout(
                 resident.Id, resident.Name, resident.Age, resident.Household, post, post == "" ? "" : text.Fill("post." + post),
                 resident.Traits.ToList(), resident.Values.ToList(), resident.Values.Select(value => text.Fill("value." + value)).ToList(),
-                Bonds.Loyalty(run, resident), resident.Frail);
+                Bonds.Loyalty(run, resident), resident.Frail, Describe.Ambition(run, text, resident));
         }).ToList();
     }
 

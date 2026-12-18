@@ -41,7 +41,10 @@ public sealed record HouseholdReadout(
 public sealed record ResidentReadout(
     string Id, string Name, int Age, string Household, string Post, string PostName,
     IReadOnlyList<string> Traits, IReadOnlyList<string> Values, IReadOnlyList<string> ValueNames,
-    int? Loyalty, bool Frail);
+    int? Loyalty, bool Frail, AmbitionReadout? Ambition);
+
+/// <summary>A resident's wish, whom it is for and whether they intend to speak.</summary>
+public sealed record AmbitionReadout(string Kind, string For, string Strength, string Line);
 
 /// <summary>One thing that added risk, with the points it added in the simulation's own sum.</summary>
 public sealed record CauseReadout(string Kind, string Name, int Points);

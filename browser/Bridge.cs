@@ -158,6 +158,16 @@ public sealed class Bridge
             if (one.Loyalty is int loyalty) json.WriteNumber("loyalty", loyalty);
             else json.WriteNull("loyalty");
             json.WriteBoolean("frail", one.Frail);
+            if (one.Ambition is AmbitionReadout ambition)
+            {
+                json.WriteStartObject("ambition");
+                json.WriteString("kind", ambition.Kind);
+                json.WriteString("for", ambition.For);
+                json.WriteString("strength", ambition.Strength);
+                json.WriteString("line", ambition.Line);
+                json.WriteEndObject();
+            }
+            else json.WriteNull("ambition");
             json.WriteEndObject();
         }
         json.WriteEndArray();

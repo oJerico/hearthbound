@@ -128,6 +128,10 @@
   "why.demand-granted.apprentice-place": "At the Reckoning of year {year} the Keeper granted that the apprentice place will be filled, as {speaker} asked.",
   "why.demand-refused.apprentice-place": "At the Reckoning of year {year} the Keeper refused to commit to filling the apprentice place, which {speaker} asked for.",
 
+  "ambition.place.self.strong": "{speaker}, {age}, plans to ask for a place beside the Furnace next winter.",
+  "ambition.place.other.strong": "{speaker} plans to ask for a place beside the Furnace for {name}, age {age}, next winter.",
+  "ambition.place.self.weak": "{speaker} would like a place beside the Furnace next winter but will leave the choice to the Keeper.",
+  "ambition.place.other.weak": "{speaker} hopes {name} can sleep beside the Furnace next winter but will leave the choice to the Keeper.",
   "agenda.pending": "The agenda is set when the winter has passed.",
   "agenda.empty": "Nobody brings a demand to this Reckoning.",
   "agenda.summary": "Demands before the Reckoning: {items}. Waiting for an answer: {waiting}.",

@@ -105,6 +105,10 @@ internal static class TemplateCatalogue
         ("why.demand-granted.apprentice-place", new[] { "year", "speaker" }),
         ("why.demand-refused.apprentice-place", new[] { "year", "speaker" }),
 
+        ("ambition.place.self.strong", new[] { "speaker", "name", "age" }),
+        ("ambition.place.other.strong", new[] { "speaker", "name", "age" }),
+        ("ambition.place.self.weak", new[] { "speaker", "name", "age" }),
+        ("ambition.place.other.weak", new[] { "speaker", "name", "age" }),
         ("agenda.pending", None), ("agenda.empty", None),
         ("agenda.summary", new[] { "items", "waiting" }),
         ("agenda.closed", new[] { "year" }),

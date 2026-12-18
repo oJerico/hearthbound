@@ -5,10 +5,13 @@ namespace InheritTheWinter.Sim;
 /// <summary>One household as a starting state describes it.</summary>
 internal sealed record HouseholdData(string Id, int Number, string Name, Heat? LastWinter);
 
+/// <summary>A wish for a place beside the Furnace for a named member of the speaker’s household.</summary>
+internal sealed record PlaceAmbition(string For, string Strength);
+
 /// <summary>One resident as a starting state describes them. The Keeper has no loyalty to the Keeper.</summary>
 internal sealed record ResidentData(
     string Id, int Number, string Name, int Age, string Household,
-    IReadOnlyList<string> Traits, IReadOnlyList<string> Values, int? Loyalty);
+    IReadOnlyList<string> Traits, IReadOnlyList<string> Values, int? Loyalty, PlaceAmbition? Ambition = null);
 
 /// <summary>A hand-written starting state, read from <c>data/scenarios/</c>.</summary>
 internal sealed record ScenarioData(
@@ -238,7 +241,15 @@ internal sealed class GameData
                 if (Array.IndexOf(Values, value) < 0) throw Wrong(file, $"resident {id}: {value} is not one of the six values");
             }
             int? loyalty = one.TryGetProperty("loyalty", out _) ? Number(file, one, "loyalty", 0, 100) : null;
-            residents.Add(new ResidentData(id, number, Words(file, one, "name"), age, home, traits, values, loyalty));
+            PlaceAmbition? ambition = null;
+            if (one.TryGetProperty("ambition", out JsonElement wish))
+            {
+                if (Words(file, wish, "kind") != "place") throw Wrong(file, $"resident {id}: only a place ambition is supported");
+                string strength = Words(file, wish, "strength");
+                if (strength is not ("strong" or "weak")) throw Wrong(file, $"resident {id}: ambition strength must be strong or weak");
+                ambition = new PlaceAmbition(Words(file, wish, "for"), strength);
+            }
+            residents.Add(new ResidentData(id, number, Words(file, one, "name"), age, home, traits, values, loyalty, ambition));
         }
         residents.Sort((left, right) => left.Number.CompareTo(right.Number));
 
@@ -271,6 +282,12 @@ internal sealed class GameData
         foreach (ResidentData resident in scenario.Residents)
         {
             bool isKeeper = resident.Id == keeper.Id;
+            if (resident.Ambition is PlaceAmbition wish)
+            {
+                if (isKeeper || resident.Age < Rules.SpeakingAge) throw Wrong(file, $"resident {resident.Id} cannot bring a place ambition");
+                if (Find(wish.For, "ambition beneficiary").Household != resident.Household)
+                    throw Wrong(file, $"resident {resident.Id}: a place ambition must name their own household member");
+            }
             if (isKeeper && resident.Loyalty is not null) throw Wrong(file, $"the Keeper, {resident.Id}, has no loyalty to the Keeper");
             if (!isKeeper && resident.Loyalty is null) throw Wrong(file, $"resident {resident.Id} needs a loyalty from 0 to 100");
         }

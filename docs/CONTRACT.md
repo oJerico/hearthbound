@@ -42,7 +42,7 @@ Every command is also rejected in the wrong phase, and when it names a household
 | `Run` | Scenario, rules version, data version, seed, year, phase, current Keeper, the checksum after each finished phase, and whether the scenario is complete | 1 |
 | `Settlement` | Heat budget and heat used, the cost of each heat level, the number of warm places and how many are taken, the drafted or fixed allocation, the Furnace engineer, the apprentice, and which residents can hold the apprentice place | 1 |
 | `Households` | Members, drafted heat level and last winter's level | 1 |
-| `Residents` | Name, age, household, post, traits, values, loyalty to the Keeper and whether the resident is frail. The Keeper has no loyalty figure. Ambition from Part 3. | 1 |
+| `Residents` | Name, age, household, post, traits, values, loyalty to the Keeper and whether the resident is frail. The Keeper has no loyalty figure. An optional ambition carries its kind, named resident (`for`), strength and finished line. | 1 |
 | `Forecast` | For the current draft: each household's expected outcome and warnings, each member's risk with its causes, the warnings that concern everyone, and whether a shortage is unavoidable. From Part 2, a summary line and each asked resident's compliance: the order, whether it can be refused, the answer, their loyalty now and where it would stand, the reason and the demand, each with a finished line. After `SealDoors`, the stored copy. | 1, compliance in 2 |
 | `WinterReport` | A summary line, every harm with its cause record, and the residents who came through unharmed | 1 |
 | `Ledger` | Every promise record, a summary of which promises came due and whether each was kept or broken, and the promises still pending in this meeting. None of these takes an agenda slot. | 2 |
@@ -122,6 +122,10 @@ Promises are settled at two points. The first two tests are settled in `ResolveW
 
 What Part 2 builds of this: a promise is made by answering an agenda item with `promise`. It goes into the ledger at once, open, due next year, binding the office of Keeper, with the item it answered. A promise of heat is made to the members of the household it names. A promise about the apprentice place is made to the speaker and the backers. The witnesses are every resident old enough to speak at the Reckoning, the Keeper aside. Making a promise changes nobody's loyalty. It is judged when it comes due, which is Part 5, since no Step 0 scenario before then has a second year.
 
+### Starting ambitions
+
+The good winter (`good-winter`) and peaceful year (`peaceful-year`) use the same year, ages, heat, last winter and apprentice. Both have seven measures of heat and one warm place. The peaceful year starts with stronger loyalty and weaker ambitions. Neither changes winter draws. A `place` ambition names a resident of the speaker’s household, including the speaker if appropriate. Only a non-Keeper of speaking age may bring one. Strength is `strong` or `weak`. No ambition is represented by null.
+
 ### Agenda item
 
 `ResolveWinter` builds the agenda from the winter's harms. The agenda, like the forecast, uses no dice.
@@ -190,7 +194,7 @@ The record also holds the checksum after each finished phase, and it has a text 
 inherit-the-winter-run 1
 scenario bad-winter
 rules 4
-data c6320cf89345c6d2
+data 44f5cbd012caea9f
 seed 1
 command SetHeat h1 warm
 command SetHeat h2 cold
