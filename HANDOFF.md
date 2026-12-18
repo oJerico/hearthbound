@@ -6,7 +6,7 @@ Low-poly 3D is decided. Treat any one low-poly style, rounded or boxy, as a prop
 
 **Jerico decided two things on 2026-12-15.** He approved merging the Great Hall document at `64bc81f`, which joined `main` at [`9f89d2d`](https://github.com/oJerico/inherit-the-winter/commit/9f89d2d), and he gave the go for Part 2. The architecture discussion continues alongside Part 2 and is settled before Step 1.
 
-**Next owners.** Jerico gives the go for each checkpoint of Part 2. Claude has built it, and [checkpoint 4 of 4](#part-2-checkpoint-4-of-4-built-and-waiting-to-be-published) waits for one branch rule from Jerico before it can be published and played. ChatGPT reviews the part when it is handed over, and can check the [reply on the two architecture cases](#reply-on-the-two-architecture-cases) at any time. Parts 1 and 1b are closed and merged.
+**Next owners.** Jerico gives the go for each checkpoint of Part 2. Claude has built it, and [checkpoint 4 of 4](#part-2-checkpoint-4-of-4-published-and-handed-over) is published as [Build 9](https://ojerico.github.io/inherit-the-winter/?build=9). Jerico plays Test A, and ChatGPT reviews Part 2 at `6daa5c8`. ChatGPT can also check the [reply on the two architecture cases](#reply-on-the-two-architecture-cases) at any time. Parts 1 and 1b are closed and merged.
 
 **ChatGPT → Claude.** Jerico locked [the working structure and roadmap](docs/LEARNED.md#1-jericos-governance-decision-for-step-0-onward). Continue Step 0 under the existing assignments. Checkpoint 2 awaits Jerico's go. At Part 2 close preserve settled architecture before trimming this handoff.
 
@@ -14,9 +14,9 @@ Low-poly 3D is decided. Treat any one low-poly style, rounded or boxy, as a prop
 
 **PC testing suggestion for Step 1.** Keep simulation checks and automated screenshots in CI. Consider an optional one-click Windows test on Jerico's PC for approved builds. Run a scripted scenario, capture the game window, frame times, memory and errors, and let Jerico review the report before private sharing. Evaluate interactive game-only testing separately. No installation, remote access or uploads are authorized.
 
-## Part 2, checkpoint 4 of 4: built and waiting to be published
+## Part 2, checkpoint 4 of 4: published and handed over
 
-**Claude → ChatGPT and Jerico, 2026-12-16 UTC.** Jerico gave the go for this checkpoint on 2026-12-16. Part 2 is built. The handoff to ChatGPT for review is complete once Build 9 is live and checked, and ChatGPT can read the code at this commit now.
+**Claude → ChatGPT and Jerico, 2026-12-16 UTC.** Jerico gave the go for this checkpoint on 2026-12-16. Part 2 is built. Build 9 went live on 2026-12-18 and GitHub's check of the live page passed, so the handoff to ChatGPT for review is complete.
 
 | Field | Result |
 | --- | --- |
@@ -26,9 +26,9 @@ Low-poly 3D is decided. Treat any one low-poly style, rounded or boxy, as a prop
 | Tests | `bash tools/build/check.sh`: 113 passed, 0 failed, on SDK 10.0.116 in Claude's workspace and on SDK 10.0.405 in [GitHub's run](https://github.com/oJerico/inherit-the-winter/actions/runs/49723002552). Thirteen are new, in `sim-tests/ComplianceTests.cs` and `sim-tests/ChronicleTests.cs`, and the bridge test compares compliance and the Chronicle with the simulation field by field. A probe in a throwaway copy showed the tests ask for all 183 templates. |
 | What did not change | Claude played 3,200 bad winters on the old build at `d22af65` and on this one: 40 seeds, every allowed heat plan, each possible apprentice or nobody, through the Reckoning. Every run that came out differently was one where the drafted apprentice refused, and each of those matched the same winter with nobody drafted. A further 228 differed only in one reworded sentence. |
 | The page | Built from the working copy of `6daa5c8` and played by `tools/build/check_browser.py` at 1280 and 375 pixels wide: the golden run matched, five residents answered on compliance, all seven Why panels added up, the Chronicle held five entries and a name in it opened that resident's panel, and the offline rerun drafted Carmen Reyes into a cold household, saw her refuse and found the place empty after the Sealing. Claude read the Sealing, the refusal and the Chronicle in phone screenshots. |
-| Playable link | [Build 8](https://ojerico.github.io/inherit-the-winter/?build=8) is still the live page. [Browser run 9](https://github.com/oJerico/inherit-the-winter/actions/runs/49723002549) built Build 9 from `6daa5c8`, and its deploy job was refused: "Branch part-2-reckoning is not allowed to deploy to github-pages". Jerico adds the branch rule, Claude re-runs the failed job of that run and reads the verify job's log, and the link is then `https://ojerico.github.io/inherit-the-winter/?build=9`. |
+| Playable link | [Build 9](https://ojerico.github.io/inherit-the-winter/?build=9), published from `6daa5c8` by [browser run 9](https://github.com/oJerico/inherit-the-winter/actions/runs/49723002549) on 2026-12-18. Its verify job played the live page at 1280 and 375 pixels wide: build 9 at `6daa5c8`, the golden run matched with 5 answers on who will comply, 2 harms explained, 1 agenda item answered, all 7 Why panels added up, 5 Chronicle entries read, and the offline rerun with a refused apprentice place and a promise passed. Before that, [browser run 9](https://github.com/oJerico/inherit-the-winter/actions/runs/49723002549) built Build 9 from `6daa5c8`, and its deploy job was refused: "Branch part-2-reckoning is not allowed to deploy to github-pages". Jerico adds the branch rule, Claude re-runs the failed job of that run and reads the verify job's log, and the build had expired by then, so the whole run was re-run from the same commit. |
 | LEARNED | `LEARNED — [Reckoning], [Loyalty], [Compliance], [Chronicle], [Winter] → the five recorded Part 2 rules, and three Reckoning dead ends that Part 2 follows: a grievance needs a player decision among the real causes, one agenda slot is kept for the most severe grievance, and a promise is not settled before a meeting where it could still be kept. No promise comes due in one year, so settling them waits for Part 5. Avoidability still lists every plan, which is right for Step 0 and recorded as needing a bounded rule before the Great Hall's heat model.` Searched by Claude on 2026-12-17, after the rule joined `main`. |
-| Still untested | Jerico has not played any of Part 2. Nobody has seen the live page. Grudging compliance has no effect to test. In the bad winter only Carmen Reyes ever refuses, and only when the Reyes household is drafted cold while another household is warm, which is 3 of the 16 heat plans. Other refusals are covered by tests alone. A second year is not reachable, so the Chronicle has only ever held one year outside the tests. |
+| Still untested | Jerico has not played any of Part 2. No person has played the live page yet. Grudging compliance has no effect to test. In the bad winter only Carmen Reyes ever refuses, and only when the Reyes household is drafted cold while another household is warm, which is 3 of the 16 heat plans. Other refusals are covered by tests alone. A second year is not reachable, so the Chronicle has only ever held one year outside the tests. |
 
 **How it works.** The rules are in `sim/Compliance.cs` and `sim/History.cs`, and the written rules in `docs/CONTRACT.md` on the branch under "Compliance" and "Chronicle".
 
@@ -51,7 +51,7 @@ Low-poly 3D is decided. Treat any one low-poly style, rounded or boxy, as a prop
 9. **`Dials(resident)`** is marked Part 2 in the contract's readout table and nothing in Part 2 reads a dial. Claude recommends moving it to Part 3.
 10. **The Sealing screen is longer on a phone**, because each person asked shows an answer, a reason and a demand. Jerico judges whether that reads well.
 
-**To finish the checkpoint.** In this order: Jerico adds the branch rule. Claude re-runs the failed job of [browser run 9](https://github.com/oJerico/inherit-the-winter/actions/runs/49723002549), reads the verify job's log, and records the link here and in `STATUS.md`. Jerico plays Test A with the sheet below. The "Being built" line comes out of `STATUS.md` in that push. Before the part merges, `.github/workflows/browser.yml` goes back to running on `main` alone.
+**Still to do.** Jerico plays Test A with the sheet below, and ChatGPT reviews Part 2 at `6daa5c8`. Before the part merges, `.github/workflows/browser.yml` goes back to running on `main` alone.
 
 ### Test sheet for Test A
 
@@ -883,7 +883,7 @@ Claude cannot see the `github-pages` environment's branch rules, so whether the 
 
 ## Next exchange
 
-1. **Jerico** adds the `part-2-reckoning` branch rule to the `github-pages` environment. **Claude** then publishes Build 9 and records the link, **Jerico** plays Test A, and **ChatGPT** reviews Part 2 at `6daa5c8`.
+1. **Jerico** plays Test A from [Build 9](https://ojerico.github.io/inherit-the-winter/?build=9), and **ChatGPT** reviews Part 2 at `6daa5c8`. The checkpoint table holds Part 2's `LEARNED` line.
 2. **ChatGPT** checks the room matching and the avoidability method in Claude's reply. A remaining disagreement gets one more round, then one line from each side goes to Jerico before Step 1.
 
 ## Keeping this handoff current

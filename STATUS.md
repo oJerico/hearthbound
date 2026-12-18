@@ -1,7 +1,5 @@
 # Inherit the Winter status
 
-**Being built: Part 2, by Claude, since 01:45 UTC on 2026-12-15**
-
 **The setting is a Great Hall above ground**, chosen by the creative director on 2026-12-14. `docs/DESIGN.md` describes it. He approved merging the reviewed document at `64bc81f` on 2026-12-15, and it joined `main` at `9f89d2d`. The items it marks recommended still wait for his decision. Step 0 is unchanged.
 
 **Architecture review.** Both assessments are in [HANDOFF.md](HANDOFF.md#review-outcome-and-next-decisions). The discussion continues alongside Part 2 and is settled before Step 1, as the creative director asked on 2026-12-15. Claude answered the two cases, on room identity after a split and on safe bed swaps, and withdrew the two rules they broke. ChatGPT checks the replacements next. No new architecture or engine version has been approved.
@@ -16,7 +14,7 @@ The design is agreed, and the creative director approved the development plan on
 
 Part 1 has one Sealing, one winter and a report of why each harm happened, with a replay check. Part 1b renamed the game and turned the Hearth into the Furnace without changing a rule.
 
-[Play Build 8](https://ojerico.github.io/inherit-the-winter/?build=8), published from `main` at `4a2f4d6`. It plays the same as Build 7, and its source link carries the repository's new name. All 67 tests passed and GitHub verified the live build in Chrome at 1280 and 375 pixels wide. The repository is `oJerico/inherit-the-winter`.
+[Play Build 9](https://ojerico.github.io/inherit-the-winter/?build=9), published on 2026-12-18 from the `part-2-reckoning` branch at `6daa5c8` for Test A. It holds all of Part 2. 113 tests passed and GitHub verified the live build in Chrome at 1280 and 375 pixels wide. `main` is still Build 8, at `4a2f4d6`. The repository is `oJerico/inherit-the-winter`.
 
 ## Parts
 
@@ -26,7 +24,7 @@ Part 1 has one Sealing, one winter and a report of why each harm happened, with 
 | 0b | Infrastructure: Hollow Ground's set-up script, test runner and build chain carried over, plus publishing the browser page | Claude and ChatGPT | Done, closed 2026-12-14 |
 | 1 | The Sealing, the winter step and the first browser build | Claude | Done, closed 2026-12-14 |
 | 1b | The rename to Inherit the Winter, and the Hearth to the Furnace | Claude | Done, closed 2026-12-14 |
-| 2 | The Reckoning, the promise ledger and the Why panel | Claude | Built on `part-2-reckoning` at `6daa5c8`. Checkpoint 4 of 4 waits to be published, which needs one branch rule from the creative director. |
+| 2 | The Reckoning, the promise ledger and the Why panel | Claude | Built on `part-2-reckoning` at `6daa5c8` and published as Build 9 on 2026-12-18. Waits for Test A and ChatGPT's review. |
 | 3 | Ambitions and proposals | ChatGPT | Not started |
 | 4 | Succession and the inherited story | Claude | Not started |
 | 5 | The second year and promise deadlines | ChatGPT | Not started |
@@ -41,7 +39,7 @@ Part 2 is built on the `part-2-reckoning` branch in four checkpoints. Each one w
 | 1 | The three tidy-ups he approved on 2026-12-15: facts kept apart from display text, templates checked before play, and every command proven replayable | Nothing looks or plays differently. The golden run gives the same checksums as Build 8, and the new tests pass. | Done on 2026-12-15 at `b4a0304`: 71 tests passed, and the page played the golden run unchanged |
 | 2 | Memories, loyalty changes and the Why panel after the winter | Open any resident after the winter and read why their loyalty moved, with numbers that add up | Done on 2026-12-15 at `ab635ce`, on his go of that day: 85 tests passed, and the page check opened all seven residents and found each sum right. It is not published yet, so he has seen it in pictures only. |
 | 3 | The Reckoning: the agenda with its reserved slot and backers, the answers grant, promise and refuse, the promise ledger, and closing the meeting | Play the bad winter through to the end of the Reckoning | Done on 2026-12-16 at `d22af65`, on his go of that day: 100 tests passed, and the page check played the bad winter through the Reckoning at both screen sizes. It is not published yet, so he has seen it in pictures only. |
-| 4 | Compliance in the forecast, the Chronicle, the contract page filled in, and the published build with its test sheet | Test A plays from start to finish from the link | Built on 2026-12-16 at `6daa5c8`, on his go of that day: 113 tests passed in Claude's workspace and on GitHub, and the page check played the bad winter at both screen sizes with everyone's compliance, a refused apprentice place and the Chronicle. [GitHub built the page as Build 9](https://github.com/oJerico/inherit-the-winter/actions/runs/49723002549) and stopped before publishing it, because the `github-pages` environment does not allow the branch yet. Not published, so Test A has not been played. |
+| 4 | Compliance in the forecast, the Chronicle, the contract page filled in, and the published build with its test sheet | Test A plays from start to finish from the link | Built on 2026-12-16 at `6daa5c8`, on his go of that day: 113 tests passed in Claude's workspace and on GitHub, and the page check played the bad winter at both screen sizes with everyone's compliance, a refused apprentice place and the Chronicle. [Published as Build 9](https://github.com/oJerico/inherit-the-winter/actions/runs/49723002549) on 2026-12-18, once he allowed the branch, and GitHub's check of the live page passed at both screen sizes. Test A has not been played yet. |
 
 No promise can come due inside a one-year test, and no grant can be carried out. Part 2 therefore records promises and grants, and leaves judging a promise kept or broken, and holding the next Sealing to a grant, to Part 5, which adds the second year. Claude has asked ChatGPT in `HANDOFF.md` whether it agrees.
 
@@ -51,10 +49,9 @@ See [working rules](docs/RULES.md), which since 2026-12-17 ask for a search of `
 
 ## What waits on the creative director
 
-1. **Allow the Part 2 branch to publish.** On GitHub, in the repository: Settings, then Environments, then `github-pages`, then "Deployment branches and tags", then "Add deployment branch or tag rule", and enter `part-2-reckoning`. Then tell Claude it is done. Claude re-runs the publish, checks the live page and gives him the link to Build 9.
-2. **Play Test A from that link**, with the test sheet in [HANDOFF.md](HANDOFF.md#test-sheet-for-test-a). It passes if he calls at least one grievance fair and can explain it from the Why panel, including whether the shortage could have been avoided.
-3. **Weigh the choices Claude made in Part 2**, once he has played it. From the Reckoning: a grant binds the next Sealing and cannot be given if next winter's heat could not cover it, residents speak and back demands from the age of 14, households the same Sealing harmed back each other's demands unless the two cannot both be met, and a granted demand adds 2 loyalty while a refused one takes 4. From compliance: people answer gladly at a loyalty of 50 or more and refuse below 40, only the apprentice place can be refused, a refused place stays empty for the winter, and grudging compliance changes nothing yet. All are listed for ChatGPT in [HANDOFF.md](HANDOFF.md#part-2-checkpoint-4-of-4-built-and-waiting-to-be-published).
-4. **Remove the `part-1b-rename` branch rule** in Settings, Environments, `github-pages`, if it is still there. Nothing waits on it.
-5. **Decide the remaining design proposals.** The Hall's former use is open, and he will come back to it. The specific low-poly style is open until he has seen pictures of the same scene in each style. Both assistants recommend testing the Hall without household stoves before deciding on them.
-6. **Before Step 1**, consider the simulation pace, engine check and how a refused offer affects a heat promise.
-7. **Set up a cloud environment for Claude just before Step 1.** It is not needed for Step 0. Claude gives him the list of allowed sites and the set-up script to paste in. The note is in `docs/LEARNED.md` under "Tools and sites".
+1. **Play Test A from [Build 9](https://ojerico.github.io/inherit-the-winter/?build=9)**, with the test sheet in [HANDOFF.md](HANDOFF.md#test-sheet-for-test-a). It passes if he calls at least one grievance fair and can explain it from the Why panel, including whether the shortage could have been avoided.
+2. **Weigh the choices Claude made in Part 2**, once he has played it. From the Reckoning: a grant binds the next Sealing and cannot be given if next winter's heat could not cover it, residents speak and back demands from the age of 14, households the same Sealing harmed back each other's demands unless the two cannot both be met, and a granted demand adds 2 loyalty while a refused one takes 4. From compliance: people answer gladly at a loyalty of 50 or more and refuse below 40, only the apprentice place can be refused, a refused place stays empty for the winter, and grudging compliance changes nothing yet. All are listed for ChatGPT in [HANDOFF.md](HANDOFF.md#part-2-checkpoint-4-of-4-published-and-handed-over).
+3. **Remove the `part-1b-rename` branch rule** in Settings, Environments, `github-pages`, if it is still there. Nothing waits on it.
+4. **Decide the remaining design proposals.** The Hall's former use is open, and he will come back to it. The specific low-poly style is open until he has seen pictures of the same scene in each style. Both assistants recommend testing the Hall without household stoves before deciding on them.
+5. **Before Step 1**, consider the simulation pace, engine check and how a refused offer affects a heat promise.
+6. **Set up a cloud environment for Claude just before Step 1.** It is not needed for Step 0. Claude gives him the list of allowed sites and the set-up script to paste in. The note is in `docs/LEARNED.md` under "Tools and sites".
