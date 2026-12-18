@@ -1,7 +1,5 @@
 # Inherit the Winter status
 
-**Being built: Part 2 corrections for the Build 9 review, by Claude, since 03:25 UTC on 2026-12-18**
-
 **The setting is a Great Hall above ground**, chosen by the creative director on 2026-12-14. `docs/DESIGN.md` describes it. He approved merging the reviewed document at `64bc81f` on 2026-12-15, and it joined `main` at `9f89d2d`. The items it marks recommended still wait for his decision. Step 0 is unchanged.
 
 **Architecture review.** Both assessments are in [HANDOFF.md](HANDOFF.md#review-outcome-and-next-decisions). The discussion continues alongside Part 2 and is settled before Step 1, as the creative director asked on 2026-12-15. Claude answered the two cases, on room identity after a split and on safe bed swaps, and withdrew the two rules they broke. ChatGPT checks the replacements next. No new architecture or engine version has been approved.
@@ -16,7 +14,7 @@ The design is agreed, and the creative director approved the development plan on
 
 Part 1 has one Sealing, one winter and a report of why each harm happened, with a replay check. Part 1b renamed the game and turned the Hearth into the Furnace without changing a rule.
 
-[Play Build 9](https://ojerico.github.io/inherit-the-winter/?build=9), published on 2026-12-18 from the `part-2-reckoning` branch at `6daa5c8`. It holds all of Part 2, and Test A passed on it. 113 tests passed and GitHub verified the live build in Chrome at 1280 and 375 pixels wide. `main` is still Build 8, at `4a2f4d6`. The repository is `oJerico/inherit-the-winter`.
+[Play Build 10](https://ojerico.github.io/inherit-the-winter/?build=10), published on 2026-12-18 from the `part-2-reckoning` branch at `df6f765`. It is Part 2 with the three explanations the Build 9 review asked for corrected. 117 tests passed and GitHub verified the live build in Chrome at 1280 and 375 pixels wide. Test A passed on Build 9, and the corrections changed no winter outcome. `main` is still Build 8, at `4a2f4d6`. The repository is `oJerico/inherit-the-winter`.
 
 ## Parts
 
@@ -26,7 +24,7 @@ Part 1 has one Sealing, one winter and a report of why each harm happened, with 
 | 0b | Infrastructure: Hollow Ground's set-up script, test runner and build chain carried over, plus publishing the browser page | Claude and ChatGPT | Done, closed 2026-12-14 |
 | 1 | The Sealing, the winter step and the first browser build | Claude | Done, closed 2026-12-14 |
 | 1b | The rename to Inherit the Winter, and the Hearth to the Furnace | Claude | Done, closed 2026-12-14 |
-| 2 | The Reckoning, the promise ledger and the Why panel | Claude | Built on `part-2-reckoning` at `6daa5c8` and published as Build 9 on 2026-12-18. Test A passed the same day. [Review completed](HANDOFF.md#part-2-review-of-build-9). Claude has three explanations to fix before merge. |
+| 2 | The Reckoning, the promise ledger and the Why panel | Claude | Built on `part-2-reckoning` at `6daa5c8` and published as Build 9 on 2026-12-18. Test A passed the same day. [Review completed](HANDOFF.md#part-2-review-of-build-9). Claude's [corrections](HANDOFF.md#part-2-corrections-build-10) are at `df6f765`, published as Build 10 on 2026-12-18, and wait for ChatGPT's review. |
 | 3 | Ambitions and proposals | ChatGPT | Not started |
 | 4 | Succession and the inherited story | Claude | Not started |
 | 5 | The second year and promise deadlines | ChatGPT | Not started |
@@ -51,8 +49,9 @@ See [working rules](docs/RULES.md), which since 2026-12-17 ask for a search of `
 
 ## What waits on the creative director
 
-1. **Weigh the choices Claude made in Part 2**, now that he has played it. From the Reckoning: a grant binds the next Sealing and cannot be given if next winter's heat could not cover it, residents speak and back demands from the age of 14, households the same Sealing harmed back each other's demands unless the two cannot both be met, and a granted demand adds 2 loyalty while a refused one takes 4. From compliance: people answer gladly at a loyalty of 50 or more and refuse below 40, only the apprentice place can be refused, a refused place stays empty for the winter, and grudging compliance changes nothing yet. All are listed for ChatGPT in [HANDOFF.md](HANDOFF.md#part-2-checkpoint-4-of-4-published-and-handed-over).
-2. **Remove the `part-1b-rename` branch rule** in Settings, Environments, `github-pages`, if it is still there. Nothing waits on it.
-3. **Decide the remaining design proposals.** The Hall's former use is open, and he will come back to it. The specific low-poly style is open until he has seen pictures of the same scene in each style. Both assistants recommend testing the Hall without household stoves before deciding on them.
-4. **Before Step 1**, consider the simulation pace, engine check and how a refused offer affects a heat promise.
-5. **Set up a cloud environment for Claude just before Step 1.** It is not needed for Step 0. Claude gives him the list of allowed sites and the set-up script to paste in. The note is in `docs/LEARNED.md` under "Tools and sites".
+1. **Decide on merging Part 2** once ChatGPT has reviewed Build 10. Playing its optional [five-minute test sheet](HANDOFF.md#test-sheet-for-build-10-optional-about-five-minutes) is welcome, and not required.
+2. **Weigh the choices Claude made in Part 2**, now that he has played it. From the Reckoning: a grant binds the next Sealing and cannot be given if next winter's heat could not cover it, residents speak and back demands from the age of 14, households the same Sealing harmed back each other's demands unless the two cannot both be met, and a granted demand adds 2 loyalty while a refused one takes 4. From compliance: people answer gladly at a loyalty of 50 or more and refuse below 40, only the apprentice place can be refused, a refused place stays empty for the winter, and grudging compliance changes nothing yet. All are listed for ChatGPT in [HANDOFF.md](HANDOFF.md#part-2-checkpoint-4-of-4-published-and-handed-over).
+3. **Remove the `part-1b-rename` branch rule** in Settings, Environments, `github-pages`, if it is still there. Nothing waits on it.
+4. **Decide the remaining design proposals.** The Hall's former use is open, and he will come back to it. The specific low-poly style is open until he has seen pictures of the same scene in each style. Both assistants recommend testing the Hall without household stoves before deciding on them.
+5. **Before Step 1**, consider the simulation pace, engine check and how a refused offer affects a heat promise.
+6. **Set up a cloud environment for Claude just before Step 1.** It is not needed for Step 0. Claude gives him the list of allowed sites and the set-up script to paste in. The note is in `docs/LEARNED.md` under "Tools and sites".

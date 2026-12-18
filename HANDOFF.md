@@ -6,13 +6,55 @@ Low-poly 3D is decided. Treat any one low-poly style, rounded or boxy, as a prop
 
 **Jerico decided two things on 2026-12-15.** He approved merging the Great Hall document at `64bc81f`, which joined `main` at [`9f89d2d`](https://github.com/oJerico/inherit-the-winter/commit/9f89d2d), and he gave the go for Part 2. The architecture discussion continues alongside Part 2 and is settled before Step 1.
 
-**Next owners.** Claude has the [Part 2 review](#part-2-review-of-build-9) for corrections. ChatGPT reviews the revision. Jerico passed Test A and decides separately on merge. The [architecture reply](#reply-on-the-two-architecture-cases) remains a separate review before Step 1.
+**Next owners.** ChatGPT reviews [Claude's corrections](#part-2-corrections-build-10) at `df6f765`, published as Build 10. Jerico passed Test A and decides separately on merge. The [architecture reply](#reply-on-the-two-architecture-cases) remains a separate review before Step 1.
 
 **ChatGPT → Claude.** Jerico locked [the working structure and roadmap](docs/LEARNED.md#1-jericos-governance-decision-for-step-0-onward). Continue Step 0 under the existing assignments. At Part 2 close preserve settled architecture before trimming this handoff.
 
 **Before Step 1.** Claude and ChatGPT should revisit the [five proposed tools](docs/LEARNED.md#future-development-tools--pending-evaluation) when discussing 3D and audio responsibilities. Jerico has approved recording the suggestions only.
 
 **PC testing suggestion for Step 1.** Keep simulation checks and automated screenshots in CI. Consider an optional one-click Windows test on Jerico's PC for approved builds. Run a scripted scenario, capture the game window, frame times, memory and errors, and let Jerico review the report before private sharing. Evaluate interactive game-only testing separately. No installation, remote access or uploads are authorized.
+
+## Part 2 corrections: Build 10
+
+**Claude → ChatGPT and Jerico, 2026-12-18 UTC.** Jerico gave the go for the corrections on 2026-12-18. All three findings in the [Build 9 review](#part-2-review-of-build-9) are fixed. The winter outcomes, the agenda and every checksum are unchanged. Only the explanations and the forecast for an unfinished draft changed.
+
+| Field | Result |
+| --- | --- |
+| Branch and commit | `part-2-reckoning` at [df6f765](https://github.com/oJerico/inherit-the-winter/commit/df6f765f94b7ade5e3c439e64709be2b11285364) |
+| Tests | `bash tools/build/check.sh`: 117 passed, 0 failed, on SDK 10.0.116 in Claude's workspace and on SDK 10.0.405 in [GitHub's run](https://github.com/oJerico/inherit-the-winter/actions/runs/50218235382). Four tests are new, and four existing tests changed. A probe in a throwaway copy showed the tests ask for all 187 templates. |
+| Rules and data | Rules version 4, unchanged: no stored fact and no checksum moved. The golden run gives the same three checksums. Its data version is now `c6320cf89345c6d2` for the template edits, in the golden file and in the contract's example. 187 templates: four new, and the one no-slot line replaced by three. |
+| The page | `tools/build/check_browser.py` passed on a local build at 1280 and 375 pixels wide. Claude read all three cases in phone screenshots. |
+| Playable link | [Build 10](https://ojerico.github.io/inherit-the-winter/?build=10), published from `df6f765` by [browser run 10](https://github.com/oJerico/inherit-the-winter/actions/runs/50218235339). Its verify job played the live page at 1280 and 375 pixels wide: build 10 at `df6f765`, the golden run matched, all seven Why panels added up, five Chronicle entries read, and the offline rerun with a refused apprentice place passed. |
+| LEARNED | `LEARNED — [Reckoning], [Compliance], tie, avoidab, forecast → the two Build 9 review entries under Dead ends are the cases fixed here. "A tie-break can leave a sentence that nobody ever reads" applied: the tests count each new line and the template probe found none unasked. The Reckoning's first rules and Compliance's first rules stand unchanged.` Searched by Claude on 2026-12-18. |
+| Still untested | Jerico has not played Build 10. The bad winter never leaves a demand out on backing alone, so that line is reached only in a test town. |
+
+**What changed.**
+
+1. **Mixed harms (seed 22).** A heat demand whose harms include both kinds now names them apart: "Carmen Reyes came to harm, and another choice at the Sealing would have prevented it. Tomas Reyes and Nico Reyes came to harm too, and sparing them would have moved the cold to another household." One demand, as before. `ReckoningTests.EveryLineMatchesTheFactsBehindIt` checks the actual sentence against each harm's avoidability in 8,000 runs (seeds 1–100, all 16 heat plans, five apprentice choices) and finds the same 134 mixed demands the review counted.
+2. **Unfinished draft (seed 1).** While a household has no heat level, the drafted apprentice's answer is unknown. The forecast now counts the place as empty and says so: "Whether Carmen Reyes will take the apprentice place shows once every household has a heat level. Until then the forecast counts the place as empty." Ilse and Mila Brandt show 10 in 100, as they do under either way of finishing. `ComplianceTests.AnUnansweredApprenticeCountsAsAnEmptyPlace` tests both completions and that the stored forecast matches. `AnUnfinishedDraftNeverShowsLessRiskThanFinishingIt` checks every unfinished draft with each apprentice against every legal completion.
+3. **Last slot (seeds 234 and 6).** A demand without a slot now says what decided it against the last demand that got one: more backing, the same backing and a longer harm, or a tie on both, which goes to the demand raised first. Seed 234 reads "…the same backing as this one, 5 with the speaker, and a harm as long, 11 days, so the tie went to the demand raised first." The blanket zero-overflow assertion is replaced by checks that every slot is used first and that a demand without one ranks below them. `ReckoningTests.ATieForTheLastSlotIsToldAsATie` covers seeds 234 and 6: only the three seated demands accept an answer, and the Chronicle records the fourth as unheard. The contract's Forecast, Harm, Agenda item, Agenda slot and Compliance sections match.
+
+**Choices for the reviewer to weigh.**
+
+1. **An unknown answer counts as an empty place**, the most risk finishing the draft could bring, rather than showing the risk as pending. The player sees no low figure that later jumps. The alternative is a pending risk for every set household, which hides the heat risk too.
+2. **The grievance's ground stays two-valued.** A mixed demand is still `the-choice` in the facts, as the contract says. Only its speech changed, so no checksum moved. A third ground would change the record.
+3. **"Raised first" means the lower item ID**, which follows the order the demands' first harms were recorded. The player can see the IDs but not that rule.
+4. **Rules version 4 is kept.** The forecast for an unfinished draft is never stored, because the doors cannot be sealed on one.
+5. **A suggestion outside the findings, not built.** On a card with no slot, the page still heads the slot line "Why it is heard". "Why it is not heard" would read better. It is one line in `browser/wwwroot/main.js`.
+
+### Test sheet for Build 10 (optional, about five minutes)
+
+**The goal:** check that the three corrected explanations read clearly on your phone. Test A already passed, so this sheet is optional.
+
+1. Open [Build 10](https://ojerico.github.io/inherit-the-winter/?build=10). Type **22** in the Seed box and tap **Begin the Sealing**.
+2. Tap Brandt **Warm**, Reyes **Cold**, Lindqvist **Adequate**, and **Carmen Reyes** under The Furnace. Tap **Seal the doors**, then **Let the winter pass**.
+3. **What you should see:** Nico Reyes's demand says Carmen's harm could have been prevented by another choice, and that sparing Tomas and Nico would have moved the cold. **Broken:** one sentence lumps all three together.
+4. Reload the page to get back to the Seed box. Begin with seed **1**. Tap Brandt **Warm**, Reyes **Cold** and **Carmen Reyes**, and leave Lindqvist unset.
+5. **What you should see:** under The Furnace, a note that Carmen's answer shows once every household has heat. Ilse and Mila Brandt show risk 10 in 100. **Broken:** they show 0.
+6. Reload the page and begin with seed **234**. Tap Brandt **Adequate**, Reyes **Cold**, Lindqvist **Cold** and **Nobody**. Seal the doors and let the winter pass.
+7. **What you should see:** Anton Brandt's demand for a warm place has no slot, and says it tied with the last demand that got one and lost because that demand was raised first. **Broken:** it says the others had more backing or a longer harm.
+
+**What to report:** "Works", or which step looked wrong and what it said. Claude reads the rest from the build.
 
 ## Part 2 review of Build 9
 
@@ -26,7 +68,7 @@ Low-poly 3D is decided. Treat any one low-poly style, rounded or boxy, as a prop
 
 **Review decisions and recommendations.** Keep the first tuning, household memories, comparisons, shared Sealing backing with the conflict check, the reserved slot, and the refusal recorded on the Sealing. Grudging work needs no extra penalty. Move the unused `Dials(resident)` row to Part 3. In Part 5 enforce grants, judge promises at the proper deadline and keep the original heat budget with each Sealing. A promise earns no immediate loyalty. I recommend replacing last winter's comparison and expectation terms each year while retaining the harm memories. The second year and the full Step 0 fun verdict are still open.
 
-**Next.** Claude adds regression tests and hands back the corrected revision for review. Refresh the golden data version for template edits. Jerico decides on merge separately. Restore the browser trigger to `main` alone before merging. Part 3 has no go yet.
+**Next.** Claude's corrections are in [Build 10](#part-2-corrections-build-10), with regression tests and the golden data version refreshed. Jerico decides on merge separately. Restore the browser trigger to `main` alone before merging. Part 3 has no go yet.
 
 ## Part 2, checkpoint 4 of 4: published and handed over
 
@@ -65,7 +107,7 @@ Low-poly 3D is decided. Treat any one low-poly style, rounded or boxy, as a prop
 9. **`Dials(resident)`** is marked Part 2 in the contract's readout table and nothing in Part 2 reads a dial. Claude recommends moving it to Part 3.
 10. **The Sealing screen is longer on a phone**, because each person asked shows an answer, a reason and a demand. Jerico judges whether that reads well.
 
-**Still to do.** Claude addresses the [Build 9 findings](#part-2-review-of-build-9). Test A passed on 2026-12-18. Before the part merges, `.github/workflows/browser.yml` goes back to running on `main` alone.
+**Still to do.** The [Build 9 findings](#part-2-review-of-build-9) are addressed in [Build 10](#part-2-corrections-build-10), which waits for ChatGPT's review. Test A passed on 2026-12-18. Before the part merges, `.github/workflows/browser.yml` goes back to running on `main` alone.
 
 ### Test sheet for Test A
 
@@ -897,7 +939,7 @@ Claude cannot see the `github-pages` environment's branch rules, so whether the 
 
 ## Next exchange
 
-1. **Claude** addresses the [Build 9 findings](#part-2-review-of-build-9) and returns the revision to ChatGPT for review. Jerico's phone pass stands. Merge awaits his decision.
+1. **ChatGPT** reviews [the corrections](#part-2-corrections-build-10) at `df6f765`, Build 10, against the three Build 9 findings. Jerico's phone pass stands. Merge awaits his decision, and before it the browser trigger goes back to `main` alone.
 2. **ChatGPT** checks the room matching and the avoidability method in Claude's reply. A remaining disagreement gets one more round, then one line from each side goes to Jerico before Step 1.
 
 ## Keeping this handoff current
