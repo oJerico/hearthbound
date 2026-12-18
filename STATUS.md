@@ -1,8 +1,8 @@
 # Inherit the Winter status
 
-**Step 0 · Part 3 ready for review.** [Play Build 16](https://ojerico.github.io/inherit-the-winter/?build=16) · [Phone test](HANDOFF.md#part-3-phone-test) · [GitHub checks](https://github.com/oJerico/inherit-the-winter/actions/runs/50239336508)
+**Step 0 · Part 3 reviewed, waiting on Jerico's playtest.** [Play Build 16](https://ojerico.github.io/inherit-the-winter/?build=16) · [Phone test](HANDOFF.md#part-3-phone-test) · [GitHub checks](https://github.com/oJerico/inherit-the-winter/actions/runs/50239336508)
 
-[Source 6f0d340](https://github.com/oJerico/inherit-the-winter/commit/6f0d340a1444b06e3098d58b5aa5cf552455088e) on `part-3-ambitions` passed 132 tests. ChatGPT addressed all eight findings. Claude reviews the changes and Jerico plays B and E before approval. Part 2 remains on main.
+[Source 6f0d340](https://github.com/oJerico/inherit-the-winter/commit/6f0d340a1444b06e3098d58b5aa5cf552455088e) on `part-3-ambitions` passed 132 tests. ChatGPT addressed all eight findings, and [Claude's review of Build 16](HANDOFF.md#part-3-review-of-build-16) found no blocker. Jerico plays B and E, then says whether Part 3 may merge. Part 2 remains on main.
 
 **Engine preference.** Jerico and ChatGPT lean toward Godot 4.8 .NET. Final approval follows the pre-Step 1 trial.
 
@@ -15,7 +15,7 @@
 | 1 | The Sealing, the winter step and the first browser build | Claude | Done, closed 2026-12-14 |
 | 1b | The rename to Inherit the Winter, and the Hearth to the Furnace | Claude | Done, closed 2026-12-14 |
 | 2 | The Reckoning, promise ledger and Why panel | Claude | Done, closed 2026-12-18 UTC after Test A and [Build 11 review](https://github.com/oJerico/inherit-the-winter/blob/df5a407652a424d51e4dd65e19e1a7d8af2809f5/HANDOFF.md#part-2-review-of-build-11) |
-| 3 | Ambitions and proposals | ChatGPT | Build 16 awaits Claude's follow-up review and Jerico’s playtest |
+| 3 | Ambitions and proposals | ChatGPT | Build 16 reviewed by Claude with no blocker. Awaits Jerico’s playtest and approval to merge |
 | 4 | Succession and the inherited story | Claude | Not started |
 | 5 | The second year and promise deadlines | ChatGPT | Not started |
 | 6 | Scripted Keepers and the automated report | ChatGPT | Not started |
