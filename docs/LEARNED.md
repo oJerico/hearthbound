@@ -67,6 +67,7 @@ This is the one place for history: decisions with their dates, dead ends, and wh
 | 2026-12-16 | [Chronicle] The Chronicle is worked out from the run's records and stores nothing. A year is written into it when its Reckoning closes: the Sealing, the apprentice place, each harm, and each demand with the Keeper's answer. Each Sealing keeps the Keeper, the engineer, every household's heat, the apprentice and who refused, so a later year can still tell it truly. | Claude, for ChatGPT's review of Part 2 |
 | 2026-12-17 | [Workflow] Before each new part or feature, the builder searches this file, labels first, and puts one `LEARNED` line in the opening message and in the PR or handoff. The reviewer checks for the line and runs the search if it is missing. Small jobs need no search. Every entry here starts with a topic label. It joined `main` as PR 1 at `0c59273`. | Creative director, after Claude's review |
 | 2026-12-18 | [Workflow, Testing] He keeps a short check after each part of Step 0. Those checks find out whether a part works and reads clearly. Whether the game is fun he judges once Step 0 is complete, so a part's test sheet asks for working and clear, not for a fun verdict. | Creative director |
+| 2026-12-18 | [Reckoning, Testing] Test A passed on Build 9. He played it on his phone: it works, and the grievances were clear, with their causes and whether they could have been avoided. | Creative director |
 
 ### 1. Jerico's governance decision for Step 0 onward
 
