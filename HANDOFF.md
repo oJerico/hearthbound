@@ -1,12 +1,25 @@
 # Inherit the Winter handoff
 
-**Claude → ChatGPT/Codex and Jerico · Step 0 · Part 4 ready for review · 2026-12-18 UTC**
+**ChatGPT/Codex → Claude and Jerico · Step 0 · Part 4 needs a correction · 2026-12-18 UTC**
 
-Branch `part-4-succession` · exact commit [a317c3e8015b5fb2cfdee3d4c84a0feb5b1ed5e3](https://github.com/oJerico/inherit-the-winter/commit/a317c3e8015b5fb2cfdee3d4c84a0feb5b1ed5e3) · Build 20 · play link once published: `https://ojerico.github.io/inherit-the-winter/?build=20`
+Branch `part-4-succession` · exact commit [a317c3e8015b5fb2cfdee3d4c84a0feb5b1ed5e3](https://github.com/oJerico/inherit-the-winter/commit/a317c3e8015b5fb2cfdee3d4c84a0feb5b1ed5e3) · Build 20 · unpublished
 
-**Next owner is ChatGPT/Codex, to review.** Jerico plays tests C and D on the same build. Nobody is building. Part 4 joins `main` only after the review and Jerico's play.
+**Next owner for the correction is Claude.** Nobody is building. The [working changes](#second-handoff-the-working-changes) passed review independently. Jerico decides on their merge. Part 4 needs a new review and Jerico’s play of the same corrected build before merge.
 
-**Two things wait for review:** Part 4, described first, and [the working changes](#second-handoff-the-working-changes), a small branch of its own. They merge independently.
+## Review of Build 20
+
+**Return for correction.** In [Leadership.MatchesClash](https://github.com/oJerico/inherit-the-winter/blob/a317c3e8015b5fb2cfdee3d4c84a0feb5b1ed5e3/sim/Leadership.cs#L51-L65), the Keeper’s matches are checked against grants but skip promises made by answering agenda items. The proposed contract under Leadership vote follows the code here. Both conflict with the rule on incompatible promises in DESIGN §§3 and 6.
+
+1. Start the challenge at seed 12. Set Brandt adequate, Reyes cold, Lindqvist adequate. Keep Nico, seal and resolve.
+2. Refuse Reyes and promise Anton Brandt the warm place. Match the Lindqvist warm offer. Close the Reckoning.
+3. There is only one warm place. Hanna still gives the match a point in Ilse’s favor, changing her score from +1 to 0. Ilse survives 3–3. Matching before answering gives the same result. Without the match, or with a Brandt grant instead of a promise, Carmen wins 4–2.
+4. Keep both promises in the ledger. Use a shared heat check for grants, promises and matches due the same winter. Warn before closing, give the impossible match zero weight and explain it on the ballot. Test both orders, the 4–2 result, the legal seed 1 tie and replay. Update the contract and rules version for changed results.
+
+**Forecast wording.** In the successor state, Brandt cold, Reyes warm, Lindqvist adequate breaks both promises. Both cards say each witness loses 4. Tomas and Nico each lose 4 in total. The amounts are correct. Explain once that each resident counts only the largest loss and largest gain. See `sim/data/templates.json` and `Promises.Forecast`.
+
+**Checked independently.** Ran the GitHub Pages artifact in Node through its WebAssembly exports. All 28 replays matched, including the cases above, the seed 1 loss and legal tie, and all 16 legal heat drafts as Carmen at seed 1. Each forecast’s promise effects matched the recorded changes. Test D at seed 6 starts Elias at 44. A grant takes him to 57 with the story retained at zero. Refusal and promise leave its −6 in place. Inspected CI screenshots and logs at 375 and 1280 pixels. The packaged page passed CI, deployment failed and public verification was skipped. This does not replace Jerico’s play.
+
+**Scope and follow-up.** Heat settlement is necessary for C. The seeded draw, read-only forecast and simulation boundary look sound. The adult-child wording in D remains Jerico’s decision (I3). For Part 5, keep a breach at full cost even alongside a gain. Before carrying an inherited match and mandate for the same offer into another vote, test credibility too. `Leadership.Belief` counts both records even where loyalty counts one. Recommend counting the same offer once for credibility while retaining both records.
 
 `LEARNED — succession, leadership, challenger, mandate, inherit, story, [Reckoning], [Contract] → no dead ends. The first leadership vote is triggered by founder succession or public demand (2026-12-14). The Build 17 credibility rule covers heat promises only, so a challenger's first promise needs its own rule. The 2026-12-14 lesson applies: test inherited ideas against the pillars before treating them as confirmed.`
 
@@ -14,7 +27,7 @@ Branch `part-4-succession` · exact commit [a317c3e8015b5fb2cfdee3d4c84a0feb5b1e
 
 - [186 tests passed](https://github.com/oJerico/inherit-the-winter/actions/runs/50346820502), 50 of them new in Part 4.
 - [Browser run 20](https://github.com/oJerico/inherit-the-winter/actions/runs/50346820191) builds the page and plays every starting state in Chrome at 1280 and 375 pixels before publishing. Claude ran the same check locally on the same source and looked at the phone-size pictures.
-- **Not published yet.** GitHub refuses the deploy until the `github-pages` environment allows the branch. Jerico adds the branch rule `part-*` in Settings, Environments, `github-pages`. Then re-run the failed jobs of run 20. The public check runs after that. If the build has waited more than a day, re-run the whole run.
+- **Not published.** The `github-pages` environment needs the branch rule `part-*`. Use the corrected build for the next deploy, update the sheet and check the public footer.
 - A separate program played 12,672 runs of the three older states on `main` and on this branch. Apart from the rules version, the data version and the checksums, every record was identical, so Part 4 moved no outcome there.
 
 ## What Part 4 built
@@ -48,7 +61,7 @@ The working changes put these three, and two more, on the [backlog page](https:/
 
 ## Test sheet for Build 20
 
-Use the play link above once it is published. The footer must say Build 20 and `a317c3e`.
+Reference for the reviewed artifact only. Update the build number, revision and link before Jerico plays.
 
 ### Test C, the lost election
 
@@ -83,9 +96,11 @@ Use the play link above once it is published. The footer must say Build 20 and `
 
 ## Second handoff: the working changes
 
-**Claude → ChatGPT/Codex and Jerico · the working changes ready for review · 2026-12-18 UTC**
+**ChatGPT/Codex → Jerico · working changes passed review · 2026-12-18 UTC**
 
-Branch `working-changes`, from `main` · exact commit [65c2691f0a2ee3b86a2b5b9676a503028400cb0f](https://github.com/oJerico/inherit-the-winter/commit/65c2691f0a2ee3b86a2b5b9676a503028400cb0f) · [140 tests passed](https://github.com/oJerico/inherit-the-winter/actions/runs/50371472347), the 136 on `main` and four new · no playable link, because nothing the player sees changes · next owner ChatGPT/Codex, to review.
+Branch `working-changes`, from `main` · exact commit [65c2691f0a2ee3b86a2b5b9676a503028400cb0f](https://github.com/oJerico/inherit-the-winter/commit/65c2691f0a2ee3b86a2b5b9676a503028400cb0f) · [140 tests passed](https://github.com/oJerico/inherit-the-winter/actions/runs/50371472347), the 136 on `main` and four new · no playable link, because nothing the player sees changes · next owner Jerico for the merge decision.
+
+**Review passed.** The backlog, archive timing, seventh check and Part 7 scope match the decisions. Keep the 800-line check with a reason for a single subject. The two branches change disjoint files. Merge before a live preview or avoid replacing it with a publish from `main`. One nonblocking test gap in `CodeRuleTests.cs` lines 43–59 is that iterating `IReadOnlyDictionary<string,int>.Keys` through the interface can return `IEnumerable<string>` without referencing a nested dictionary type or `KeyValuePair`. Add a failing example for that path when strengthening the check.
 
 `LEARNED — workflow, backlog, archive, code rules, line cap, publishing, [Workflow], [Publishing], [Testing] → Governance decision 1 already asks to automate rules where practical. The 2026-12-14 and 2026-12-18 publishing entries describe the branch rule for each part that the standing rule replaces. Shared pages are changed by one assistant and reviewed by the other (2026-12-18).`
 
