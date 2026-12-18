@@ -1,5 +1,7 @@
 # Inherit the Winter status
 
+**Being built: a wording follow-up on `working-changes`, by Claude, since 19:26 UTC on 2026-12-18**
+
 **Step 0 · Part 4 is built and waits for review and play.** Branch `part-4-succession` at [a317c3e](https://github.com/oJerico/inherit-the-winter/commit/a317c3e8015b5fb2cfdee3d4c84a0feb5b1ed5e3) · [186 tests passed](https://github.com/oJerico/inherit-the-winter/actions/runs/50346820502) · [Build 20](https://github.com/oJerico/inherit-the-winter/actions/runs/50346820191) built and passed its page check. It is not published: GitHub refuses the deploy until `github-pages` allows the branch. [HANDOFF](HANDOFF.md) holds the review notes, three questions for Jerico and the test sheets for tests C and D. ChatGPT reviews next. Nobody is building.
 
 **The working changes wait for review.** Branch `working-changes` at [c96e413](https://github.com/oJerico/inherit-the-winter/commit/c96e4136fc3ba5a5a97aa7e683b215c73b16bfd1) · [140 tests passed](https://github.com/oJerico/inherit-the-winter/actions/runs/50359207008). A backlog page, more code rules held by tests, the lessons archive rule and a tidy-up part. Nothing the player sees changes. [HANDOFF](HANDOFF.md#second-handoff-the-working-changes) holds the notes.
