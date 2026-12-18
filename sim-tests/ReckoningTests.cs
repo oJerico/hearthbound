@@ -38,7 +38,9 @@ public static class ReckoningTests
                 Check.Same(3, agenda.Slots, $"{where}: Step 0 has three slots");
                 Check.That(agenda.Items.Count <= agenda.Slots, $"{where}: no agenda exceeds its slots");
                 Check.Same(agenda.Items.Count, agenda.Unanswered, $"{where}: nothing is answered yet");
-                Check.Same(0, agenda.WithoutSlot.Count, $"{where}: three households never bring more than three demands");
+                Check.Same(Math.Min(agenda.Slots, agenda.Items.Count + agenda.WithoutSlot.Count), agenda.Items.Count, $"{where}: every slot is used before a demand goes without one");
+                Check.That(agenda.WithoutSlot.All(item => item.Slot == 0 && item.SlotReason == "no-slot-left" && item.Rank >= agenda.Slots),
+                    $"{where}: a demand without a slot ranks below every demand with one");
                 if (agenda.Items.Count == 0) empty++;
 
                 var all = agenda.Items.Concat(agenda.WithoutSlot).ToList();
@@ -265,7 +267,7 @@ public static class ReckoningTests
 
         AgendaItemReadout left = agenda.WithoutSlot.Single();
         Check.Same("a3,0,no-slot-left,3,2,h4", $"{left.Id},{left.Slot},{left.SlotReason},{left.Rank},{left.Backing},{left.Household}", "the fourth demand is listed without a slot, with the reason");
-        Check.Same("No slot. The 3 slots went to demands with more backing or a longer harm. 2 stand behind this one, the speaker included.", left.SlotLine, "its line");
+        Check.Same("No slot. The reserved slot went to the most severe grievance, and the other 2 to demands with more backing. 2 stand behind this one, the speaker included.", left.SlotLine, "its line");
         Check.Same("Demands before the Reckoning: 3. Waiting for an answer: 3.", agenda.Line, "only the items with a slot wait for an answer");
 
         CommandResult answered = sim.AnswerItem("a3", Play.Grant);
@@ -289,6 +291,128 @@ public static class ReckoningTests
         Check.Same("a4:1,a1:2,a2:3", string.Join(",", agenda.Items.Select(item => $"{item.Id}:{item.Slot}")), "of two equal demands the lower ID comes first");
         Check.Same(agenda.Items[1].Severity, agenda.Items[2].Severity, "the two were equally severe");
         Check.Same("a3", agenda.WithoutSlot.Single().Id, "and the least severe is left without a slot");
+        Check.That(agenda.WithoutSlot.Single().SlotLine.Contains($"and a longer harm: {agenda.Items[2].Severity} days against {agenda.WithoutSlot.Single().Severity}."),
+            "its line says the last slot went to the longer harm: " + agenda.WithoutSlot.Single().SlotLine);
+    }
+
+    /// <summary>
+    /// The Build 9 review's case on seed 234: Brandt adequate, Reyes and Lindqvist cold, nobody drafted. Four demands
+    /// compete for three slots, and the last slot goes between two that are equal in backing and in harm.
+    /// </summary>
+    public static void ATieForTheLastSlotIsToldAsATie()
+    {
+        Simulation sim = Play.Start(234);
+        Play.Winter(sim, "adequate,cold,cold", "none");
+        AgendaReadout agenda = sim.Agenda();
+        Check.Same("a3:1,a4:2,a1:3", string.Join(",", agenda.Items.Select(item => $"{item.Id}:{item.Slot}")), "three demands have slots");
+        AgendaItemReadout last = agenda.Items[2], left = agenda.WithoutSlot.Single();
+        Check.Same("a2,heat,h1", $"{left.Id},{left.Demand},{left.Household}", "Brandt heat is left without one");
+        Check.Same($"5,11", $"{last.Backing},{last.Severity}", "the apprentice place had five behind it and an 11-day harm");
+        Check.Same($"5,11", $"{left.Backing},{left.Severity}", "and so did Brandt heat");
+        Check.Same("No slot. The reserved slot went to the most severe grievance, and the other 2 to demands ranked above this one. The last of them has the same backing as this one, 5 with the speaker, and a harm as long, 11 days, so the tie went to the demand raised first.",
+            left.SlotLine, "the line says the tie went by order, not by backing or harm");
+        Unheard(sim, "a2", "Anton Brandt asked for a warm place beside the Furnace for the Brandt household in the winter of year 10. No slot was left on the agenda, and it went unanswered.");
+
+        // Seed 6 with the same plan also raises four demands. There the last slot went to the longer harm.
+        sim = Play.Start(6);
+        Play.Winter(sim, "adequate,cold,cold", "none");
+        agenda = sim.Agenda();
+        left = agenda.WithoutSlot.Single();
+        Check.Same("a4:1,a3:2,a1:3|a2", string.Join(",", agenda.Items.Select(item => $"{item.Id}:{item.Slot}")) + "|" + left.Id, "seed 6: three slots and the apprentice place left out");
+        Check.Same("No slot. The reserved slot went to the most severe grievance, and the other 2 to demands with more backing or a longer harm. The last of them has the same backing as this one, 5 with the speaker, and a longer harm: 22 days against 7.",
+            left.SlotLine, "seed 6: the line gives the longer harm");
+        Unheard(sim, "a2", "Anton Brandt asked that the apprentice place at the Furnace be filled by the Sealing of year 10. No slot was left on the agenda, and it went unanswered.");
+    }
+
+    /// <summary>Only the three seated demands take an answer, and the Chronicle records the fourth as unheard.</summary>
+    private static void Unheard(Simulation sim, string item, string said)
+    {
+        Play.Rejected(sim.AnswerItem(item, Play.Grant), "item-without-slot", $"answering {item}, which has no slot");
+        foreach (AgendaItemReadout seated in sim.Agenda().Items) Play.Accepted(sim.AnswerItem(seated.Id, Play.Promise), $"AnswerItem {seated.Id}");
+        Check.Same(0, sim.Agenda().Unanswered, "the three seated demands are answered");
+        Play.Accepted(sim.CloseReckoning(), "CloseReckoning");
+        List<ChronicleEntry> demands = sim.Chronicle().Years.Single().Entries.Where(entry => entry.Kind == "demand").ToList();
+        Check.Same(4, demands.Count, "the Chronicle records all four demands");
+        ChronicleEntry unheard = demands.Single(entry => entry.Line.Contains("went unanswered"));
+        Check.Same(item, unheard.Item, "and the one without a slot as unheard");
+        Check.Same("At the Reckoning " + said, unheard.Line, "its line");
+    }
+
+    /// <summary>
+    /// Across 8,000 bad winters, every no-slot line names the comparison that actually decided the last slot, and
+    /// every heat demand's speech names the harms another choice would have prevented apart from the harms that
+    /// could only have been moved.
+    /// </summary>
+    public static void EveryLineMatchesTheFactsBehindIt()
+    {
+        Templates text = GameData.BuiltIn.Templates;
+        var plans = new List<string>();
+        foreach (string h1 in new[] { "cold", "adequate", "warm" })
+            foreach (string h2 in new[] { "cold", "adequate", "warm" })
+                foreach (string h3 in new[] { "cold", "adequate", "warm" })
+                {
+                    Simulation probe = Play.Start();
+                    if (probe.SetHeat("h1", h1).Accepted && probe.SetHeat("h2", h2).Accepted && probe.SetHeat("h3", h3).Accepted) plans.Add($"{h1},{h2},{h3}");
+                }
+        Check.Same(16, plans.Count, "the bad winter allows 16 heat plans");
+
+        var seen = new Dictionary<string, int> { ["backing"] = 0, ["severity"] = 0, ["order"] = 0, ["mixed"] = 0, ["the-choice"] = 0, ["who-bore-it"] = 0 };
+        for (int seed = 1; seed <= 100; seed++)
+        {
+            foreach (string plan in plans)
+            {
+                foreach (string apprentice in new[] { "none", "r2", "r5", "r6", "r7" })
+                {
+                    Simulation sim = Play.Start(seed);
+                    Play.Winter(sim, plan, apprentice);
+                    AgendaReadout agenda = sim.Agenda();
+                    string where = $"seed {seed}, {plan}, {apprentice}";
+                    Dictionary<string, string> names = sim.Residents().ToDictionary(one => one.Id, one => one.Name);
+                    string Names(IEnumerable<HarmReadout> harms) => text.List(harms.Select(harm => names[harm.Resident]).ToList());
+
+                    foreach (AgendaItemReadout item in agenda.Items.Concat(agenda.WithoutSlot).Where(item => item.Demand == "heat"))
+                    {
+                        var avoidable = item.Harms.Where(harm => harm.Avoidability == "avoidable").ToList();
+                        var shifted = item.Harms.Where(harm => harm.Avoidability == "shifted").ToList();
+                        string speech = avoidable.Count > 0 && shifted.Count > 0 ? "mixed" : item.Ground;
+                        seen[speech]++;
+                        string prevented = " came to harm, and another choice at the Sealing would have prevented it.";
+                        string moved = speech == "mixed" ? " came to harm too, and sparing them would have moved the cold to another household" : " came to harm. Sparing them would have moved the cold to another household";
+                        if (avoidable.Count > 0) Check.That(item.Line.Contains(". " + Names(avoidable) + prevented), $"{where}, {item.Id}: the speech says another choice would have prevented exactly these harms: {item.Line}");
+                        else Check.That(!item.Line.Contains(prevented), $"{where}, {item.Id}: and never when none could: {item.Line}");
+                        if (shifted.Count > 0) Check.That(item.Line.Contains(". " + Names(shifted) + moved), $"{where}, {item.Id}: the speech says these could only have been moved: {item.Line}");
+                        else Check.That(!item.Line.Contains("moved the cold"), $"{where}, {item.Id}: and never when none had to be: {item.Line}");
+                    }
+
+                    if (agenda.WithoutSlot.Count == 0) continue;
+                    AgendaItemReadout last = agenda.Items.Last();
+                    Check.Same("backing", last.SlotReason, $"{where}: the last slot went by backing");
+                    foreach (AgendaItemReadout left in agenda.WithoutSlot)
+                    {
+                        string why = last.Backing > left.Backing ? "backing" : last.Severity > left.Severity ? "severity" : "order";
+                        seen[why]++;
+                        Check.That(last.Backing >= left.Backing && (last.Backing > left.Backing || last.Severity >= left.Severity)
+                            && (last.Backing > left.Backing || last.Severity > left.Severity || string.CompareOrdinal(last.Id, left.Id) < 0), $"{where}: {last.Id} ranks above {left.Id}");
+                        foreach (AgendaItemReadout seated in agenda.Items.Skip(1))
+                        {
+                            Check.That(seated.Backing > left.Backing || (seated.Backing == left.Backing && seated.Severity >= left.Severity),
+                                $"{where}: what the line says of every slot holds for {seated.Id} against {left.Id}");
+                        }
+                        string expected = why switch
+                        {
+                            "backing" => "the other 2 to demands with more backing.",
+                            "severity" => $"and a longer harm: {last.Severity} days against {left.Severity}.",
+                            _ => $"and a harm as long, {left.Severity} days, so the tie went to the demand raised first.",
+                        };
+                        Check.That(left.SlotLine.Contains(expected), $"{where}, {left.Id}: the line names what decided it ({why}): {left.SlotLine}");
+                    }
+                }
+            }
+        }
+        // The bad winter never leaves a demand out on backing alone, and its tie by order is on seed 234, outside this
+        // sweep. The town in TheReservedSlotGoesToTheMostSevereAndTheRestGoByBacking and ATieForTheLastSlotIsToldAsATie reach those two.
+        Check.Same("backing 0, severity 8, order 0, mixed 134, the-choice 6300, who-bore-it 3091", string.Join(", ", seen.Select(one => $"{one.Key} {one.Value}")),
+            "how often each kind of line turns up, as the Build 9 review counted: 134 runs with mixed harms and 8 with a demand left out");
     }
 
     public static void AnEmptyAgendaIsAllowed()

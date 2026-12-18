@@ -47,10 +47,13 @@ internal static class Winter
     /// </summary>
     public static ForecastFact Forecast(State state)
     {
-        // A resident drafted for the apprentice place who would refuse it leaves the place empty.
+        // A resident drafted for the apprentice place who would refuse it leaves the place empty. Until every household
+        // has a heat level nobody's answer is known, and the place counts as empty, so an unfinished draft never shows
+        // less risk than finishing it could bring.
         List<ComplianceFact> compliance = Compliance.Forecast(state);
         string refuser = Compliance.Refuser(compliance);
-        bool placeFilled = state.DraftApprentice != "" && refuser == "";
+        string unanswered = state.DraftApprentice != "" && !compliance.Exists(one => one.Resident == state.DraftApprentice) ? state.DraftApprentice : "";
+        bool placeFilled = state.DraftApprentice != "" && refuser == "" && unanswered == "";
         bool complete = true;
         var households = new List<HouseholdForecastFact>();
         foreach (HouseholdState household in state.Households)
@@ -74,18 +77,19 @@ internal static class Winter
                 frail.Add(id);
                 if (level == Heat.Adequate)
                 {
-                    warnings.Add(new WarningFact(FrailWithoutWarmPlace, household.Id, id, resident.Age, Nobody, "", ""));
+                    warnings.Add(new WarningFact(FrailWithoutWarmPlace, household.Id, id, resident.Age, Nobody, "", "", ""));
                 }
             }
-            if (level == Heat.Cold) warnings.Insert(0, new WarningFact(ColdHousehold, household.Id, "", 0, frail, "", ""));
+            if (level == Heat.Cold) warnings.Insert(0, new WarningFact(ColdHousehold, household.Id, "", 0, frail, "", "", ""));
             households.Add(new HouseholdForecastFact(household.Id, level, members, warnings));
         }
 
-        // An empty apprentice place is only the player's omission when somebody could have held it.
+        // An empty apprentice place is only the player's omission when somebody could have held it. A place whose
+        // answer is not known yet is warned about too, and the warning says why.
         var forEveryone = new List<WarningFact>();
         if (!placeFilled && state.AnyoneCanBeApprentice())
         {
-            forEveryone.Add(new WarningFact(NoApprentice, "", "", 0, Nobody, state.FurnaceEngineer, refuser));
+            forEveryone.Add(new WarningFact(NoApprentice, "", "", 0, Nobody, state.FurnaceEngineer, refuser, unanswered));
         }
 
         ScenarioData scenario = state.Scenario;

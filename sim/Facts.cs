@@ -13,11 +13,13 @@ internal sealed record CauseFact(string Kind, int Points);
 
 /// <summary>
 /// A warning the forecast showed. <see cref="Household"/> and <see cref="Resident"/> say whom it concerns and are
-/// empty when it concerns everyone. The last four fields are what its sentence needs. <see cref="Refuser"/> is the
+/// empty when it concerns everyone. The last five fields are what its sentence needs. <see cref="Refuser"/> is the
 /// resident drafted for the apprentice place who would refuse it, and is empty when the place was drafted empty.
+/// <see cref="Unanswered"/> is the resident drafted for the apprentice place whose answer is not known yet, because
+/// some household has no heat level. A draft is complete before the doors are sealed, so the stored forecast never has one.
 /// </summary>
 internal sealed record WarningFact(
-    string Kind, string Household, string Resident, int Age, IReadOnlyList<string> Frail, string Engineer, string Refuser);
+    string Kind, string Household, string Resident, int Age, IReadOnlyList<string> Frail, string Engineer, string Refuser, string Unanswered);
 
 /// <summary>What the forecast expected for one resident.</summary>
 internal sealed record RiskFact(string Resident, int Risk, IReadOnlyList<CauseFact> Causes);

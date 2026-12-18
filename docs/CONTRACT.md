@@ -60,8 +60,8 @@ Every command is also rejected in the wrong phase, and when it names a household
 The forecast shows the risk each choice carries and never draws a random number.
 
 - **Household outcome.** One of `not-set`, `safe`, `at-risk` and `in-danger`. A household is in danger when its highest member risk reaches 30 in 100.
-- **Member risk.** Each member's risk from 0 to 100 with the causes that add up to it, the same causes a harm record carries. When the resident drafted for the apprentice place would refuse it, the risk is worked out with the place empty.
-- **Warnings.** A warning names a risk that a choice at the Sealing could still remove. Step 0 has three kinds. `cold-household`: the household is drafted cold. `frail-without-warm-place`: a frail resident's household has adequate heat, which still leaves a risk that a warm place would remove. `no-apprentice`: the apprentice place will stand empty while somebody could hold it, either because nobody is drafted for it or because the resident drafted would refuse it. Its line names the refusal. The first two belong to a household. The third concerns everyone.
+- **Member risk.** Each member's risk from 0 to 100 with the causes that add up to it, the same causes a harm record carries. When the resident drafted for the apprentice place would refuse it, the risk is worked out with the place empty. So it is while their answer is not known, because some household has no heat level yet: an unfinished draft never shows less risk than finishing it could bring.
+- **Warnings.** A warning names a risk that a choice at the Sealing could still remove. Step 0 has three kinds. `cold-household`: the household is drafted cold. `frail-without-warm-place`: a frail resident's household has adequate heat, which still leaves a risk that a warm place would remove. `no-apprentice`: the apprentice place will stand empty while somebody could hold it, either because nobody is drafted for it, because the resident drafted would refuse it, or because their answer is not known until every household has a heat level. Its line names the refusal, or says whose answer is awaited and that the forecast counts the place as empty until then. The first two belong to a household. The third concerns everyone.
 - **Shortage.** A shortage is unavoidable when the heat budget cannot keep every household at adequate heat.
 - **Compliance.** Who will do what the Sealing asks, and how. See Compliance.
 
@@ -82,7 +82,7 @@ A resident's risk for the winter is the sum of the points their causes add, from
 
 Avoidability is worked out by replaying the winter under every other allowed allocation with the same draws. An allowed allocation is any set of heat levels that fits the heat budget and the warm places, with the apprentice place empty or, where some resident who can hold it would take it under those heat levels, filled. A plan the Sealing could not have ended in is never counted as an alternative. "Another household going cold" means a household that is cold in the other allocation and was not cold in the sealed one. Each resident's draw depends only on the seed, the year and the resident, so the replays match and the live simulation does not advance.
 
-A grievance can only come from a harm with at least one decision link. A `shifted` harm gives a grievance about who bore it, not about the cold itself. A `forced` harm gives none about the choice. An empty apprentice place counts as a decision link only if the stored forecast warned about it.
+A grievance can only come from a harm with at least one decision link. A `shifted` harm gives a grievance about who bore it, not about the cold itself. It does so even when it shares a demand with an `avoidable` harm, and the demand's speech then names the two apart. A `forced` harm gives none about the choice. An empty apprentice place counts as a decision link only if the stored forecast warned about it.
 
 ### Memory
 
@@ -126,7 +126,7 @@ What Part 2 builds of this: a promise is made by answering an agenda item with `
 
 `ResolveWinter` builds the agenda from the winter's harms. The agenda, like the forecast, uses no dice.
 
-- **Which harms.** A grievance comes only from a harm that is `avoidable` or `shifted`. A `forced` or `unavoidable` harm brings none. The grievance's ground is `the-choice` when any harm behind it is avoidable, and `who-bore-it` when all of them are shifted.
+- **Which harms.** A grievance comes only from a harm that is `avoidable` or `shifted`. A `forced` or `unavoidable` harm brings none. The grievance's ground is `the-choice` when any harm behind it is avoidable, and `who-bore-it` when all of them are shifted. The speech names whose harms another choice would have prevented apart from whose could only have been moved to another household, so a demand that holds both kinds says what is true of each.
 - **What is asked.** Each harm asks for one remedy: the one that answers the decision link whose cause added the most risk points, heat before the Furnace on a tie. For the heat level it is one level more than the household was given, for next winter: `adequate` after a cold winter, `warm` after an adequate one. For the empty apprentice place it is that the place be filled by the next Sealing. A remedy nobody could give alone, such as a warm place where there is none, is passed over for the next link, so no demand is impossible to meet. Harms that ask for the same remedy share one demand, so no agenda holds the same demand twice.
 - **Who speaks.** The resident the longest harm befell, if they are 14 or older and not the Keeper. Otherwise the eldest member of their household who is, the lower ID on a tie. If the household has nobody, the next-longest harm is tried, and if no harm yields a speaker the demand is not brought. The Keeper answers demands and never brings or backs one.
 - **Who backs.** Each backer is counted once, is 14 or older and is not the Keeper. The record gives one of two grounds. `household`: the backer lives in the speaker's household. `shared-sealing`: the backer lives elsewhere and holds a memory from this year that is held against the Keeper, unless the demand comes at their own household's expense. A demand comes at a household's expense when that household has a heat demand of its own and next winter cannot meet both. Backing is the speaker and the backers together.
@@ -134,7 +134,7 @@ What Part 2 builds of this: a promise is made by answering an agenda item with `
 
 ### Agenda slot
 
-Step 0 has three slots. The first is reserved for the most severe demand, the lower ID on a tie, with the reason `most-severe-unresolved`. The others go by backing, then by severity, then by ID, with the reason `backing` and a rank. Every eligible demand gets an item ID, in the order its first harm was recorded. The agenda lists every demand that got no slot with the reason `no-slot-left`, and such a demand cannot be answered at this Reckoning.
+Step 0 has three slots. The first is reserved for the most severe demand, the lower ID on a tie, with the reason `most-severe-unresolved`. The others go by backing, then by severity, then by ID, with the reason `backing` and a rank. Every eligible demand gets an item ID, in the order its first harm was recorded. The agenda lists every demand that got no slot with the reason `no-slot-left`, and such a demand cannot be answered at this Reckoning. Its line says what decided it against the last demand that got a slot by backing: more backing, the same backing and a longer harm, or the same backing and an equally long harm, when the demand raised first, the lower ID, takes the slot.
 
 ### Answers
 
@@ -161,6 +161,7 @@ For each resident the Sealing asks something of, the forecast records gladly, gr
 - **The reason.** `loyal` for a resident who is glad. Otherwise the kind of the change that takes the most from them, and `standing` when the draft takes nothing and they were unwilling before it. When the Keeper's own household is also the best treated, the two comparisons take the same and `keepers-own` is named.
 - **The demand.** For a resident who is not glad: the least heat for their own household, above what the draft gives it and with every other household as drafted, at which their answer would be a better one. A level no Sealing could give that household alone is passed over. The demand is `heat` with the household and the level, and is empty when no heat would change the answer. Meeting it may take heat from another household, which is the Keeper's problem to solve.
 - **What a refusal does.** `SealDoors` applies the answer the forecast showed. A resident who refuses the apprentice place does not take it, the place stays empty for the winter, and the Sealing records who refused. The stored forecast keeps every answer as it stood.
+- **Before the answer is known.** Until every household has a heat level, the drafted resident's answer is not known. The forecast counts the place as empty, the most risk finishing the draft could bring, and its `no-apprentice` warning says whose answer is awaited. The doors cannot be sealed on an unfinished draft, so the stored forecast always holds the answer.
 - **What grudging compliance does.** Nothing yet. It tells the Keeper where loyalty will stand before the doors close.
 
 The numbers live in `sim/Rules.cs` and are a first tuning.
@@ -189,7 +190,7 @@ The record also holds the checksum after each finished phase, and it has a text 
 inherit-the-winter-run 1
 scenario bad-winter
 rules 4
-data cb6b45de962e9f85
+data c6320cf89345c6d2
 seed 1
 command SetHeat h1 warm
 command SetHeat h2 cold
@@ -283,6 +284,9 @@ Each of these was open or unstated in the agreed contract. Claude settled it whi
 | A refused apprentice place stays empty, the forecast counts the Furnace's risk that way, and the Sealing records who refused | Compliance, Commands |
 | An apprentice counts as a way out of a harm only where somebody would have taken the place | Harm |
 | The `no-apprentice` warning and the `empty-apprentice-place` link each say when a refusal left the place empty | The forecast, Harm |
+| Until every household has heat, the drafted apprentice's answer is unknown and the forecast counts the place as empty, with a warning that says so. From the Build 9 review. | The forecast, Compliance |
+| A heat demand that holds both avoidable and shifted harms names each group with what is true of it. From the Build 9 review. | Harm, Agenda item |
+| A demand without a slot says what decided the last slot, including a tie settled by which demand was raised first. From the Build 9 review. | Agenda slot |
 | The Chronicle's six kinds of entry, their order and whom each names, and that a year is written when its Reckoning closes | Chronicle |
 | The Chronicle is worked out from the record and stores nothing, and each Sealing keeps what its entries need | Chronicle |
 

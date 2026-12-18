@@ -163,6 +163,103 @@ public static class ComplianceTests
         Check.That(sim.Residents().Single(one => one.Id == "r5").Loyalty == 34, "her loyalty now stands where the forecast said it would");
     }
 
+    /// <summary>
+    /// The Build 9 review's case on seed 1: Brandt warm, Reyes cold, Lindqvist not set yet, Carmen Reyes drafted. Either
+    /// way of finishing the draft makes her refuse, so the unfinished draft must not show the place as filled.
+    /// </summary>
+    public static void AnUnansweredApprenticeCountsAsAnEmptyPlace()
+    {
+        Simulation sim = Play.Start();
+        Play.Accepted(sim.SetHeat("h1", "warm"), "SetHeat h1");
+        Play.Accepted(sim.SetHeat("h2", "cold"), "SetHeat h2");
+        Play.Accepted(sim.AssignApprentice("r5"), "AssignApprentice r5");
+        ForecastReadout unfinished = sim.Forecast();
+        Check.Same(0, unfinished.Compliance.Count, "her answer is not known yet");
+        Check.Same("Whether Carmen Reyes will take the apprentice place shows once every household has a heat level. Until then the forecast counts the place as empty: Tomas Reyes would have no apprentice at the Furnace, and a fault this winter would take longer to mend.",
+            unfinished.Warnings.Single().Line, "the warning says the answer is pending and what the forecast assumes");
+        Check.Same("r1=10,r2=25,r3=10,r4=45,r5=45,r6=45", Risks(unfinished), "Ilse and Mila Brandt carry the Furnace's risk");
+
+        foreach (string lindqvist in new[] { "cold", "adequate" })
+        {
+            Simulation finished = Play.Start();
+            Play.Heat(finished, "warm,cold," + lindqvist);
+            Play.Accepted(finished.AssignApprentice("r5"), "AssignApprentice r5");
+            ForecastReadout forecast = finished.Forecast();
+            Check.Same("refuses", forecast.Compliance.Single(one => one.Resident == "r5").Answer, $"Lindqvist {lindqvist}: she refuses");
+            Check.Same(Risks(unfinished), string.Join(",", Risks(forecast).Split(',').Where(one => !one.StartsWith("r7") && !one.StartsWith("r8"))),
+                $"Lindqvist {lindqvist}: finishing the draft leaves the Brandt and Reyes risks where the unfinished draft showed them");
+            Check.That(!forecast.Warnings.Single().Line.StartsWith("Whether ", StringComparison.Ordinal), $"Lindqvist {lindqvist}: the warning now names the refusal");
+            Play.Accepted(finished.SealDoors(), "SealDoors");
+            ForecastReadout stored = finished.Forecast();
+            Check.That(stored.Stored, $"Lindqvist {lindqvist}: sealed, the forecast is the stored copy");
+            Check.Same(Risks(forecast) + "\n" + Lines(forecast), Risks(stored) + "\n" + Lines(stored), $"Lindqvist {lindqvist}: and it matches the live forecast at the Sealing");
+            Check.That(!finished.CanonicalText().Contains("Whether"), "the stored forecast never waits for an answer");
+        }
+    }
+
+    /// <summary>
+    /// For every unfinished draft of the bad winter, with each apprentice or nobody, no resident's risk is lower than
+    /// in any way of finishing it. The warning waits for an answer exactly when a resident is drafted and a household has no heat.
+    /// </summary>
+    public static void AnUnfinishedDraftNeverShowsLessRiskThanFinishingIt()
+    {
+        string[] levels = { "", "cold", "adequate", "warm" };
+        string[] apprentices = { "none", "r2", "r5", "r6", "r7" };
+        int unfinished = 0, waiting = 0;
+        foreach (string apprentice in apprentices)
+        {
+            foreach (string[] draft in Drafts(levels))
+            {
+                Simulation? sim = Draft(draft, apprentice);
+                if (sim is null) continue;
+                ForecastReadout forecast = sim.Forecast();
+                bool waits = forecast.Warnings.Any(warning => warning.Line.StartsWith("Whether ", StringComparison.Ordinal));
+                string where = $"{string.Join(",", draft.Select(one => one == "" ? "unset" : one))}, apprentice {apprentice}";
+                Check.Same(!forecast.Complete && apprentice != "none", waits, $"{where}: the warning waits for an answer only while it is unknown");
+                if (forecast.Complete) continue;
+                unfinished++;
+                if (waits) waiting++;
+                foreach (string[] finish in Drafts(levels.Skip(1).ToArray()))
+                {
+                    // A way of finishing it keeps every level already set.
+                    if (!draft.Select((one, at) => one == "" || one == finish[at]).All(same => same)) continue;
+                    Simulation? done = Draft(finish, apprentice);
+                    if (done is null) continue;
+                    Dictionary<string, int> after = done.Forecast().Households.SelectMany(home => home.Members).ToDictionary(member => member.Resident, member => member.Risk);
+                    foreach (ResidentRisk member in forecast.Households.SelectMany(home => home.Members))
+                    {
+                        Check.That(member.Risk >= after[member.Resident],
+                            $"{where}: {member.Resident} shows {member.Risk} in 100, and finishing the draft as {string.Join(",", finish)} gives {after[member.Resident]}");
+                    }
+                }
+            }
+        }
+        Check.That(unfinished > 100 && waiting > 50, $"the sweep covers many unfinished drafts: {unfinished}, {waiting} waiting for an answer");
+    }
+
+    /// <summary>Every combination of the given levels for the bad winter's three households.</summary>
+    private static IEnumerable<string[]> Drafts(string[] levels)
+    {
+        foreach (string h1 in levels)
+            foreach (string h2 in levels)
+                foreach (string h3 in levels)
+                    yield return new[] { h1, h2, h3 };
+    }
+
+    /// <summary>The bad winter with this draft, households left empty unset, or null when the Sealing would not take it.</summary>
+    private static Simulation? Draft(string[] draft, string apprentice)
+    {
+        Simulation sim = Play.Start();
+        for (int at = 0; at < draft.Length; at++)
+        {
+            if (draft[at] != "" && !sim.SetHeat("h" + (at + 1), draft[at]).Accepted) return null;
+        }
+        return sim.AssignApprentice(apprentice).Accepted ? sim : null;
+    }
+
+    private static string Risks(ForecastReadout forecast) =>
+        string.Join(",", forecast.Households.SelectMany(home => home.Members).Select(member => $"{member.Resident}={member.Risk}"));
+
     /// <summary>Meeting the demand the forecast names changes the answer, and the place is then filled.</summary>
     public static void MeetingTheDemandChangesTheAnswer()
     {

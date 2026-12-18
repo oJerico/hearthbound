@@ -183,7 +183,8 @@ internal static class Describe
         string due = Digits.Of(item.DueYear);
         var harms = new List<HarmFact>();
         foreach (string @event in item.Events) harms.Add(state.Harm(@event)!);
-        string victims = text.List(harms.Select(harm => state.Resident(harm.Resident)!.Name).ToList());
+        string Victims(IEnumerable<HarmFact> some) => text.List(some.Select(harm => state.Resident(harm.Resident)!.Name).ToList());
+        string victims = Victims(harms);
 
         string line, demandLine, answerLine;
         if (item.Demand == Reckoning.HeatDemand)
@@ -191,9 +192,17 @@ internal static class Describe
             string household = HouseholdName(text, state.Household(item.Household)!);
             string wanted = text.Fill("level.asked." + Names.Of(item.Level));
             string given = state.Harm(item.LeadEvent)!.Links.First(link => link.Kind == Winter.HeatLevelLink).Level;
-            line = text.Line("agenda.speak.heat." + item.Ground,
-                ("speaker", speaker), ("household", household), ("kept", text.Fill("level.kept." + given)),
-                ("victims", victims), ("wanted", wanted), ("due", due));
+            // Harms another choice would have prevented and harms that could only have been moved can share one
+            // demand. The speech then names each group with what was true of it.
+            List<HarmFact> avoidable = harms.Where(harm => harm.Avoidability == Winter.Avoidable).ToList();
+            List<HarmFact> shifted = harms.Where(harm => harm.Avoidability == Winter.Shifted).ToList();
+            line = avoidable.Count > 0 && shifted.Count > 0
+                ? text.Line("agenda.speak.heat.mixed",
+                    ("speaker", speaker), ("household", household), ("kept", text.Fill("level.kept." + given)),
+                    ("avoidable", Victims(avoidable)), ("shifted", Victims(shifted)), ("wanted", wanted), ("due", due))
+                : text.Line("agenda.speak.heat." + item.Ground,
+                    ("speaker", speaker), ("household", household), ("kept", text.Fill("level.kept." + given)),
+                    ("victims", victims), ("wanted", wanted), ("due", due));
             demandLine = text.Line("agenda.demand.heat", ("household", household), ("wanted", wanted), ("due", due));
             answerLine = item.Answer == Reckoning.Grant
                 ? text.Line("agenda.answer.grant.heat", ("household", household), ("wanted", wanted), ("due", due))
@@ -219,14 +228,33 @@ internal static class Describe
         }
 
         int backing = item.Backers.Count + 1;
-        string slotLine = text.Line("agenda.slot." + item.SlotReason,
-            ("slot", Digits.Of(item.Slot)), ("slots", Digits.Of(Rules.AgendaSlots)),
-            ("backing", Digits.Of(backing)), ("days", Digits.Of(item.Severity)));
+        string slotLine = item.SlotReason == Reckoning.NoSlotLeft
+            ? NoSlotLine(state, text, item, backing)
+            : text.Line("agenda.slot." + item.SlotReason,
+                ("slot", Digits.Of(item.Slot)), ("slots", Digits.Of(Rules.AgendaSlots)),
+                ("backing", Digits.Of(backing)), ("days", Digits.Of(item.Severity)));
         return new AgendaItemReadout(
             item.Id, item.Year, item.Slot, item.SlotReason, item.Rank, slotLine,
             item.Kind, item.Demand, item.Household, Names.Of(item.Level), item.DueYear, demandLine,
             item.Ground, item.Speaker, backers, backing, item.Severity, item.LeadEvent,
             harms.Select(harm => Harm(state, text, harm)).ToList(), line, item.Answer, answerLine, item.Promise);
+    }
+
+    /// <summary>
+    /// Why a demand got no slot, told from the comparison that decided it: with the last demand that got a slot by
+    /// backing. That demand ranks above this one by more backing, by the same backing and a longer harm, or, with
+    /// both the same, by having been raised first. Every demand with a slot by backing ranks at least as high, so
+    /// what is said of the slots as a whole is true of each.
+    /// </summary>
+    private static string NoSlotLine(State state, Templates text, AgendaItemFact item, int backing)
+    {
+        AgendaItemFact last = state.Agenda.Where(other => other.Year == item.Year && other.SlotReason == Reckoning.ByBacking)
+            .OrderByDescending(other => other.Rank).First();
+        int lastBacking = last.Backers.Count + 1;
+        string why = lastBacking > backing ? "backing" : last.Severity > item.Severity ? "severity" : "order";
+        return text.Line("agenda.slot.no-slot-left." + why,
+            ("others", Digits.Of(Rules.AgendaSlots - 1)), ("backing", Digits.Of(backing)),
+            ("days", Digits.Of(item.Severity)), ("lastDays", Digits.Of(last.Severity)));
     }
 
     public static LedgerReadout Ledger(State state, Templates text)
@@ -322,6 +350,10 @@ internal static class Describe
                     ("name", state.Resident(warning.Resident)!.Name), ("age", Digits.Of(warning.Age)));
             default:
                 string engineer = state.Resident(warning.Engineer)!.Name;
+                if (warning.Unanswered != "")
+                {
+                    return text.Line("warning." + Winter.NoApprentice + ".unanswered", ("engineer", engineer), ("name", state.Resident(warning.Unanswered)!.Name));
+                }
                 return warning.Refuser == "" ? text.Line("warning." + Winter.NoApprentice, ("engineer", engineer))
                     : text.Line("warning." + Winter.NoApprentice + ".refused", ("engineer", engineer), ("name", state.Resident(warning.Refuser)!.Name));
         }

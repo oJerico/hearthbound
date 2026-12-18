@@ -233,6 +233,11 @@ public static class SealingTests
         Simulation sim = town.Start(1);
         Check.Same(others[0], sim.Settlement().Apprentice, "the carried apprentice is the draft");
         Check.Same("apprentice", sim.Residents()[2].Post, "and holds the place");
+        // Until every household has heat the apprentice's answer is not known, and the forecast says so.
+        Check.Same("no-apprentice", string.Join(",", sim.Forecast().Warnings.Select(warning => warning.Kind)), "before the heat is set, one warning");
+        Check.That(sim.Forecast().Warnings[0].Line.StartsWith("Whether ", StringComparison.Ordinal), "which waits for the apprentice's answer");
+        Play.Heat(sim, "adequate,adequate");
+        Check.Same("gladly", sim.Forecast().Compliance.Single(one => one.Resident == others[0]).Answer, "the carried apprentice stays on");
         Check.That(sim.Forecast().Warnings.Count == 0, "so the forecast has no warning about an empty place");
     }
 
