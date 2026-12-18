@@ -7,6 +7,8 @@ const revision = new URL(import.meta.url).searchParams.get('v');
 const LARGEST_SEED = 2147483647;
 
 let sim;                 // the C# exports, once the runtime has loaded
+let selectedScenario = '';
+let choosing = false;
 let seedText = '1';      // what the seed box holds on the start screen
 let refusal = null;      // the last rejected command: { where, line }
 let copied = false;
@@ -83,7 +85,7 @@ function render() {
     const key = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.key : null;
     const run = read('Run');
     document.body.dataset.phase = run.phase;
-    if (!run.started) {
+    if (!run.started || choosing) {
         screen.replaceChildren(...startScreen());
     } else {
         const view = {
@@ -94,6 +96,7 @@ function render() {
             forecast: read('Forecast'),
             report: read('WinterReport'),
             agenda: read('Agenda'),
+            vote: read('VoteResult'),
             ledger: read('Ledger'),
             chronicle: read('Chronicle'),
             record: read('RunRecord'),
@@ -111,8 +114,16 @@ function render() {
 // ---------------------------------------------------------------- the start screen
 
 function startScreen() {
-    const scenario = read('Scenarios')[0];
+    const scenarios = read('Scenarios');
+    const scenario = scenarios.find(one => one.id === selectedScenario) || scenarios[0];
     return [el('section', { class: 'panel start' },
+        el('h2', { text: 'Choose a winter' }),
+        el('div', { class: 'winter-list', role: 'group', 'aria-label': 'Starting winter' },
+            scenarios.map(one => el('button', {
+                type: 'button', class: 'choice', 'data-scenario': one.id, 'data-key': 'start-' + one.id,
+                'aria-pressed': String(scenario.id === one.id), text: one.title,
+                onclick: () => { selectedScenario = one.id; refusal = null; render(); },
+            }))),
         el('p', { class: 'eyebrow', text: 'Year ' + scenario.year }),
         el('h2', { text: scenario.title }),
         el('p', { class: 'lead', text: scenario.intro }),
@@ -133,6 +144,7 @@ function begin(scenario, seed = seedText.trim()) {
         render();
         return;
     }
+    choosing = false;
     seedText = String(Number(seed));
     if (send('start', 'StartRun', scenario, Number(seed))) {
         unfolded.why = {};
@@ -246,6 +258,7 @@ function member(view, person, forecast) {
             person.postName && person.post !== 'apprentice' ? el('em', { class: 'tag', text: person.postName }) : null,
             apprentice ? el('em', { class: 'tag', text: 'Apprentice' }) : null,
             person.frail ? el('em', { class: 'tag frail', text: 'Frail' }) : null),
+        person.ambition ? el('p', { class: 'wish', text: person.ambition.line }) : null,
         risk ? el('span', { class: 'risk' + (risk.risk === 0 ? ' none' : '') },
             el('span', { class: 'meter', 'aria-hidden': 'true' }, el('i', { style: 'width:' + risk.risk + '%' })),
             el('b', { text: risk.risk === 0 ? 'No risk' : 'Risk ' + risk.risk + ' in 100' }),
@@ -299,7 +312,7 @@ function furnaceFacts(view) {
 function reckoning(view) {
     const { agenda } = view;
     return [
-        ...winterReport(view, agenda.items.length ? el('a', { class: 'jump', href: '#reckoning', text: 'Go to the Reckoning' }) : null),
+        ...winterReport(view, agenda.items.length || view.vote ? el('a', { class: 'jump', href: '#reckoning', text: 'Go to the Reckoning' }) : null),
         loyalty(view, 'Loyalty after the winter'),
         el('section', { class: 'panel meeting', id: 'reckoning' },
             el('h3', { text: 'The Reckoning of year ' + agenda.year }),
@@ -308,6 +321,7 @@ function reckoning(view) {
                 ? el('p', { class: 'hint', text: 'Every item needs an answer, and an answer is final. Grant it and the next Sealing is held to it. Promise it and it goes into the ledger, to be judged when it comes due. Refuse it and the Keeper loses loyalty with everyone behind it.' })
                 : null),
         ...agendaCards(view, true),
+        admissionPanel(view, true),
         ledgerPanel(view),
         el('section', { class: 'panel act' },
             refusalFor('close'),
@@ -328,12 +342,16 @@ function yearEnd(view) {
             el('h3', { text: 'The Reckoning of year ' + agenda.year }),
             el('p', { class: 'lead', id: 'agenda-line', text: agenda.line })),
         ...agendaCards(view, false),
+        admissionPanel(view, false),
         ledgerPanel(view),
         loyalty(view, 'Loyalty after the Reckoning'),
         el('section', { class: 'panel act' },
             el('p', { class: 'line', text: 'The Turn of the year, and the years after it, are not built yet. This run ends here.' }),
             el('div', { class: 'again' },
                 el('button', { class: 'primary', id: 'again', 'data-key': 'again', text: 'Same winter, choose again', onclick: () => begin(run.scenario, String(run.seed)) }),
+                el('button', { class: 'choice', id: 'choose-winter', text: 'Choose a scenario', onclick: () => {
+                    choosing = true; refusal = null; render(); window.scrollTo(0, 0);
+                } }),
                 el('button', { class: 'choice', id: 'new-winter', 'data-key': 'new-winter', text: 'A different winter', onclick: () => begin(run.scenario, String(Math.floor(Math.random() * 1000000))) })),
             el('p', { class: 'hint', text: 'Same winter keeps seed ' + run.seed + ', so the luck is the same and only your choices change.' })),
         replayPanel(view),
@@ -431,6 +449,7 @@ function itemCard(view, item, open) {
             el('p', { class: 'eyebrow', text: item.slot ? 'Slot ' + item.slot + ' of ' + view.agenda.slots : 'No slot' }),
             el('h3', { text: speaker.name }),
             el('p', { class: 'fact', text: speaker.age + ' · ' + view.home(speaker.household).name })),
+        item.kind === 'ambition' ? el('p', { class: 'eyebrow', text: 'Ambition' }) : null,
         el('p', { class: 'lead', text: item.line }),
         el('h4', { text: item.slot ? 'Why it is heard' : 'Why it is not heard' }),
         el('p', { class: 'line', text: item.slotLine }),
@@ -438,8 +457,8 @@ function itemCard(view, item, open) {
         item.backers.length
             ? el('ul', { class: 'links' }, item.backers.map(backer => el('li', { text: backer.line })))
             : el('p', { class: 'line quiet', text: 'The speaker alone.' }),
-        el('h4', { text: 'The harm behind it' }),
-        el('ul', { class: 'links' }, item.harms.map(harm => el('li', { text: harm.line + ' ' + harm.avoidabilityLine }))),
+        item.harms.length ? el('h4', { text: 'The harm behind it' }) : null,
+        item.harms.length ? el('ul', { class: 'links' }, item.harms.map(harm => el('li', { text: harm.line + ' ' + harm.avoidabilityLine }))) : null,
         item.answer ? el('h4', { text: 'The Keeper\'s answer' }) : null,
         item.answer ? el('p', { class: 'line verdict', 'data-answer-line': item.answer, text: item.answerLine }) : null,
         open && !item.answer
@@ -450,6 +469,35 @@ function itemCard(view, item, open) {
                 })))
             : null,
         refusalFor('item-' + item.id));
+}
+
+function admissionPanel(view, open) {
+    const vote = view.vote;
+    if (!vote || (!open && !vote.held)) return null;
+    const promised = view.ledger.promises.some(p => p.kind === 'call-vote');
+    const action = (id, label, command, ...args) => el('button', {
+        id, class: 'choice', 'data-key': id, text: label,
+        onclick: () => {
+            if (send('admission', command, ...args)) {
+                const panel = document.querySelector('#admission');
+                panel.focus({ preventScroll: true });
+                panel.scrollIntoView({ block: 'nearest' });
+            }
+        },
+    });
+    return el('section', { class: 'panel admission', id: 'admission', tabindex: '-1' },
+        el('p', { class: 'eyebrow', text: vote.slot ? 'Slot ' + vote.slot + ' of ' + view.agenda.slots : 'Optional proposal' }),
+        el('h3', { text: 'A request from outside' }),
+        el('p', { class: 'line', text: vote.line }),
+        vote.held ? el('p', { class: 'lead', id: 'vote-result', text: vote.result }) : null,
+        vote.held ? el('details', { class: 'ballots' },
+            el('summary', { text: 'How everyone voted' }),
+            el('ul', { class: 'links' }, vote.ballots.map(b => el('li', { 'data-ballot': b.resident, text: b.line })))) : null,
+        open && !vote.held ? el('div', { class: 'choices' },
+            vote.slot ? action('call-vote', 'Call the vote', 'CallVote', vote.request)
+                      : action('table', 'Table the proposal', 'TableProposal', 'admission', vote.request),
+            !vote.slot && !promised ? action('pledge', 'Promise a vote by next year', 'MakePromise', vote.sponsor, 'call-vote', vote.request) : null) : null,
+        refusalFor('admission'));
 }
 
 function ledgerPanel(view) {
