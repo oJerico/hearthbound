@@ -26,10 +26,10 @@ Every client uses the simulation only through what this page lists: commands tha
 | `SealDoors()` | Sealing | Fixes the allocations, records the Sealing as an event, stores a copy of the forecast and moves to Winter. A resident drafted for the apprentice place who would refuse it, as the forecast shows, does not take it, and the place stays empty. | A household has no heat level | 1, refusals in 2 |
 | `ResolveWinter()` | Winter | Runs the winter in one step, records every harm with its causes, records the memories and loyalty changes the winter leaves, settles the due promises that winter or the Sealing can fulfil, builds the agenda and moves to the Reckoning | Never | 1 |
 | `AnswerItem(item, answer)` | Reckoning | Grants, promises or refuses an agenda item that has a slot. An answer is final. A promise goes into the ledger at once. A grant is a commitment the next Sealing is held to. | The item is unknown, has no slot or is already answered, the answer is not one of the three, or the grant cannot be met next winter together with what is already granted | 2 |
-| `TableProposal(kind, target)` | Reckoning | Puts the Keeper's own proposal on the agenda | No slot is free | 3 |
-| `MakePromise(to, kind, target)` | Reckoning | Makes a promise outside an agenda answer, such as matching a challenger's offer | The promise is not the Keeper's to make: a person's consent, or the result of a vote | 3 |
-| `CallVote(request)` | Reckoning | Puts an admission request to the residents and records every vote with its reasons | The request is not open | 3 |
-| `CloseReckoning()` | Reckoning | Settles the due promises that only a Reckoning action can fulfil, then applies loyalty changes, holds any leadership challenge, applies a succession and moves to Turn of year | An agenda item with a slot is unanswered | 2, challenge and succession in 4 |
+| `TableProposal(kind, target)` | Reckoning | Puts the Keeper's own proposal on the agenda | The proposal is invalid, already tabled or has no free slot | 3 |
+| `MakePromise(to, kind, target)` | Reckoning | Promises the sponsor a hearing on an admission request | Wrong sponsor, kind or request, already pledged or tabled, or a promise of a result | 3 |
+| `CallVote(request)` | Reckoning | Puts an admission request to the residents and records every vote with its reasons | The request is wrong, has not been tabled or already went to a vote | 3 |
+| `CloseReckoning()` | Reckoning | Settles the due promises that only a Reckoning action can fulfil, then applies loyalty changes, holds any leadership challenge, applies a succession and moves to Turn of year | An agenda item with a slot is unanswered or a tabled vote is pending | 2, challenge and succession in 4 |
 | `AdvanceYear()` | Turn of year | Opens the next year at the Sealing with everything carried over | The scenario ends after this year | 5 |
 
 Every command is also rejected in the wrong phase, and when it names a household, a resident or a heat level that does not exist.
@@ -148,7 +148,7 @@ Step 0 has three slots. When there is a grievance, the first is reserved for the
 An answer is one of `grant`, `promise` and `refuse`, and it is final. Nothing an answer does to loyalty happens until `CloseReckoning`.
 
 - **Grant.** The demand is met: the next Sealing is held to it. A grant is rejected as `grant-impossible` when next winter's heat budget or warm places could not meet it together with everything already granted at this Reckoning. Next winter is taken to have this winter's budget. When the Reckoning closes, every memory of the harms behind the demand is marked made right, and the speaker and each backer gain 2 points, from the source `demand-granted`.
-- **Promise.** A promise record goes into the ledger. See Promise.
+- **Promise.** A promise record goes into the ledger. When existing grants prevent fulfillment, the card warns before the choice and the answer explains the conflict. A later grant also updates the warning. A heat request identifies the Keeper’s own household when applicable.
 - **Refuse.** When the Reckoning closes, the speaker and each backer lose 4 points, from the source `demand-refused`.
 
 Each of these changes cites the demand's lead event and names the item. The numbers live in `sim/Rules.cs` and are a first tuning.
@@ -157,9 +157,9 @@ Each of these changes cites the demand's lead event and names the item. The numb
 
 In B and E the starting state defines one outside request, its sponsor, directed ties and eligible voters. During the Reckoning `VoteResult` shows that request and after closing it retains the outcome. Otherwise it is null. The Keeper can ignore the request. No slot is used until `TableProposal("admission", request)` takes the next vacant slot. The motion has a separate agenda ID and appears in `VoteResult`, outside the list of demands answered by the Keeper. A duplicate proposal or full agenda is refused. Closing waits for `CallVote(request)` once tabled. Only one ballot per listed voter, including the Keeper. Arrival falls after the second year.
 
-Before tabling, `MakePromise(sponsor, "call-vote", request)` may pledge a hearing by next year's Reckoning once. No result can be promised. It binds the office, names the sponsor as beneficiary and has the usual witnesses. Part 5 judges this deadline. The sponsor may still receive a hearing immediately.
+Before tabling, `MakePromise(sponsor, "call-vote", request)` may pledge a hearing by next year's Reckoning once. No result can be promised. It binds the office, names the sponsor as beneficiary and has the usual witnesses. A vote held in the same meeting marks the promise kept at close, regardless of outcome. The ledger retains the original deadline and records the year settled. Without a vote the promise remains open for Part 5.
 
-For admission the first tuning uses whole points. Loyalty and trust toward the sponsor each contribute their distance from 50 divided by ten, rounded toward zero. The Keeper has neutral loyalty and sponsoring contributes +2 instead of self-trust. Cold quarters cost 3 and a strong competing wish costs 2. Fairness, Merit and Freedom add 2 each for the family's chance to join and work. Safety and Tradition subtract 2 each for the cost of taking on a household. Other values add nothing. Each ballot records all five contributions at the vote. Positive totals mean yes. Only a strict majority carries the motion. A proposal ends a quiet meeting streak. There is no leadership election in this test.
+For admission the first tuning uses whole points. Loyalty and trust toward the sponsor each contribute their distance from 50 divided by ten, rounded toward zero. The Keeper has neutral loyalty and sponsoring contributes +2 instead of self-trust. Cold quarters cost 3 and a strong competing wish costs 2. Fairness, Merit and Freedom add 2 each for the family's chance to join and work. Safety and Tradition subtract 2 each for the cost of taking on a household. Other values add nothing. Each ballot records all five contributions at the vote. Positive totals mean yes. Zero and negative totals mean no. Only a strict majority carries the motion. A proposal or a hearing pledge ends a quiet meeting streak. There is no leadership election in this test.
 
 
 Each voter's record holds the choice and its reasons with amounts: loyalty from memories, current conditions against expectation, and how far each side's promises serve the voter's ambition and values at that side's credibility. A tied leadership vote leaves the Keeper in office, and a tied admission vote fails. The scenario data says which residents can vote. The Keeper and a challenger each vote for themselves in a leadership vote, and the Keeper votes like any other resident on an admission.
@@ -190,7 +190,8 @@ Each entry has a kind, the year, the event and the agenda item behind it where t
 - `apprentice`: who trained at the Furnace, that nobody did, or who was given the place and refused it. It names the apprentice or the refuser, and the Furnace engineer.
 - `harm`: one for each harm, in the order they were recorded, with whether it could have been prevented. It names the resident it befell. A winter without harm has one `quiet-winter` entry instead.
 - `demand`: one for each demand brought to the Reckoning, in ID order, with the Keeper's answer, or that it found no slot and went unanswered. It names the speaker, the backers and the Keeper.
-- `quiet-reckoning`: when nobody brought a demand, with the number of years in a row without one.
+- `hearing` records a pledged vote even when the Keeper never tables the request. A separate `admission` entry records the result if the vote takes place.
+- `quiet-reckoning` counts consecutive meetings without demands, hearing pledges or votes.
 
 Each Sealing keeps who was Keeper and Furnace engineer, every household's heat, who held the apprentice place and who refused it, so that a year's entries still say what was true in a later year.
 

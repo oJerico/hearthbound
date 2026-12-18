@@ -512,7 +512,7 @@ function ledgerPanel(view) {
             el('p', { class: 'fact' }, el('span', { class: 'key', text: 'Witnessed by' }), promise.witnesses.map(id => view.person(id).name).join(', ')),
             el('p', { class: 'tags' },
                 el('em', { class: 'tag', text: promise.stateName }),
-                el('em', { class: 'tag', text: 'Due in year ' + promise.yearDue }),
+                el('em', { class: 'tag', text: promise.yearSettled ? 'Settled in year ' + promise.yearSettled : 'Due in year ' + promise.yearDue }),
                 el('em', { class: 'tag', text: promise.bindsName }))))) : null);
 }
 

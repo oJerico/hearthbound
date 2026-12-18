@@ -174,4 +174,43 @@ public static class AmbitionTests
         }
         Check.That(mixed > 0 && overflow > 0 && replaced > 0, $"mixed {mixed}, overflow {overflow}, replaced {replaced}");
     }
+
+    public static void ConflictingPromisesStayLegalAndVisibleInEitherOrder()
+    {
+        foreach (bool grantFirst in new[] { true, false })
+        {
+            var sim = Play.Start(1, Good);
+            Play.Winter(sim, Adequate, "r6");
+            var items = sim.Agenda().Items;
+            Check.That(items[0].Line.Contains("Keeper’s own household") && !items[1].Line.Contains("Keeper’s own household"), "own household identified");
+            if (grantFirst)
+            {
+                Play.Accepted(sim.AnswerItem(items[0].Id, "grant"), "grant");
+                Check.That(sim.Agenda().Items[1].Line.Contains("already granted"), "warn before the choice");
+            }
+            Play.Accepted(sim.AnswerItem(items[1].Id, "promise"), "allow a risky promise");
+            if (!grantFirst)
+            {
+                Check.That(!sim.Agenda().Items[1].AnswerLine.Contains("already granted"), "no false warning");
+                Play.Accepted(sim.AnswerItem(items[0].Id, "grant"), "later grant");
+            }
+            Check.That(sim.Agenda().Items[1].AnswerLine.Contains("already granted"), "show the conflict");
+            Play.Accepted(sim.CloseReckoning(), "close");
+            Check.Same("open", sim.Ledger().Promises.Single().State, "not judged early");
+            Check.That(Simulation.Replay(sim.RunRecord()).Matches, "both orders replay");
+        }
+    }
+
+    public static void AnUnvoicedDraftDoesNotReserveAPlaceOnTheAgenda()
+    {
+        // Synthetic cross-household link isolates a dropped draft. Regular heat harms concern the victim’s own home.
+        var scenario = GameData.BuiltIn.Scenario(Good)!;
+        var state = new State(scenario with { Residents = scenario.Residents.Select(r =>
+            r.Household == "h3" ? r with { Age = 10 } : r).ToList() }, 1);
+        var harm = new HarmFact("e90", "r8", "frostbite", 6, 10, 9,
+            new[] { new CauseFact(Winter.InsufficientHeat, 10) },
+            new[] { new LinkFact(Winter.HeatLevelLink, "h1", "adequate") }, Winter.Avoidable, Array.Empty<WarningFact>());
+        Reckoning.BuildAgenda(state, new[] { harm });
+        Check.That(state.Agenda.Single() is { Speaker: "r2", Kind: "ambition" }, "only a spoken demand preempts a wish");
+    }
 }

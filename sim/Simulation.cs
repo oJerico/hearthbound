@@ -196,6 +196,13 @@ public sealed class Simulation
         int waiting = Reckoning.Seated(run).Count(item => item.Answer == "");
         if (waiting > 0) return Reject("items-unanswered", ("waiting", Digits.Of(waiting)));
         if (run.Motion is { Ballots.Count: 0 }) return Reject("vote-pending");
+        // The office promised a hearing. Either result fulfils it, even before the deadline.
+        if (run.Motion is { Ballots.Count: > 0 } held && held.Year == run.Year)
+        {
+            int at = run.Promises.FindIndex(p => p.Kind == Admissions.Hearing && p.State == Reckoning.Open);
+            if (at >= 0)
+                run.Promises[at] = run.Promises[at] with { State = Reckoning.Kept, YearSettled = run.Year };
+        }
         Reckoning.Close(run);
         return Finish(Phase.Reckoning, Phase.TurnOfYear, "CloseReckoning");
     }

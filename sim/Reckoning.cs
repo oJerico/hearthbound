@@ -34,7 +34,7 @@ internal static class Reckoning
     public const string Refuse = "refuse";
     public static readonly IReadOnlyList<string> Answers = new[] { Grant, Promise, Refuse };
 
-    public const string Open = "open";
+    public const string Open = "open", Kept = "kept";
     public const string Office = "office";
 
     /// <summary>What stands in the way of a grant of heat: too little heat, or too few warm places.</summary>
@@ -104,22 +104,22 @@ internal static class Reckoning
         // New requests follow grievances, in resident ID order, and carry their own events for the Chronicle.
         foreach (ResidentState speaker in state.Residents)
         {
-            if (speaker.Ambition is not { Strength: "strong" } || !CanSpeak(state, speaker)) continue;
+            if (speaker.Ambition is not { Strength: Rules.Strong } || !CanSpeak(state, speaker)) continue;
             string home = speaker.Household;
-            if (drafts.Exists(other => other.Demand == HeatDemand && other.Household == home)) continue;
+            if (items.Exists(other => other.Item.Demand == HeatDemand && other.Item.Household == home)) continue;
             if (HeatProblem(state, new[] { (home, Heat.Warm) }) is not null) continue;
             var draft = new Draft(HeatDemand, home, Heat.Warm);
-            drafts.Add(draft);
             items.Add((new AgendaItemFact(
-                "a" + Digits.Of(state.NextItem++), state.Year, Ambition, HeatDemand, home, Heat.Warm, state.Year + 1, "place",
+                "a" + Digits.Of(state.NextItem++), state.Year, Ambition, HeatDemand, home, Heat.Warm, state.Year + 1, Rules.Place,
                 speaker.Id, Array.Empty<BackerFact>(), Array.Empty<string>(), "e" + Digits.Of(state.NextEvent++), 0,
                 0, NoSlotLeft, 0, "", ""), draft));
         }
 
+        var brought = items.Select(pair => pair.Draft).ToList();
         for (int at = 0; at < items.Count; at++)
         {
             (AgendaItemFact item, Draft draft) = items[at];
-            items[at] = (item with { Backers = Backers(state, item, draft, drafts) }, draft);
+            items[at] = (item with { Backers = Backers(state, item, draft, brought) }, draft);
         }
 
         // The first slot is kept for the most severe grievance, whatever its backing. Of equals, the lower ID.

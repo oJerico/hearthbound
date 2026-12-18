@@ -32,6 +32,10 @@ public static class AdmissionTests
         Check.Same(12, p.YearDue, "by next meeting");
         Check.That(p.Line.Contains("Voss") && p.Kind == "call-vote" && p.Binds == "office", "testable hearing");
         Play.Accepted(sim.CloseReckoning(), "a future promise does not require a vote now");
+        var entries = sim.Chronicle().Years.Single().Entries;
+        Check.That(entries.Single(e => e.Kind == "hearing").Line.Contains("Voss") &&
+            !entries.Any(e => e.Kind == "quiet-reckoning"), "record pledge even without a vote");
+        Check.Same("open", sim.Ledger().Promises.Single().State, "no hearing yet");
         Check.That(Simulation.Replay(sim.RunRecord().ToText()).Matches, "promise alone replays");
     }
 
@@ -111,5 +115,28 @@ public static class AdmissionTests
         Check.Same(6, doc.RootElement.GetProperty("ballots").GetArrayLength(), "every vote delivered");
         using var dials = JsonDocument.Parse(bridge.Dials("r2"));
         Check.Same(7, dials.RootElement.GetArrayLength(), "directed relationships");
+    }
+
+    public static void EarlyHearingIsKeptAtCloseRegardlessOfResult()
+    {
+        foreach (bool pass in new[] { false, true })
+        {
+            var sim = Play.Start(1, "peaceful-year");
+            Play.Winter(sim, pass ? "adequate,adequate,warm" : "adequate,adequate,adequate", "r6");
+            Play.Accepted(sim.MakePromise("r6", "call-vote", "q1"), "pledge");
+            Play.Accepted(sim.TableProposal("admission", "q1"), "table");
+            Unchanged(sim, sim.CloseReckoning, "vote-pending");
+            Play.Accepted(sim.CallVote("q1"), "vote");
+            var vote = sim.VoteResult()!;
+            Check.Same(pass, vote.Passed, "outcome");
+            if (!pass) Check.That(vote.Ballots.Any(b => b.Total == 0 && !b.Yes && b.Line.Contains("zero counts as no")), "zero explained");
+            Check.Same("open", sim.Ledger().Promises.Single().State, "settle at close");
+            Play.Accepted(sim.CloseReckoning(), "close");
+            var p = sim.Ledger().Promises.Single();
+            Check.That(p.State == "kept" && p.YearSettled == 11 && p.YearDue == 12, "kept early with original deadline");
+            Check.That(sim.Ledger().Line.Contains("Still open: 0") && !p.Line.Contains("year 12"), "no stale deadline");
+            Check.That(sim.Chronicle().Years.Single().Entries.Count(e => e.Kind == "hearing") == 1, "one pledge");
+            Check.That(Simulation.Replay(sim.RunRecord()).Matches, "settlement replays");
+        }
     }
 }

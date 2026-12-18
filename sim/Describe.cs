@@ -164,7 +164,7 @@ internal static class Describe
         if (speaker.Ambition is not PlaceAmbition wish) return null;
         ResidentState person = state.Resident(wish.For)!;
         string key = "ambition.place." + (speaker.Id == person.Id ? "self." : "other.") + wish.Strength;
-        return new AmbitionReadout("place", wish.For, wish.Strength, text.Line(key,
+        return new AmbitionReadout(Rules.Place, wish.For, wish.Strength, text.Line(key,
             ("speaker", speaker.Name), ("name", person.Name), ("age", Digits.Of(person.Age))));
     }
 
@@ -231,6 +231,8 @@ internal static class Describe
                         ("speaker", speaker), ("household", household), ("kept", text.Fill("level.kept." + given)),
                         ("victims", victims), ("wanted", wanted), ("due", due));
             }
+            if (item.Household == state.Resident(state.Keeper)!.Household)
+                line += " " + text.Fill("agenda.own");
             demandLine = text.Line("agenda.demand.heat", ("household", household), ("wanted", wanted), ("due", due));
             answerLine = item.Answer == Reckoning.Grant
                 ? text.Line("agenda.answer.grant.heat", ("household", household), ("wanted", wanted), ("due", due))
@@ -246,6 +248,15 @@ internal static class Describe
         }
         if (item.Answer == Reckoning.Promise) answerLine = text.Line("agenda.answer.promise", ("promise", item.Promise), ("due", due));
         if (item.Answer == Reckoning.Refuse) answerLine = text.Line("agenda.answer.refuse");
+
+        if (item.Slot > 0 && item.Answer is "" or Reckoning.Promise &&
+            Reckoning.GrantProblem(state, item) is { } conflict)
+        {
+            string warning = text.Line(conflict.Kind == Reckoning.WarmPlaces
+                ? "agenda.conflict.warm" : "agenda.conflict.heat", ("due", due));
+            if (item.Answer == Reckoning.Promise) answerLine += " " + warning;
+            else line += " " + warning;
+        }
 
         var backers = new List<BackerReadout>(item.Backers.Count);
         foreach (BackerFact backer in item.Backers)
@@ -297,7 +308,7 @@ internal static class Describe
         int open = state.Promises.Count(promise => promise.State == Reckoning.Open);
         string line = promises.Count == 0 ? text.Line("ledger.empty")
             : text.Line("ledger.summary", ("promises", Digits.Of(promises.Count)), ("open", Digits.Of(open)));
-        // Judging a promise kept or broken arrives with the second year, in Part 5. Until then none comes due.
+        // An early hearing is settled but is not due this year.
         return new LedgerReadout(line, text.Line("ledger.due.none"), promises, Array.Empty<PromiseReadout>(), Array.Empty<PromiseReadout>());
     }
 
@@ -310,6 +321,8 @@ internal static class Describe
             ? text.Line("promise.heat", ("maker", maker), ("household", HouseholdName(text, state.Household(promise.Household)!)),
                 ("wanted", text.Fill("level.asked." + Names.Of(promise.Level))), ("made", Digits.Of(promise.YearMade)), ("due", Digits.Of(promise.YearDue)))
             : text.Line("promise.apprentice-place", ("maker", maker), ("made", Digits.Of(promise.YearMade)), ("due", Digits.Of(promise.YearDue)));
+        if (promise.Kind == Admissions.Hearing && promise.State == Reckoning.Kept)
+            line = text.Line("promise.heard", ("family", state.Scenario.Request!.Family), ("year", Digits.Of(promise.YearSettled)));
         return new PromiseReadout(
             promise.Id, promise.Maker, promise.Binds, text.Fill("promise.binds." + promise.Binds), promise.Beneficiaries.ToList(),
             promise.Kind, promise.Household, Names.Of(promise.Level), promise.YearMade, promise.YearDue, promise.Witnesses.ToList(),

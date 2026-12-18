@@ -25,7 +25,7 @@ internal static class Admissions
     public static DialReadout Dials(State state, string from, string to)
     {
         TieData? pair = state.Scenario.Request?.Ties.FirstOrDefault(t => t.From == from && t.To == to);
-        return new DialReadout(to, pair?.Affection ?? 50, pair?.Trust ?? 50, pair?.Respect ?? 50);
+        return new DialReadout(to, pair?.Affection ?? Rules.NeutralDial, pair?.Trust ?? Rules.NeutralDial, pair?.Respect ?? Rules.NeutralDial);
     }
 
     public static IReadOnlyList<Ballot> Vote(State state, RequestData request)
@@ -34,16 +34,16 @@ internal static class Admissions
         foreach (ResidentState person in state.Residents)
         {
             if (!request.Voters.Contains(person.Id)) continue;
-            int loyalty = ((Bonds.Loyalty(state, person) ?? 50) - 50) / 10;
-            int trust = person.Id == request.Sponsor ? 2 : (Dials(state, person.Id, request.Sponsor).Trust - 50) / 10;
-            int heat = state.HomeOf(person).Fixed == Heat.Cold ? -3 : 0;
+            int loyalty = ((Bonds.Loyalty(state, person) ?? Rules.NeutralDial) - Rules.NeutralDial) / Rules.VoteStep;
+            int trust = person.Id == request.Sponsor ? Rules.SponsorSupport : (Dials(state, person.Id, request.Sponsor).Trust - Rules.NeutralDial) / Rules.VoteStep;
+            int heat = state.HomeOf(person).Fixed == Heat.Cold ? Rules.ColdVote : 0;
             int values = person.Values.Sum(value => value switch
             {
-                "fairness" or "merit" or "freedom" => 2,
-                "safety" or "tradition" => -2,
+                "fairness" or "merit" or "freedom" => Rules.WelcomingValue,
+                "safety" or "tradition" => Rules.CautiousValue,
                 _ => 0
             });
-            int ambition = person.Ambition is { Strength: "strong" } ? -2 : 0;
+            int ambition = person.Ambition is { Strength: Rules.Strong } ? Rules.CompetingWish : 0;
             votes.Add(new Ballot(person.Id, loyalty, trust, heat, values, ambition));
         }
         return votes;
@@ -60,6 +60,7 @@ internal static class Admissions
                 ("sponsor", state.Resident(request.Sponsor)!.Name), ("choice", text.Fill(vote.Total > 0 ? "vote.yes" : "vote.no")),
                 ("loyalty", Signed(vote.Loyalty)), ("trust", Signed(vote.Trust)), ("heat", Signed(vote.Heat)),
                 ("values", Signed(vote.Values)), ("ambition", Signed(vote.Ambition)), ("total", Signed(vote.Total)));
+            if (vote.Total == 0) line += " " + text.Fill("vote.zero");
             lines.Add(new BallotReadout(vote.Resident, vote.Loyalty, vote.Trust, vote.Heat, vote.Values,
                 vote.Ambition, vote.Total, vote.Total > 0, line));
         }

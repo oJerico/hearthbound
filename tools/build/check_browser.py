@@ -20,7 +20,7 @@ seed = next(words[1] for words in lines if words[0] == "seed")
 commands = [words[1:] for words in lines if words[0] == "command"]
 AVOIDABILITY = {"unavoidable", "forced", "shifted", "avoidable"}
 COMPLIANCE = {"gladly", "grudgingly", "refuses"}
-ENTRIES = {"sealing", "apprentice", "harm", "quiet-winter", "demand", "quiet-reckoning", "admission"}
+ENTRIES = {"sealing", "apprentice", "harm", "quiet-winter", "demand", "quiet-reckoning", "admission", "hearing"}
 
 
 def fits(page, where):
@@ -158,10 +158,13 @@ def play_new_winters(page, width):
             if os.getenv("SCREENSHOTS"):
                 page.locator(".items").screenshot(path=f"build/browser-{width}-rivals.png")
             cards.first.locator('[data-answer="grant"]').click()
+            expect(cards.first).to_contain_text("Keeper’s own household")
+            expect(cards.last).to_contain_text("already granted")
             cards.last.locator('[data-answer="grant"]').click()
             expect(cards.last.locator('[role="alert"]')).to_be_visible()
             cards.last.locator('[data-answer="promise"]').click()
             expect(page.locator("[data-promise]")).to_have_count(1)
+            expect(cards.last.locator("[data-answer-line]")).to_contain_text("already granted")
         else:
             expect(page.locator("[data-item-card]")).to_have_count(0)
             if case in ("vote", "majority"):
@@ -179,6 +182,12 @@ def play_new_winters(page, width):
         fits(page, case)
         page.locator("#close").click()
         assert read_report(page, "turn-of-year") == 0
+        if case in ("vote", "majority"):
+            expect(page.locator("[data-promise]")).to_contain_text("Settled in year 11")
+            expect(page.locator("#ledger-line")).to_contain_text("Still open: 0")
+            expect(page.locator('[data-entry="hearing"]')).to_have_count(1)
+            if os.getenv("SCREENSHOTS"):
+                page.locator("#ledger").screenshot(path=f"build/browser-{width}-kept.png")
         fits(page, "after " + case)
         kind = {"good-winter": "demand", "peaceful-year": "quiet-reckoning", "vote": "admission", "majority": "admission"}[case]
         expect(page.locator(f'[data-entry="{kind}"]')).to_have_count(2 if case == "good-winter" else 1)

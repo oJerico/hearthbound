@@ -244,9 +244,9 @@ internal sealed class GameData
             PlaceAmbition? ambition = null;
             if (one.TryGetProperty("ambition", out JsonElement wish))
             {
-                if (Words(file, wish, "kind") != "place") throw Wrong(file, $"resident {id}: only a place ambition is supported");
+                if (Words(file, wish, "kind") != Rules.Place) throw Wrong(file, $"resident {id}: only a place ambition is supported");
                 string strength = Words(file, wish, "strength");
-                if (strength is not ("strong" or "weak")) throw Wrong(file, $"resident {id}: ambition strength must be strong or weak");
+                if (strength is not (Rules.Strong or Rules.Weak)) throw Wrong(file, $"resident {id}: ambition strength must be strong or weak");
                 ambition = new PlaceAmbition(Words(file, wish, "for"), strength);
             }
             residents.Add(new ResidentData(id, number, Words(file, one, "name"), age, home, traits, values, loyalty, ambition));
