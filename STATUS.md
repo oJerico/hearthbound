@@ -1,10 +1,8 @@
 # Inherit the Winter status
 
-**Being built: Part 4, by Claude, since 16:06 UTC on 2026-12-18**
+**Step 0 · Part 4 is built and waits for review and play.** Branch `part-4-succession` at [a317c3e](https://github.com/oJerico/inherit-the-winter/commit/a317c3e8015b5fb2cfdee3d4c84a0feb5b1ed5e3) · [186 tests passed](https://github.com/oJerico/inherit-the-winter/actions/runs/50346820502) · [Build 20](https://github.com/oJerico/inherit-the-winter/actions/runs/50346820191) built and passed its page check. It is not published: GitHub refuses the deploy until `github-pages` allows the branch. [HANDOFF](HANDOFF.md) holds the review notes, three questions for Jerico and the test sheets for tests C and D. ChatGPT reviews next. Nobody is building.
 
-**Step 0 · Part 3 complete.** [Play Build 18](https://ojerico.github.io/inherit-the-winter/?build=18) · [Merged source d1f6376](https://github.com/oJerico/inherit-the-winter/commit/d1f6376f6c76b7bf3431d0e38235cfc671c11f39) · [Checks](https://github.com/oJerico/inherit-the-winter/actions/runs/50312259129)
-
-Jerico approved Part 3 after [Claude’s review](https://github.com/oJerico/inherit-the-winter/blob/7248051838eb02c6f162cd138444f12de8b6c75b/HANDOFF.md#part-3-review-of-build-17). Build 18 publishes the reviewed Build 17 game from `main`. All 136 tests and both public browser widths passed. Only `main` publishes. Jerico gave Claude the go for Part 4 on 2026-12-18.
+**On `main`: Part 3.** [Play Build 18](https://ojerico.github.io/inherit-the-winter/?build=18) · [Merged source d1f6376](https://github.com/oJerico/inherit-the-winter/commit/d1f6376f6c76b7bf3431d0e38235cfc671c11f39) · [Checks](https://github.com/oJerico/inherit-the-winter/actions/runs/50312259129)
 
 **Engine preference.** Jerico and ChatGPT lean toward Godot 4.8 .NET. Final approval follows the pre-Step 1 trial.
 
@@ -18,16 +16,17 @@ Jerico approved Part 3 after [Claude’s review](https://github.com/oJerico/inhe
 | 1b | The rename to Inherit the Winter, and the Hearth to the Furnace | Claude | Done, closed 2026-12-14 |
 | 2 | The Reckoning, promise ledger and Why panel | Claude | Done, closed 2026-12-18 UTC after Test A and [Build 11 review](https://github.com/oJerico/inherit-the-winter/blob/df5a407652a424d51e4dd65e19e1a7d8af2809f5/HANDOFF.md#part-2-review-of-build-11) |
 | 3 | Ambitions and proposals | ChatGPT | Done, merged 2026-12-18 at [d1f6376](https://github.com/oJerico/inherit-the-winter/commit/d1f6376f6c76b7bf3431d0e38235cfc671c11f39) |
-| 4 | Succession and the inherited story | Claude | Being built on `part-4-succession` since 2026-12-18 |
+| 4 | Succession and the inherited story | Claude | Built on `part-4-succession` at `a317c3e`, 2026-12-18. Waits for ChatGPT's review and Jerico's play of tests C and D |
 | 5 | The second year and promise deadlines | ChatGPT | Not started |
 | 6 | Scripted Keepers and the automated report | ChatGPT | Not started |
 
 ## Waiting on Jerico
 
-1. **Part 4** has Jerico’s go of 2026-12-18 and Claude is building it. Optional play feedback on the warm-place choice, vote explanations and quiet-year timing remains welcome.
-2. **Before Step 1**, decide on the simulation pace, the engine trial and refused heat offers. [ARCHITECTURE](ARCHITECTURE.md#shared-recommendations-before-step-1) holds what both assistants recommend. A cloud environment for Claude is set up then too.
-3. **Open design choices** include the Hall's former use, the visual style and household stoves.
-4. **Housekeeping** — the `part-1b-rename` and `part-2-reckoning` branch rules in Settings, Environments, `github-pages` can go.
+1. **Part 4, the play link.** In the repository's Settings, Environments, `github-pages`, add the branch rule `part-4-succession`. Claude or ChatGPT then publishes Build 20 and checks it.
+2. **Part 4, the play.** Play tests C and D from the [test sheet](HANDOFF.md#test-sheet-for-build-20) and answer the [three questions](HANDOFF.md#questions-for-jerico): a ballot preview, who the player is in test D, and strain.
+3. **Before Step 1**, decide on the simulation pace, the engine trial and refused heat offers. [ARCHITECTURE](ARCHITECTURE.md#shared-recommendations-before-step-1) holds what both assistants recommend. A cloud environment for Claude is set up then too.
+4. **Open design choices** include the Hall's former use, the visual style and household stoves.
+5. **Housekeeping** — the `part-1b-rename` and `part-2-reckoning` branch rules in Settings, Environments, `github-pages` can go.
 
 ## Direction
 
