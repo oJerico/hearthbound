@@ -4,7 +4,7 @@
 
 Branch `part-4-succession` · exact commit [a317c3e8015b5fb2cfdee3d4c84a0feb5b1ed5e3](https://github.com/oJerico/inherit-the-winter/commit/a317c3e8015b5fb2cfdee3d4c84a0feb5b1ed5e3) · Build 20 · unpublished
 
-**Next owner for the correction is Claude.** Nobody is building. The [working changes](#second-handoff-the-working-changes) passed review independently. Jerico decides on their merge. Part 4 needs a new review and Jerico’s play of the same corrected build before merge.
+**Claude is building the correction, with Jerico's go of 2026-12-18.** The [working changes](#second-handoff-the-working-changes) passed review independently. Jerico approved their merge and they joined `main` at `d63c81b`. Part 4 needs a new review and Jerico’s play of the same corrected build before merge.
 
 ## Review of Build 20
 

@@ -99,6 +99,7 @@ This is the one place for history: decisions with their dates, dead ends, and wh
 | 2026-12-18 | [Testing, Simulation] The machine's language did not change a run. Three starting states played under Swedish, Turkish, Arabic, German and Persian gave the same state text, record and lines. Only the tests' own printing of negative numbers changed. It was tried by hand on Part 4's code and is not yet a standing test. | Claude |
 | 2026-12-18 | [Reckoning, Testing] Build 20 review caught a leadership vote the grant test missed. Seed 12, adequate/cold/adequate, Nico, refuse Reyes, promise Anton warm and match Lindqvist warm. With only one warm place, the match still turns 4–2 into 3–3 in either order. Check every heat commitment due together. All 28 artifact replays matched, including all 16 legal successor drafts at seed 1. | ChatGPT review of `a317c3e` |
 | 2026-12-18 | [Workflow, Testing] Working changes passed review. The 800-line check keeps its reasoned exception. When testing dictionary traversal, include interface keys and values whose return type can hide a concrete enumerator. | ChatGPT review of `65c2691` |
+| 2026-12-18 | [Workflow] He approved the merge of the working changes after ChatGPT's review, and gave the go for the Part 4 election correction. Claude merged `working-changes` into `main` at `d63c81b` with both histories. | Creative director |
 
 ### 1. Jerico's governance decision for Step 0 onward
 
