@@ -227,3 +227,7 @@ footer { width: min(100% - 2 * max(16px, 4vw), 1120px); margin: 8px auto 0; padd
 .offers li { display: grid; gap: 6px; border-top: 1px solid var(--rule); padding-top: 10px }
 .offers .choice { min-height: 46px; max-width: 220px; font-weight: 650 }
 .challenge .ballots li[data-for="challenger"]::before { color: var(--cold) }
+.due { display: grid; gap: 10px; border-left: 4px solid var(--ember) }
+.due .outcome-kept { color: var(--good); font-weight: 550 }
+.due .outcome-broken { color: var(--bad); font-weight: 550 }
+.due .outcome-undecided { color: var(--muted) }

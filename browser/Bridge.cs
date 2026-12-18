@@ -358,6 +358,32 @@ public sealed class Bridge
             json.WriteEndObject();
         }
         json.WriteEndArray();
+        json.WriteString("promisesLine", forecast.PromisesLine);
+        json.WriteStartArray("promises");
+        foreach (PromiseForecast one in forecast.Promises)
+        {
+            json.WriteStartObject();
+            json.WriteString("promise", one.Promise);
+            json.WriteString("origin", one.Origin);
+            json.WriteString("household", one.Household);
+            json.WriteString("level", one.Level);
+            json.WriteString("given", one.Given);
+            json.WriteString("outcome", one.Outcome);
+            json.WriteString("promiseLine", one.PromiseLine);
+            json.WriteString("line", one.Line);
+            json.WriteString("stakeLine", one.StakeLine);
+            json.WriteStartArray("effects");
+            foreach (PromiseEffect effect in one.Effects)
+            {
+                json.WriteStartObject();
+                json.WriteString("resident", effect.Resident);
+                json.WriteNumber("amount", effect.Amount);
+                json.WriteEndObject();
+            }
+            json.WriteEndArray();
+            json.WriteEndObject();
+        }
+        json.WriteEndArray();
         json.WriteEndObject();
     });
 

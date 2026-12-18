@@ -56,9 +56,30 @@ internal static class Describe
             ? text.Line("forecast.shortage.unavoidable",
                 ("households", Digits.Of(forecast.Households.Count)), ("need", Digits.Of(forecast.Need)), ("budget", Digits.Of(forecast.Budget)))
             : text.Line("forecast.shortage.none");
+        var promises = new List<PromiseForecast>();
+        foreach (Promises.Outlook one in forecast.Promises)
+        {
+            PromiseFact promise = state.Promises.Find(other => other.Id == one.Promise)!;
+            string household = HouseholdName(text, state.Household(promise.Household)!);
+            string line = one.Given is Heat given
+                ? text.Line("forecast.promise." + one.Outcome, ("household", household), ("level", text.Fill("level." + Names.Of(given))))
+                : text.Line("forecast.promise.undecided", ("household", household));
+            string stake = text.Line(promise.Origin == Sim.Leadership.ByMandate ? "forecast.promise.stake.mandate" : "forecast.promise.stake",
+                ("kept", Digits.Of(Rules.PromiseKeptPoints)), ("broken", Digits.Of(Sim.Promises.BrokenPoints(promise, true))),
+                ("witness", Digits.Of(Sim.Promises.BrokenPoints(promise, false))));
+            promises.Add(new PromiseForecast(promise.Id, promise.Origin, promise.Household, Names.Of(promise.Level), Names.Of(one.Given), one.Outcome,
+                Promise(state, text, promise).Line, line, stake,
+                one.Effects.Select(effect => new PromiseEffect(effect.Resident, effect.Amount)).ToList()));
+        }
+        int Settled(string outcome) => forecast.Promises.Count(one => one.Outcome == outcome);
+        string promisesLine = promises.Count == 0 ? ""
+            : Settled(Sim.Promises.Undecided) > 0 ? text.Line("forecast.promises.pending", ("due", Digits.Of(promises.Count)))
+            : text.Line("forecast.promises.summary", ("due", Digits.Of(promises.Count)),
+                ("kept", Digits.Of(Settled(Reckoning.Kept))), ("broken", Digits.Of(Settled(Reckoning.Broken))));
         return new ForecastReadout(
             stored, forecast.Complete, forecast.ShortageUnavoidable, shortageLine, households, Warnings(state, text, forecast.Warnings),
-            ComplianceLine(text, forecast), forecast.Compliance.Select(one => Complies(state, text, one)).ToList());
+            ComplianceLine(text, forecast), forecast.Compliance.Select(one => Complies(state, text, one)).ToList())
+            { PromisesLine = promisesLine, Promises = promises };
     }
 
     private static string ComplianceLine(Templates text, ForecastFact forecast)
@@ -80,6 +101,8 @@ internal static class Describe
         {
             Compliance.Loyal => text.Line("compliance.reason.loyal", ("name", name), ("outlook", Digits.Of(fact.Outlook))),
             Compliance.Standing => text.Line("compliance.reason.standing", ("name", name), ("loyalty", Digits.Of(fact.Loyalty)), ("outlook", Digits.Of(fact.Outlook))),
+            Sim.Promises.BrokenSource => text.Line("compliance.reason.promise-broken", ("promised", HouseholdName(text, state.Household(fact.Other)!)),
+                ("wanted", text.Fill("level.asked." + Names.Of(fact.OtherLevel))), ("outlook", Digits.Of(fact.Outlook))),
             Bonds.Expectation => text.Line("compliance.reason.expectation", ("household", household), ("level", level),
                 ("expected", text.Fill("level.expected." + Names.Of(fact.OtherLevel))), ("outlook", Digits.Of(fact.Outlook))),
             _ => text.Line("compliance.reason." + fact.Reason, ("household", household), ("level", level),
@@ -314,8 +337,14 @@ internal static class Describe
         int open = state.Promises.Count(promise => promise.State == Reckoning.Open);
         string line = promises.Count == 0 ? text.Line("ledger.empty")
             : text.Line("ledger.summary", ("promises", Digits.Of(promises.Count)), ("open", Digits.Of(open)));
-        // An early hearing is settled but is not due this year.
-        return new LedgerReadout(line, text.Line("ledger.due.none"), promises, Array.Empty<PromiseReadout>(), Array.Empty<PromiseReadout>());
+        // What this winter's Sealing settles. An early hearing is settled but is not due this year.
+        List<PromiseFact> due = state.Promises.Where(promise => promise.Kind == Reckoning.HeatDemand && promise.YearDue == state.Year).ToList();
+        int still = due.Count(promise => promise.State == Reckoning.Open);
+        string dueLine = due.Count == 0 ? text.Line("ledger.due.none")
+            : still > 0 ? text.Line("ledger.due.pending", ("due", Digits.Of(due.Count)))
+            : text.Line("ledger.due.summary", ("due", Digits.Of(due.Count)),
+                ("kept", Digits.Of(due.Count(promise => promise.State == Reckoning.Kept))), ("broken", Digits.Of(due.Count(promise => promise.State == Reckoning.Broken))));
+        return new LedgerReadout(line, dueLine, promises, due.Select(promise => Promise(state, text, promise)).ToList(), Array.Empty<PromiseReadout>());
     }
 
     private static PromiseReadout Promise(State state, Templates text, PromiseFact promise)
@@ -336,6 +365,8 @@ internal static class Describe
         }
         // A promise that binds the office outlasts the Keeper who made it. The ledger says who answers for it now.
         if (promise.Bound != promise.Maker) line += " " + text.Line("promise.passed", ("bound", state.Resident(promise.Bound)!.Name));
+        if (promise.Kind == Reckoning.HeatDemand && promise.State != Reckoning.Open)
+            line += " " + text.Line("promise.settled." + promise.State, ("year", Digits.Of(promise.YearSettled)));
         return new PromiseReadout(
             promise.Id, promise.Maker, promise.Binds, text.Fill("promise.binds." + promise.Binds), promise.Beneficiaries.ToList(),
             promise.Kind, promise.Household, Names.Of(promise.Level), promise.YearMade, promise.YearDue, promise.Witnesses.ToList(),
@@ -474,6 +505,15 @@ internal static class Describe
                 ? text.Line("why." + answered.Kind + ".heat", ("year", Digits.Of(answered.Year)), ("speaker", speaker),
                     ("household", HouseholdName(text, state.Household(item.Household)!)), ("wanted", text.Fill("level.asked." + Names.Of(item.Level))))
                 : text.Line("why." + answered.Kind + ".apprentice-place", ("year", Digits.Of(answered.Year)), ("speaker", speaker));
+        }
+        if (share.Change is LoyaltyFact { Promise: not "" } judged)
+        {
+            // A promise the Keeper kept or broke when it came due.
+            PromiseFact promise = state.Promises.Find(one => one.Id == judged.Promise)!;
+            return text.Line("why." + judged.Source + (promise.Origin == Sim.Leadership.ByMandate ? ".mandate" : ""),
+                ("year", Digits.Of(judged.Year)), ("keeper", state.Resident(judged.Toward)!.Name),
+                ("household", HouseholdName(text, state.Household(promise.Household)!)),
+                ("wanted", text.Fill("level.asked." + Names.Of(promise.Level))), ("kept", text.Fill("level.kept." + Names.Of(judged.Level))));
         }
         if (share.Change is LoyaltyFact change)
         {

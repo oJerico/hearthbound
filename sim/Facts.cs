@@ -48,7 +48,7 @@ internal sealed record ComplianceFact(
 internal sealed record ForecastFact(
     bool Complete, bool ShortageUnavoidable, int Need, int Budget,
     IReadOnlyList<HouseholdForecastFact> Households, IReadOnlyList<WarningFact> Warnings,
-    IReadOnlyList<ComplianceFact> Compliance);
+    IReadOnlyList<ComplianceFact> Compliance, IReadOnlyList<Promises.Outlook> Promises);
 
 /// <summary>A decision of the player's that added to a harm.</summary>
 internal sealed record LinkFact(string Kind, string Household, string Level);

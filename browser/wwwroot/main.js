@@ -187,6 +187,7 @@ function sealing(view) {
     return [
         challengePanel(view, false),
         heatPanel(view),
+        duePanel(view),
         el('section', { class: 'households' }, view.households.map(household => householdCard(view, household, true))),
         el('section', { class: 'panel furnace' },
             el('h3', { text: 'The Furnace' }),
@@ -209,6 +210,23 @@ function sealing(view) {
                 if (send('seal', 'SealDoors')) window.scrollTo(0, 0);
             } })),
     ];
+}
+
+// The promises of heat this winter's Sealing settles: what the draft does to each, and what that is worth.
+function duePanel(view) {
+    const { forecast } = view;
+    if (!forecast.promises.length) return null;
+    const moved = effect => view.person(effect.resident).name + ' ' + (effect.amount < 0 ? '−' : '+') + Math.abs(effect.amount);
+    return el('section', { class: 'panel due', 'data-panel': 'due' },
+        el('h3', { text: 'Promises that come due' }),
+        el('p', { class: 'line', 'data-promises-line': '', text: forecast.promisesLine }),
+        el('ul', { class: 'promises' }, forecast.promises.map(promise => el('li', { 'data-due': promise.promise, 'data-outcome': promise.outcome },
+            el('p', { class: 'line verdict', text: promise.promiseLine }),
+            el('p', { class: 'line outcome-' + promise.outcome, 'data-due-line': promise.promise, text: promise.line }),
+            promise.effects.length
+                ? el('p', { class: 'fact' }, el('span', { class: 'key', text: 'Loyalty' }), promise.effects.map(moved).join(', '))
+                : null,
+            el('p', { class: 'hint', text: promise.stakeLine })))));
 }
 
 function heatPanel(view) {
@@ -295,6 +313,7 @@ function sealed(view) {
                 if (send('winter', 'ResolveWinter')) window.scrollTo(0, 0);
             } })),
         heatPanel(view),
+        duePanel(view),
         el('section', { class: 'households' }, view.households.map(household => householdCard(view, household, false))),
         furnaceFacts(view),
     ];
@@ -358,6 +377,10 @@ function yearEnd(view) {
         loyalty(view, changed ? 'Loyalty to the new Keeper' : 'Loyalty after the Reckoning'),
         el('section', { class: 'panel act' },
             el('p', { class: 'line', text: 'The Turn of the year, and the years after it, are not built yet. This run ends here.' }),
+            changed && run.scenario === 'election-challenge' ? el('div', { class: 'again' },
+                el('p', { class: 'line', text: 'The next winter can be played as the new Keeper. It opens on the same Hall one year on, with the two mandate promises due. It does not carry over what you chose this year.' }),
+                el('button', { class: 'primary', id: 'successor', 'data-key': 'successor', text: 'Play the next winter as ' + view.person(view.succession.newKeeper).name,
+                    onclick: () => begin('election-successor', String(run.seed)) })) : null,
             el('div', { class: 'again' },
                 el('button', { class: 'primary', id: 'again', 'data-key': 'again', text: 'Same winter, choose again', onclick: () => begin(run.scenario, String(run.seed)) }),
                 el('button', { class: 'choice', id: 'choose-winter', text: 'Choose a scenario', onclick: () => {
@@ -401,6 +424,7 @@ function whatWasSealed(view) {
     return [
         el('h3', { class: 'divider', text: 'What you sealed, and what the forecast said' }),
         heatPanel(view),
+        duePanel(view),
         el('section', { class: 'households' }, view.households.map(household => householdCard(view, household, false))),
         furnaceFacts(view),
     ];
@@ -580,6 +604,7 @@ function ledgerPanel(view) {
     return el('section', { class: 'panel ledger', id: 'ledger' },
         el('h3', { text: 'The promise ledger' }),
         el('p', { class: 'line', id: 'ledger-line', text: ledger.line }),
+        ledger.due.length ? el('p', { class: 'line', id: 'due-line', text: ledger.dueLine }) : null,
         ledger.promises.length ? el('ul', { class: 'promises' }, ledger.promises.map(promise => el('li', { 'data-promise': promise.id },
             el('p', { class: 'line verdict', text: promise.line }),
             el('p', { class: 'fact' }, el('span', { class: 'key', text: 'Made to' }), promise.beneficiaries.map(id => view.person(id).name).join(', ')),

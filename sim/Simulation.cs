@@ -115,6 +115,8 @@ public sealed class Simulation
         State run = state!;
         List<HarmFact> harms = Winter.Resolve(run);
         Bonds.AfterWinter(run, harms, data.Memories);
+        // The sealed doors also settle every promise of heat that named this winter.
+        Promises.Settle(run);
         Reckoning.BuildAgenda(run, harms);
         return Finish(Phase.Winter, Phase.Reckoning, "ResolveWinter");
     }

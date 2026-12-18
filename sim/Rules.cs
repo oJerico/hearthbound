@@ -90,6 +90,18 @@ internal static class Rules
     /// </summary>
     public const int ExpectationPoints = 2;
 
+    /// <summary>Loyalty a kept promise adds for each resident it was made to. A witness is not moved by a promise kept.</summary>
+    public const int PromiseKeptPoints = 2;
+
+    /// <summary>Loyalty a broken promise takes from each resident it was made to, and from each resident who heard it made.</summary>
+    public const int PromiseBrokenPoints = 8, PromiseBrokenWitnessPoints = 2;
+
+    /// <summary>
+    /// The same for a promise a Keeper won the office on. A mandate is the reason the Hall chose this Keeper, so
+    /// going against it costs more than breaking any other promise (docs/DESIGN.md section 7, test C).
+    /// </summary>
+    public const int MandateBrokenPoints = 12, MandateBrokenWitnessPoints = 4;
+
     /// <summary>Expectations stop rising here: nobody comes to expect a warm place.</summary>
     public const Heat MostExpected = Heat.Adequate;
 

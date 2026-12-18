@@ -94,7 +94,7 @@ internal static class Winter
 
         ScenarioData scenario = state.Scenario;
         int need = scenario.CostAdequate * state.Households.Count;
-        return new ForecastFact(complete, scenario.HeatBudget < need, need, scenario.HeatBudget, households, forEveryone, compliance);
+        return new ForecastFact(complete, scenario.HeatBudget < need, need, scenario.HeatBudget, households, forEveryone, compliance, Promises.ForDraft(state));
     }
 
     /// <summary>

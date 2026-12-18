@@ -85,7 +85,30 @@ public sealed record ComplianceReadout(
 public sealed record ForecastReadout(
     bool Stored, bool Complete, bool ShortageUnavoidable, string ShortageLine,
     IReadOnlyList<HouseholdForecast> Households, IReadOnlyList<WarningReadout> Warnings,
-    string ComplianceLine, IReadOnlyList<ComplianceReadout> Compliance);
+    string ComplianceLine, IReadOnlyList<ComplianceReadout> Compliance)
+{
+    /// <summary>How many promises come due this winter and what the draft does to them. Empty when none comes due.</summary>
+    public string PromisesLine { get; init; } = "";
+
+    /// <summary>Each promise of heat that this winter's Sealing settles, in ledger order.</summary>
+    public IReadOnlyList<PromiseForecast> Promises { get; init; } = Array.Empty<PromiseForecast>();
+}
+
+/// <summary>What settling a promise does to one resident's loyalty.</summary>
+public sealed record PromiseEffect(string Resident, int Amount);
+
+/// <summary>
+/// A promise of heat that this winter's Sealing settles, under the current draft. <see cref="Outcome"/> is
+/// <c>kept</c>, <c>broken</c> or <c>undecided</c> while <see cref="Household"/> has no heat level, and
+/// <see cref="Given"/> is the level drafted for it. <see cref="PromiseLine"/> is the promise as the ledger has it,
+/// <see cref="Line"/> says what the draft does to it, and <see cref="StakeLine"/> what keeping and breaking it
+/// are worth. <see cref="Effects"/> are the loyalty changes this draft would bring through this promise. A
+/// resident moved by several promises at once counts the heaviest kept and the heaviest broken, so the effects
+/// listed across all promises add up to what sealing the doors would do.
+/// </summary>
+public sealed record PromiseForecast(
+    string Promise, string Origin, string Household, string Level, string Given, string Outcome,
+    string PromiseLine, string Line, string StakeLine, IReadOnlyList<PromiseEffect> Effects);
 
 /// <summary>A decision of the player's that added to a harm: a household's heat level, or the empty apprentice place.</summary>
 public sealed record DecisionLink(string Kind, string Household, string Level, string Line);

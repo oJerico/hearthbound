@@ -259,6 +259,11 @@ internal sealed class State
                     + $" reason={one.Reason} household={one.Household} level={Names.Of(one.Level)} other={Dash(one.Other)}"
                     + $" other-level={Dash(Names.Of(one.OtherLevel))} wanted={Dash(Names.Of(one.Wanted))}");
             }
+            foreach (Promises.Outlook one in forecast.Promises)
+            {
+                Line($"foresees {one.Promise} outcome={one.Outcome} given={Dash(Names.Of(one.Given))}"
+                    + $" effects={Dash(string.Join(",", one.Effects.Select(effect => effect.Resident + ":" + Digits.Of(effect.Amount))))}");
+            }
         }
         Line($"winter resolved={(WinterResolved ? "yes" : "no")}");
         foreach (HarmFact harm in Harms)

@@ -19,7 +19,7 @@ internal static class Compliance
     public const string WinterWork = "winter-work";
     public const string ApprenticePlace = "apprentice-place";
 
-    // What weighs most with a resident. The middle three are the kinds of Bonds.SealingChanges.
+    // What weighs most with a resident. Between these two come the kinds of Bonds.SealingChanges and a broken promise.
     public const string Loyal = "loyal";
     public const string Standing = "standing";
 
@@ -35,6 +35,8 @@ internal static class Compliance
     {
         int outlook = Bonds.Loyalty(state, resident) ?? 0;
         foreach (Bonds.SealingChange change in Bonds.SealingChanges(state, state.HomeOf(resident), levels)) outlook += change.Amount;
+        // A promise that comes due this winter is judged by the same doors, so its judgement is part of the outlook.
+        foreach (Promises.Effect effect in Promises.EffectsOn(state, resident, levels)) outlook += effect.Amount;
         return Math.Clamp(outlook, Rules.LeastLoyalty, Rules.MostLoyalty);
     }
 
@@ -102,6 +104,16 @@ internal static class Compliance
                     reason = change.Kind;
                     other = change.Other;
                     otherLevel = change.OtherLevel;
+                }
+                // A broken promise is named only when it takes more than any comparison does.
+                foreach (Promises.Effect effect in Promises.EffectsOn(state, resident, levels))
+                {
+                    if (effect.Amount >= most) continue;
+                    PromiseFact promise = state.Promises.Find(one => one.Id == effect.Promise)!;
+                    most = effect.Amount;
+                    reason = Promises.BrokenSource;
+                    other = promise.Household;
+                    otherLevel = promise.Level;
                 }
             }
             answers.Add(new ComplianceFact(

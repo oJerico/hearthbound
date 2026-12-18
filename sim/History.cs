@@ -72,6 +72,16 @@ internal static class History
             Add(Apprentice, sealing.Event, "", text.Line("chronicle.apprentice.empty", ("engineer", engineer)), sealing.Engineer);
         }
 
+        // The promises of heat this Sealing settled, in ledger order.
+        foreach (PromiseFact promise in state.Promises)
+        {
+            if (promise.Kind != Reckoning.HeatDemand || promise.State == Reckoning.Open || promise.YearSettled != sealing.Year || promise.YearDue != sealing.Year) continue;
+            Add(promise.State == Reckoning.Kept ? Promises.KeptSource : Promises.BrokenSource, sealing.Event, "",
+                text.Line("chronicle.promise-" + promise.State + (promise.Origin == Leadership.ByMandate ? ".mandate" : ""), ("keeper", keeper),
+                    ("household", Describe.HouseholdName(text, state.Household(promise.Household)!)), ("wanted", text.Fill("level.asked." + Names.Of(promise.Level)))),
+                new[] { sealing.Keeper }.Concat(promise.Beneficiaries).ToArray());
+        }
+
         // The winter: every harm with whether it could have been prevented, in the order they were recorded.
         List<HarmFact> harms = state.Harms.Where(harm => Follows(state, sealing, harm.Event)).ToList();
         foreach (HarmFact harm in harms)

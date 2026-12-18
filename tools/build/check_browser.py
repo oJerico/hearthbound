@@ -21,7 +21,7 @@ commands = [words[1:] for words in lines if words[0] == "command"]
 AVOIDABILITY = {"unavoidable", "forced", "shifted", "avoidable"}
 COMPLIANCE = {"gladly", "grudgingly", "refuses"}
 ENTRIES = {"sealing", "apprentice", "harm", "quiet-winter", "demand", "quiet-reckoning", "admission", "hearing",
-           "match", "leadership", "succession"}
+           "match", "leadership", "succession", "promise-kept", "promise-broken"}
 
 
 def fits(page, where):
@@ -212,8 +212,8 @@ def play_new_winters(page, width):
 
 def play_challenge(page, width):
     """The challenge year twice with the same luck: once the office is lost and changes hands, once a matched offer and a tie keep it."""
-    for case in ("lost", "kept"):
-        if case == "lost":
+    for case in ("kept", "lost"):
+        if case == "kept":
             page.locator('[data-scenario="election-challenge"]').click()
             page.locator("#seed").fill("1")
             page.locator("#begin").click()
@@ -279,8 +279,48 @@ def play_challenge(page, width):
             total = int(fold.locator("[data-total]").get_attribute("data-total"))
             assert amounts and sum(amounts) == total, f"A Why panel does not add up after the vote: {amounts} against {total}"
         fits(page, "after the vote, " + case)
+    print(f"{width}px: a leadership challenge kept on a tie with a matched offer, then lost with a succession, and both replays passed")
+
+    # The next winter as the new Keeper: two mandate promises come due, and the forecast says what each draft does to them.
+    page.locator("#successor").click()
+    expect(page.locator("body")).to_have_attribute("data-phase", "sealing")
+    expect(page.locator("#challenge")).to_have_count(0)
+    expect(page.locator("[data-due]")).to_have_count(2)
+    expect(page.locator('[data-due][data-outcome="undecided"]')).to_have_count(2)
+    expect(page.locator("[data-promises-line]")).to_contain_text("Promises that come due this winter: 2")
+    for home, level in zip(("h1", "h2", "h3"), ("adequate", "cold", "warm")):
+        tap(page, "SetHeat", [home, level])
+    expect(page.locator("[data-promises-line]")).to_contain_text("keeps 2 and breaks 0")
+    tap(page, "SetHeat", ["h1", "cold"])
+    tap(page, "SetHeat", ["h2", "adequate"])
+    expect(page.locator("[data-promises-line]")).to_contain_text("keeps 1 and breaks 1")
+    expect(page.locator('[data-due="p3"]')).to_have_attribute("data-outcome", "broken")
+    expect(page.locator('[data-due="p3"]')).to_contain_text("Ilse Brandt −12")
+    expect(page.locator('[data-comply="r1"]')).to_contain_text("breaks the promise")
+    for line in page.locator("[data-due] p").all():
+        assert line.inner_text().strip()[-1] in ".0123456789", "A promise that comes due has an unfinished line: " + line.inner_text()
+    fits(page, "promises that come due")
+    if os.getenv("SCREENSHOTS"):
+        page.locator('[data-panel="due"]').screenshot(path=f"build/browser-{width}-due.png")
+    tap(page, "SealDoors", [])
+    expect(page.locator('[data-due="p3"]')).to_have_attribute("data-outcome", "broken")
+    tap(page, "ResolveWinter", [])
+    read_report(page, "reckoning")
+    read_agenda(page)
+    expect(page.locator("#ledger")).to_contain_text("It was broken in the winter of year 11")
+    expect(page.locator('[data-why="r1"] tr[data-source="promise-broken"] [data-amount]')).to_have_attribute("data-amount", "-12")
+    read_loyalty(page)
+    for item in page.locator("[data-item-card]:not([data-answered]) [data-answer=promise]").all():
+        item.click()
+    page.locator("#close").click()
+    read_report(page, "turn-of-year")
+    expect(page.locator('#chronicle [data-entry="promise-kept"]')).to_have_count(1)
+    expect(page.locator('#chronicle [data-entry="promise-broken"]')).to_have_count(1)
+    expect(page.locator("#successor")).to_have_count(0)
+    read_chronicle(page)
+    fits(page, "after the mandate year")
     page.locator("#choose-winter").click()
-    print(f"{width}px: a leadership challenge lost with a succession, then kept on a tie with a matched offer, and both replays passed")
+    print(f"{width}px: the successor's winter with two mandate promises due, one kept and one broken, and its replay passed")
 
 
 with sync_playwright() as playwright:

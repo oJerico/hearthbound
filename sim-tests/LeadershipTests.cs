@@ -229,7 +229,7 @@ public static class LeadershipTests
         Check.Same("Carmen Reyes offers the Lindqvist household a warm place beside the Furnace in the winter of year 11.", standing.Offers[0].Line, "the first offer");
         Check.That(standing.Offers[1].Line.EndsWith("\nThis is the Keeper’s own household.", StringComparison.Ordinal), "the second names the Keeper's own household");
         Check.That(standing.TenureLine.StartsWith("Ilse Brandt has held the office for 9 years.", StringComparison.Ordinal), "the tenure is said in years");
-        Check.Same("At the Reckoning of year 8, Ilse Brandt promised that the Reyes household will have at least adequate heat in the winter of year 9.",
+        Check.Same("At the Reckoning of year 8, Ilse Brandt promised that the Reyes household will have at least adequate heat in the winter of year 9. It was broken in the winter of year 9.",
             sim.Ledger().Promises.Single().Line, "the ledger opens with the promise she broke");
         Check.Same("broken", sim.Ledger().Promises.Single().State, "and says it was broken");
 
