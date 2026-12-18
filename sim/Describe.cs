@@ -161,13 +161,30 @@ internal static class Describe
                 share.Memory?.Id ?? "", share.Amount, ShareLine(state, text, resident, share)));
         }
 
-        int moved = total - standing;
+        // Where the resident stood when the Keeper's time in this run began: the standing, with every older memory
+        // they already carried counted as it stood then, not yet made right.
         bool first = Bonds.UnderFirstKeeper(state);
+        int opening = first ? state.Scenario.Year : state.KeeperSince;
+        int before = standing;
+        foreach (MemoryFact memory in state.Memories)
+        {
+            if (memory.Holder == resident.Id && memory.Year < opening && Bonds.CountsToward(state, memory))
+                before += Rules.MemoryLoyalty(memory.Weight, memory.Strength, false);
+        }
+        before = Math.Clamp(before, Rules.LeastLoyalty, Rules.MostLoyalty);
+        int moved = total - before;
         string line = !first && moved == 0
             ? text.Line("why.summary.new", ("name", resident.Name), ("keeper", state.Resident(state.Keeper)!.Name), ("total", Digits.Of(total)))
             : text.Line(moved < 0 ? "why.summary.down" : moved > 0 ? "why.summary.up" : "why.summary.level",
                 ("name", resident.Name), ("total", Digits.Of(total)), ("change", Digits.Of(Math.Abs(moved))),
-                ("before", Digits.Of(standing)), ("year", Digits.Of(first ? state.Scenario.Year : state.KeeperSince)));
+                ("before", Digits.Of(before)), ("year", Digits.Of(opening)));
+        // What the older memories still cost is said beside the total, so a grudge from before the run is never unexplained.
+        int carried = 0;
+        foreach (Bonds.Share share in Bonds.Shares(state, resident))
+        {
+            if (share.Memory is MemoryFact old && old.Year < opening) carried += share.Amount;
+        }
+        if (carried != 0) line += " " + text.Line("why.summary.carried", ("name", resident.Name), ("year", Digits.Of(opening)), ("cost", Digits.Of(Math.Abs(carried))));
         return new WhyReadout(true, resident.Id, true, standing, total, moved, line, contributions);
     }
 
@@ -180,7 +197,8 @@ internal static class Describe
             shown.Add(new MemoryReadout(
                 memory.Id, memory.Holder, memory.Year, memory.Event, memory.Type, memory.Victim, memory.About,
                 memory.Strength, memory.Secondhand, memory.MadeRight,
-                Bonds.CountsToward(state, memory) ? Rules.MemoryLoyalty(memory.Weight, memory.Strength, memory.MadeRight) : 0, Memory(state, text, memory)));
+                Bonds.CountsToward(state, memory) ? Rules.MemoryLoyalty(memory.Weight, memory.Strength, memory.MadeRight) : 0, Memory(state, text, memory))
+            { Landing = memory.Landing });
         }
         return shown;
     }
@@ -224,8 +242,20 @@ internal static class Describe
     {
         string speaker = state.Resident(item.Speaker)!.Name;
         string due = Digits.Of(item.DueYear);
+        // The harms of this winter, and the family stories of earlier winters heard with them.
         var harms = new List<HarmFact>();
-        foreach (string @event in item.Events) harms.Add(state.Harm(@event)!);
+        var stories = new List<PastHarmData>();
+        foreach (string @event in item.Events)
+        {
+            if (state.Scenario.PastHarm(@event) is PastHarmData past) stories.Add(past);
+            else harms.Add(state.Harm(@event)!);
+        }
+        (string, string)[] Story(PastHarmData past) => new[]
+        {
+            ("year", Digits.Of(past.Year)), ("keeper", state.Resident(past.Keeper)!.Name), ("victim", state.Resident(past.Resident)!.Name),
+            ("then", HouseholdName(text, state.Household(past.Household)!)), ("kept", text.Fill("level.kept." + Names.Of(past.Level))),
+            ("days", Digits.Of(Rules.HarmDays(past.Risk, past.Draw))), ("harm", text.Fill("harm.kind." + past.Kind)),
+        };
         string Victims(IEnumerable<HarmFact> some) => text.List(some.Select(harm => state.Resident(harm.Resident)!.Name).ToList());
         string victims = Victims(harms);
 
@@ -242,6 +272,12 @@ internal static class Describe
                     ("speaker", speaker), ("name", person.Name), ("age", Digits.Of(person.Age)),
                     ("household", household), ("due", due));
             }
+            else if (item.Ground == Reckoning.FamilyStory)
+            {
+                PastHarmData past = stories[0];
+                line = text.Line("agenda.speak.heat.family-story." + past.Avoidability, Story(past).Concat(new[]
+                    { ("speaker", speaker), ("household", household), ("wanted", wanted), ("due", due) }).ToArray());
+            }
             else
             {
                 string given = state.Harm(item.LeadEvent)!.Links.First(link => link.Kind == Winter.HeatLevelLink).Level;
@@ -256,6 +292,11 @@ internal static class Describe
                     : text.Line("agenda.speak.heat." + item.Ground,
                         ("speaker", speaker), ("household", household), ("kept", text.Fill("level.kept." + given)),
                         ("victims", victims), ("wanted", wanted), ("due", due));
+            }
+            // A family story heard with this winter's grievance: one grant answers both.
+            if (item.Ground != Reckoning.FamilyStory)
+            {
+                foreach (PastHarmData past in stories) line += "\n" + text.Line("agenda.story.joined", Story(past));
             }
             if (item.Household == state.Resident(state.KeeperOf(item.Year))!.Household)
                 line += "\n" + text.Fill("agenda.own");
@@ -298,14 +339,15 @@ internal static class Describe
         int backing = item.Backers.Count + 1;
         string slotLine = item.SlotReason == Reckoning.NoSlotLeft
             ? NoSlotLine(state, text, item, backing)
-            : text.Line(item.SlotReason == Reckoning.ByBacking && backing == 1 ? "agenda.slot.alone" : "agenda.slot." + item.SlotReason,
+            : text.Line(item.SlotReason == Reckoning.ByBacking && backing == 1 ? "agenda.slot.alone"
+                : "agenda.slot." + item.SlotReason + (item.SlotReason == Reckoning.MostSevere && item.Ground == Reckoning.FamilyStory ? ".story" : ""),
                 ("slot", Digits.Of(item.Slot)), ("slots", Digits.Of(Rules.AgendaSlots)),
                 ("backing", Digits.Of(backing)), ("days", Digits.Of(item.Severity)));
         return new AgendaItemReadout(
             item.Id, item.Year, item.Slot, item.SlotReason, item.Rank, slotLine,
             item.Kind, item.Demand, item.Household, Names.Of(item.Level), item.DueYear, demandLine,
             item.Ground, item.Speaker, backers, backing, item.Severity, item.LeadEvent,
-            harms.Select(harm => Harm(state, text, harm)).ToList(), line, item.Answer, answerLine, item.Promise);
+            item.Events.Select(@event => Harm(state, text, state.Harm(@event)!)).ToList(), line, item.Answer, answerLine, item.Promise);
     }
 
     /// <summary>
@@ -484,13 +526,24 @@ internal static class Describe
 
     private static string Signed(int number) => (number > 0 ? "+" : "") + Digits.Of(number);
 
-    /// <summary>What a memory says. Every memory in Step 0 so far is of a harm, and says what the harm record holds.</summary>
+    /// <summary>
+    /// What a memory says. Every memory in Step 0 is of a harm, and says what the harm record holds. A family story
+    /// also says where its blame lands, and a memory that was made right says that it stays.
+    /// </summary>
     private static string Memory(State state, Templates text, MemoryFact memory)
     {
         HarmFact harm = state.Harm(memory.Event)!;
-        return text.Line("memory." + memory.Type,
-            ("name", state.Resident(memory.Holder)!.Name), ("victim", state.Resident(memory.Victim)!.Name),
+        string name = state.Resident(memory.Holder)!.Name;
+        string line = text.Line("memory." + memory.Type,
+            ("name", name), ("victim", state.Resident(memory.Victim)!.Name),
             ("harm", text.Fill("harm.kind." + harm.Kind)), ("days", Digits.Of(harm.Days)), ("year", Digits.Of(memory.Year)));
+        if (memory.Secondhand && harm.Avoidability is Winter.Avoidable or Winter.Shifted)
+        {
+            string keeper = state.Resident(state.Scenario.PastHarm(memory.Event)!.Keeper)!.Name;
+            line += " " + text.Line("memory.landing." + memory.Landing, ("name", name), ("about", keeper));
+        }
+        if (memory.MadeRight) line += " " + text.Line("memory.made-right");
+        return line;
     }
 
     private static string ShareLine(State state, Templates text, ResidentState resident, Bonds.Share share)
@@ -530,8 +583,9 @@ internal static class Describe
                 ("otherKept", text.Fill("level.kept." + Names.Of(change.OtherLevel))), ("year", year));
         }
         if (share.Source == Bonds.Limit) return text.Line("why.limit", ("least", Digits.Of(Rules.LeastLoyalty)), ("most", Digits.Of(Rules.MostLoyalty)));
+        bool carries = state.Memories.Exists(old => old.Holder == resident.Id && old.Year < state.Scenario.Year && Bonds.CountsToward(state, old));
         return Bonds.UnderFirstKeeper(state)
-            ? text.Line("why.standing", ("name", resident.Name), ("year", Digits.Of(share.Year)), ("loyalty", Digits.Of(share.Amount)))
+            ? text.Line(carries ? "why.standing.carries" : "why.standing", ("name", resident.Name), ("year", Digits.Of(share.Year)), ("loyalty", Digits.Of(share.Amount)))
             : text.Line("why.standing.successor", ("name", resident.Name), ("keeper", state.Resident(state.Keeper)!.Name), ("loyalty", Digits.Of(share.Amount)));
     }
 

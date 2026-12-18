@@ -97,10 +97,24 @@ internal static class History
         {
             string outcome = item.Slot == 0 ? Unheard : item.Answer;
             string due = Digits.Of(item.DueYear);
-            string line = item.Demand == Reckoning.HeatDemand
+            string line = item.Ground == Reckoning.FamilyStory && state.Scenario.PastHarm(item.Events[0]) is PastHarmData past
+                ? text.Line("chronicle.demand.story." + outcome, ("speaker", Name(item.Speaker)), ("keeper", keeper), ("due", due),
+                    ("household", Describe.HouseholdName(text, state.Household(item.Household)!)), ("wanted", text.Fill("level.asked." + Names.Of(item.Level))),
+                    ("year", Digits.Of(past.Year)), ("victim", Name(past.Resident)))
+                : item.Demand == Reckoning.HeatDemand
                 ? text.Line("chronicle.demand.heat." + outcome, ("speaker", Name(item.Speaker)), ("keeper", keeper), ("due", due),
                     ("household", Describe.HouseholdName(text, state.Household(item.Household)!)), ("wanted", text.Fill("level.asked." + Names.Of(item.Level))))
                 : text.Line("chronicle.demand.apprentice-place." + outcome, ("speaker", Name(item.Speaker)), ("keeper", keeper), ("due", due));
+            // A family story heard with this winter's grievance shares its answer.
+            if (item.Ground != Reckoning.FamilyStory)
+            {
+                foreach (string @event in item.Events)
+                {
+                    if (state.Scenario.PastHarm(@event) is not PastHarmData told) continue;
+                    line += " " + text.Line(outcome == Reckoning.Grant ? "chronicle.story.made-right" : "chronicle.story.heard",
+                        ("year", Digits.Of(told.Year)), ("victim", Name(told.Resident)));
+                }
+            }
             var people = new List<string> { item.Speaker };
             foreach (BackerFact backer in item.Backers) people.Add(backer.Resident);
             people.Add(sealing.Keeper);

@@ -7,5 +7,10 @@
   "kin-harm.avoidable": { "loyalty": -6 },
   "kin-harm.shifted": { "loyalty": -3 },
   "kin-harm.forced": { "loyalty": 0 },
-  "kin-harm.unavoidable": { "loyalty": 0 }
+  "kin-harm.unavoidable": { "loyalty": 0 },
+
+  "family-story.avoidable": { "loyalty": -12 },
+  "family-story.shifted": { "loyalty": -6 },
+  "family-story.forced": { "loyalty": 0 },
+  "family-story.unavoidable": { "loyalty": 0 }
 }

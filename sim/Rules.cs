@@ -78,6 +78,9 @@ internal static class Rules
     /// <summary>The strength of a memory just formed at first hand. A memory's loyalty is counted in hundredths of this.</summary>
     public const int FullStrength = 100;
 
+    /// <summary>A family story is told at half the strength of a memory at first hand (docs/DESIGN.md section 3, "Inheritance").</summary>
+    public const int StoryStrength = 50;
+
     /// <summary>Loyalty lost for each heat level a household had below the best-treated household.</summary>
     public const int BestTreatedPoints = 3;
 

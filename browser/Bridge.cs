@@ -505,6 +505,7 @@ public sealed class Bridge
             json.WriteString("type", one.Type);
             json.WriteString("victim", one.Victim);
             json.WriteString("about", one.About);
+            json.WriteString("landing", one.Landing);
             json.WriteNumber("strength", one.Strength);
             json.WriteBoolean("secondhand", one.Secondhand);
             json.WriteBoolean("madeRight", one.MadeRight);

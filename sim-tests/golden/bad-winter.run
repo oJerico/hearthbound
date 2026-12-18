@@ -1,7 +1,7 @@
 inherit-the-winter-run 1
 scenario bad-winter
 rules 8
-data b16aa13c35f9f31a
+data 371139da6fa2417a
 seed 1
 command SetHeat h1 warm
 command SetHeat h2 cold

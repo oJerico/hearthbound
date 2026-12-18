@@ -148,10 +148,11 @@ function begin(scenario, seed = seedText.trim()) {
     }
     choosing = false;
     seedText = String(Number(seed));
-    if (send('start', 'StartRun', scenario, Number(seed))) {
-        unfolded.why = {};
-        window.scrollTo(0, 0);
-    }
+    // A new run opens with every Why panel folded. The folds are cleared first, because sending draws the page.
+    const folds = unfolded.why;
+    unfolded.why = {};
+    if (send('start', 'StartRun', scenario, Number(seed))) window.scrollTo(0, 0);
+    else unfolded.why = folds;
 }
 
 // ---------------------------------------------------------------- a run
@@ -186,6 +187,7 @@ function sealing(view) {
     const { settlement, forecast } = view;
     return [
         challengePanel(view, false),
+        carriedPanel(view),
         heatPanel(view),
         duePanel(view),
         el('section', { class: 'households' }, view.households.map(household => householdCard(view, household, true))),
@@ -650,6 +652,17 @@ function loyalty(view, title) {
         view.residents.filter(person => person.loyalty !== null).map(person => whyFold(view, person)));
 }
 
+// At the Sealing, before anything has happened this year: whoever came into it carrying a memory of an earlier
+// winter, with the same sum the Reckoning shows. Nothing is shown when nobody carries one.
+function carriedPanel(view) {
+    const carriers = view.residents.filter(person => person.loyalty !== null && read('Memories', person.id).length > 0);
+    if (!carriers.length) return null;
+    return el('section', { class: 'panel loyalty', id: 'loyalty' },
+        el('h3', { text: 'What the Hall remembers' }),
+        el('p', { class: 'hint', text: 'These residents carry a memory of an earlier winter. Open one to read what it costs you, and why.' }),
+        carriers.map(person => whyFold(view, person)));
+}
+
 function whyFold(view, person) {
     const why = read('Why', person.id);
     const memories = read('Memories', person.id);
@@ -685,7 +698,8 @@ function signed(part) {
 function memoryFacts(view, memory) {
     if (!memory) return null;
     const facts = ['Strength ' + memory.strength + ' of 100'];
-    if (memory.about) facts.push('Held against ' + view.person(memory.about).name);
+    if (memory.landing === 'policy') facts.push('Held against the policy, not a person');
+    else if (memory.about) facts.push('Held against ' + view.person(memory.about).name + (memory.landing === 'descendants' ? ' and descendants' : ''));
     else facts.push('Held against nobody');
     if (memory.secondhand) facts.push('Secondhand');
     if (memory.madeRight) facts.push('Made right');

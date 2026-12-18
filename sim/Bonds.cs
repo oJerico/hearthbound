@@ -20,11 +20,20 @@ internal static class Bonds
     public const string OwnHarm = "own-harm";
     public const string KinHarm = "kin-harm";
 
+    /// <summary>A harm the holder knows only as their family tells it.</summary>
+    public const string FamilyStory = "family-story";
+
+    // Where a memory's blame lands (docs/DESIGN.md section 3, "Inheritance").
+    public const string OnPerson = "person";
+    public const string OnDescendants = "descendants";
+    public const string OnPolicy = "policy";
+
     /// <summary>Every memory type the simulation can form. <c>data/memories.json</c> must hold exactly these.</summary>
     public static readonly IReadOnlyList<string> MemoryTypeIds = new[]
     {
         OwnHarm + "." + Winter.Avoidable, OwnHarm + "." + Winter.Shifted, OwnHarm + "." + Winter.Forced, OwnHarm + "." + Winter.Unavoidable,
         KinHarm + "." + Winter.Avoidable, KinHarm + "." + Winter.Shifted, KinHarm + "." + Winter.Forced, KinHarm + "." + Winter.Unavoidable,
+        FamilyStory + "." + Winter.Avoidable, FamilyStory + "." + Winter.Shifted, FamilyStory + "." + Winter.Forced, FamilyStory + "." + Winter.Unavoidable,
     };
 
     // The sources a part of a resident's loyalty can have.
@@ -74,6 +83,45 @@ internal static class Bonds
                     Change(state, member, change.Source, change.Kind, sealing, change.Amount, home.Id, home.Fixed, change.Other, change.OtherLevel, "", "");
                 }
             }
+        }
+    }
+
+    /// <summary>
+    /// Where the blame of a family story lands, by the values of whoever carries it. Tradition or Loyalty holds it
+    /// against the person and everyone descended from them. Fairness holds it against the person only. Safety holds
+    /// it against the policy and against no person. The first of the holder's values that says decides, and a
+    /// holder with none of the four blames the person only.
+    /// </summary>
+    public static string Landing(IReadOnlyList<string> values)
+    {
+        foreach (string value in values)
+        {
+            if (value is "tradition" or "loyalty") return OnDescendants;
+            if (value == "fairness") return OnPerson;
+            if (value == "safety") return OnPolicy;
+        }
+        return OnPerson;
+    }
+
+    /// <summary>
+    /// Gives the residents the memories the starting state says they already hold, of harms from earlier winters.
+    /// A memory at first hand is what that winter's own run would have left. A family story is the same harm told
+    /// on: it has half the strength, is marked secondhand, and its blame lands where its holder's values put it.
+    /// A harm nobody could have prevented is blamed on nobody, however it is told.
+    /// </summary>
+    public static void Inherit(State state, MemoryTypes types)
+    {
+        foreach (MemoryData told in state.Scenario.Memories)
+        {
+            PastHarmData past = state.Scenario.PastHarm(told.Event)!;
+            string kind = told.Secondhand ? FamilyStory : told.Holder == past.Resident ? OwnHarm : KinHarm;
+            string type = kind + "." + past.Avoidability;
+            bool blamed = past.Avoidability is Winter.Avoidable or Winter.Shifted;
+            string landing = told.Secondhand && blamed ? Landing(state.Resident(told.Holder)!.Values) : OnPerson;
+            string about = blamed && landing != OnPolicy ? past.Keeper : "";
+            state.Memories.Add(new MemoryFact(
+                "m" + Digits.Of(state.NextMemory++), told.Holder, type, past.Year, past.Event, past.Resident, about,
+                types.Loyalty(type), told.Secondhand ? Rules.StoryStrength : Rules.FullStrength, told.Secondhand, false, landing));
         }
     }
 
@@ -220,12 +268,19 @@ internal static class Bonds
     }
 
     /// <summary>
-    /// Whether a memory is part of its holder's loyalty to the Keeper now. One held against the Keeper is. One held
-    /// against nobody is while the Keeper it formed under still holds the office. One held against somebody else,
-    /// a former Keeper among them, stays with its holder and says nothing about this Keeper.
+    /// Whether a memory is part of its holder's loyalty to the Keeper now. One held against the Keeper is. So is a
+    /// family story held against a person and their descendants, when the Keeper descends from that person. One
+    /// held against the policy is held against no Keeper. One held against nobody is while the Keeper it formed
+    /// under still holds the office. One held against somebody else, a former Keeper among them, stays with its
+    /// holder and says nothing about this Keeper.
     /// </summary>
-    public static bool CountsToward(State state, MemoryFact memory) =>
-        memory.About == state.Keeper || (memory.About == "" && (UnderFirstKeeper(state) || memory.Year >= state.KeeperSince));
+    public static bool CountsToward(State state, MemoryFact memory)
+    {
+        if (memory.Landing == OnPolicy) return false;
+        if (memory.About == state.Keeper) return true;
+        if (memory.About != "") return memory.Landing == OnDescendants && state.Descends(state.Keeper, memory.About);
+        return UnderFirstKeeper(state) || memory.Year >= state.KeeperSince;
+    }
 
     /// <summary>A resident's loyalty to the Keeper now, from 0 to 100. Null for the Keeper.</summary>
     public static int? Loyalty(State state, ResidentState resident)

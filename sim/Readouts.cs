@@ -150,7 +150,15 @@ public sealed record WhyReadout(
 /// </summary>
 public sealed record MemoryReadout(
     string Id, string Resident, int Year, string Event, string Type, string Victim, string About,
-    int Strength, bool Secondhand, bool MadeRight, int Loyalty, string Line);
+    int Strength, bool Secondhand, bool MadeRight, int Loyalty, string Line)
+{
+    /// <summary>
+    /// How far the blame reaches: <c>person</c>, <c>descendants</c> for the person and everyone descended from
+    /// them, or <c>policy</c> for the way the heat was shared and no person at all. Only a family story lands
+    /// anywhere but on the person.
+    /// </summary>
+    public string Landing { get; init; } = "person";
+}
 
 /// <summary>
 /// One resident who stands behind a demand beside its speaker. <see cref="Ground"/> is <c>household</c> for a member

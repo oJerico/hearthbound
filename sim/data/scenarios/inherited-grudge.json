@@ -1,0 +1,47 @@
+{
+  "id": "inherited-grudge",
+  "title": "The inherited grudge",
+  "intro": "You are Ilse Brandt, and this is your twentieth winter as Keeper. The fuel is thin again: five measures, where adequate heat for all three households would take six. Eleven winters ago, in year 9, you left the Lindqvist household cold, and Hanna Lindqvist took frostbite. Her son Elias was three then. He is fourteen now, old enough to work and to speak at the Reckoning, and he grew up on that story.",
+  "year": 20,
+  "keeperSince": 1,
+  "heat": {
+    "budget": 5,
+    "cost": { "cold": 0, "adequate": 2, "warm": 3 },
+    "warmPlaces": 1
+  },
+  "keeper": "r1",
+  "furnaceEngineer": "r4",
+  "apprentice": "r6",
+  "pastHarms": [
+    { "event": "e1", "year": 9, "keeper": "r1", "resident": "r7", "kind": "frostbite", "household": "h3", "level": "cold", "risk": 35, "draw": 31, "avoidability": "avoidable" }
+  ],
+  "memories": [
+    { "holder": "r7", "event": "e1" },
+    { "holder": "r8", "event": "e1", "secondhand": true }
+  ],
+  "ties": [
+    { "source": "r2", "target": "r1", "affection": 80, "trust": 85, "respect": 75 },
+    { "source": "r3", "target": "r1", "affection": 85, "trust": 80, "respect": 75 },
+    { "source": "r4", "target": "r1", "affection": 55, "trust": 60, "respect": 65 },
+    { "source": "r5", "target": "r1", "affection": 45, "trust": 45, "respect": 55 },
+    { "source": "r6", "target": "r1", "affection": 50, "trust": 55, "respect": 55 },
+    { "source": "r7", "target": "r1", "affection": 40, "trust": 40, "respect": 55 },
+    { "source": "r8", "target": "r1", "affection": 40, "trust": 40, "respect": 50 },
+    { "source": "r8", "target": "r7", "affection": 90, "trust": 90, "respect": 80 }
+  ],
+  "households": [
+    { "id": "h1", "name": "Brandt", "lastWinter": "warm" },
+    { "id": "h2", "name": "Reyes", "lastWinter": "adequate" },
+    { "id": "h3", "name": "Lindqvist", "lastWinter": "adequate" }
+  ],
+  "residents": [
+    { "id": "r1", "name": "Ilse Brandt", "age": 52, "household": "h1", "traits": ["steady", "guarded", "dutiful"], "values": ["fairness", "safety"] },
+    { "id": "r2", "name": "Anton Brandt", "age": 81, "household": "h1", "traits": ["proud", "stubborn", "warm"], "values": ["tradition", "loyalty"], "loyalty": 80 },
+    { "id": "r3", "name": "Mila Brandt", "age": 22, "household": "h1", "traits": ["curious", "bold", "quick"], "values": ["loyalty", "freedom"], "loyalty": 80, "parents": ["r1"] },
+    { "id": "r4", "name": "Tomas Reyes", "age": 65, "household": "h2", "traits": ["exacting", "blunt", "patient"], "values": ["merit", "safety"], "loyalty": 60 },
+    { "id": "r5", "name": "Carmen Reyes", "age": 61, "household": "h2", "traits": ["shrewd", "outspoken", "generous"], "values": ["fairness", "merit"], "loyalty": 50 },
+    { "id": "r6", "name": "Nico Reyes", "age": 28, "household": "h2", "traits": ["eager", "restless", "proud"], "values": ["merit", "freedom"], "loyalty": 55, "parents": ["r4", "r5"] },
+    { "id": "r7", "name": "Hanna Lindqvist", "age": 40, "household": "h3", "traits": ["gentle", "anxious", "stubborn"], "values": ["safety", "loyalty"], "loyalty": 60 },
+    { "id": "r8", "name": "Elias Lindqvist", "age": 14, "household": "h3", "traits": ["placid", "clinging", "bright"], "values": ["fairness"], "loyalty": 50, "parents": ["r7"] }
+  ]
+}

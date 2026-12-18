@@ -14,6 +14,7 @@ internal sealed class ResidentState
         Values = data.Values;
         StartingLoyalty = data.Loyalty;
         Ambition = data.Ambition;
+        Parents = data.Parents;
     }
 
     public string Id { get; }
@@ -22,6 +23,9 @@ internal sealed class ResidentState
     public string Household { get; }
     public IReadOnlyList<string> Traits { get; }
     public IReadOnlyList<string> Values { get; }
+
+    /// <summary>The resident's parents who live in the settlement.</summary>
+    public IReadOnlyList<string> Parents { get; }
 
     /// <summary>
     /// Where the resident stood toward the starting state's Keeper when the run began. Null for that Keeper, who
@@ -85,6 +89,17 @@ internal sealed class State
             Households.Add(new HouseholdState(household, members));
         }
 
+        // The harms of earlier winters, as that winter's own run would have recorded them. They take the first event IDs.
+        foreach (PastHarmData past in scenario.PastHarms)
+        {
+            Past.Add(new HarmFact(
+                past.Event, past.Resident, past.Kind, Rules.HarmDays(past.Risk, past.Draw), past.Risk, past.Draw,
+                new[] { new CauseFact(Winter.InsufficientHeat, past.Risk) },
+                new[] { new LinkFact(Winter.HeatLevelLink, past.Household, Names.Of(past.Level)) },
+                past.Avoidability, Array.Empty<WarningFact>()));
+        }
+        NextEvent = Past.Count + 1;
+
         // The ledger as the starting state hands it over: promises made, and perhaps judged, before the run.
         foreach (PromiseData promise in scenario.Promises)
         {
@@ -128,6 +143,12 @@ internal sealed class State
 
     public bool WinterResolved { get; set; }
     public List<HarmFact> Harms { get; } = new();
+
+    /// <summary>
+    /// Harms from winters before the run, which the starting state tells. They never change. The winter report and
+    /// the Chronicle are about the run's own years and pass them over.
+    /// </summary>
+    public List<HarmFact> Past { get; } = new();
 
     /// <summary>One for each Sealing the run has closed, in order.</summary>
     public List<SealingFact> Sealings { get; } = new();
@@ -182,13 +203,24 @@ internal sealed class State
 
     public HouseholdState HomeOf(ResidentState resident) => Household(resident.Household)!;
 
-    public HarmFact? Harm(string @event) => Harms.Find(harm => harm.Event == @event);
+    /// <summary>The harm behind an event, from this run or from before it.</summary>
+    public HarmFact? Harm(string @event) => Harms.Find(harm => harm.Event == @event) ?? Past.Find(harm => harm.Event == @event);
 
     /// <summary>
     /// Who was Keeper in a year: whoever sealed its doors. A year's own records say what was true in it, so they
     /// read this and not the Keeper of today, who may have taken the office since.
     /// </summary>
     public string KeeperOf(int year) => Sealings.Find(sealing => sealing.Year == year)?.Keeper ?? Keeper;
+
+    /// <summary>Whether one resident descends from another, through the parents the starting state names.</summary>
+    public bool Descends(string who, string from)
+    {
+        foreach (string parent in Resident(who)?.Parents ?? Array.Empty<string>())
+        {
+            if (parent == from || Descends(parent, from)) return true;
+        }
+        return false;
+    }
 
     /// <summary>An item of this year's agenda, with or without a slot.</summary>
     public AgendaItemFact? Item(string id) => Agenda.Find(item => item.Id == id && item.Year == Year);
@@ -237,7 +269,8 @@ internal sealed class State
         Line($"apprentice held={Dash(Apprentice)} drafted={Dash(DraftApprentice)}");
         foreach (ResidentState one in Residents)
         {
-            Line($"resident {one.Id} age={Digits.Of(one.Age)} household={one.Household} standing={Whole(Bonds.Standing(this, one))} loyalty={Whole(Bonds.Loyalty(this, one))} traits={Dash(string.Join(",", one.Traits))} values={Dash(string.Join(",", one.Values))}");
+            Line($"resident {one.Id} age={Digits.Of(one.Age)} household={one.Household} standing={Whole(Bonds.Standing(this, one))} loyalty={Whole(Bonds.Loyalty(this, one))} traits={Dash(string.Join(",", one.Traits))} values={Dash(string.Join(",", one.Values))}"
+                + (one.Parents.Count > 0 ? $" parents={string.Join(",", one.Parents)}" : ""));
             if (one.Ambition is PlaceAmbition wish)
                 Line($"ambition {one.Id} place for={wish.For} strength={wish.Strength}");
         }
@@ -265,6 +298,11 @@ internal sealed class State
                     + $" effects={Dash(string.Join(",", one.Effects.Select(effect => effect.Resident + ":" + Digits.Of(effect.Amount))))}");
             }
         }
+        foreach (PastHarmData past in Scenario.PastHarms)
+        {
+            Line($"past {past.Event} year={Digits.Of(past.Year)} keeper={past.Keeper} resident={past.Resident} kind={past.Kind}"
+                + $" household={past.Household} level={Names.Of(past.Level)} risk={Digits.Of(past.Risk)} draw={Digits.Of(past.Draw)} avoidability={past.Avoidability}");
+        }
         Line($"winter resolved={(WinterResolved ? "yes" : "no")}");
         foreach (HarmFact harm in Harms)
         {
@@ -284,7 +322,8 @@ internal sealed class State
         {
             Line($"memory {memory.Id} holder={memory.Holder} type={memory.Type} year={Digits.Of(memory.Year)} event={memory.Event}"
                 + $" victim={memory.Victim} about={Dash(memory.About)} weight={Digits.Of(memory.Weight)} strength={Digits.Of(memory.Strength)}"
-                + $" secondhand={YesNo(memory.Secondhand)} made-right={YesNo(memory.MadeRight)}");
+                + $" secondhand={YesNo(memory.Secondhand)} made-right={YesNo(memory.MadeRight)}"
+                + (memory.Landing == Bonds.OnPerson ? "" : $" landing={memory.Landing}"));
         }
         foreach (LoyaltyFact change in LoyaltyChanges)
         {

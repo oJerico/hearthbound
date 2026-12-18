@@ -15,6 +15,9 @@ internal static class Winter
     public const string FrailWithoutWarmPlace = "frail-without-warm-place";
     public const string NoApprentice = "no-apprentice";
 
+    /// <summary>The harm that too little heat brings.</summary>
+    public const string Frostbite = "frostbite";
+
     public const string HeatLevelLink = "heat-level";
     public const string EmptyApprenticePlaceLink = "empty-apprentice-place";
 
@@ -153,7 +156,7 @@ internal static class Winter
     {
         int Points(string kind) => causes.Find(cause => cause.Kind == kind)?.Points ?? 0;
         int heat = Points(InsufficientHeat), furnace = Points(FurnaceFault), frailty = Points(Frailty);
-        if (heat >= furnace && heat >= frailty) return "frostbite";
+        if (heat >= furnace && heat >= frailty) return Frostbite;
         return furnace >= frailty ? "smoke-sickness" : "winter-fever";
     }
 

@@ -207,6 +207,12 @@ internal sealed class Town
     /// <summary>The loyalty the residents added next will start with.</summary>
     public int Loyalty = 50;
 
+    /// <summary>The values the residents added next will hold, as the inside of a JSON list.</summary>
+    public string Values = "\"fairness\"";
+
+    /// <summary>The parents the residents added next will have, as the inside of a JSON list. Empty means none are named.</summary>
+    public string Parents = "";
+
     /// <summary>The heat the households added next had last winter. The empty string means they have no winter behind them.</summary>
     public string LastWinter = "adequate";
 
@@ -221,7 +227,8 @@ internal sealed class Town
             string resident = "r" + ++residentCount;
             ids.Add(resident);
             residents.Add($"{{ \"id\": \"{resident}\", \"name\": \"Person{residentCount}\", \"age\": {age}, \"household\": \"{id}\", "
-                + "\"traits\": [\"a\", \"b\", \"c\"], \"values\": [\"fairness\"], \"loyalty\": " + Loyalty + " }");
+                + "\"traits\": [\"a\", \"b\", \"c\"], \"values\": [" + Values + "], \"loyalty\": " + Loyalty
+                + (Parents == "" ? "" : ", \"parents\": [" + Parents + "]") + " }");
         }
         return ids.ToArray();
     }

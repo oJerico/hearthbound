@@ -323,6 +323,65 @@ def play_challenge(page, width):
     print(f"{width}px: the successor's winter with two mandate promises due, one kept and one broken, and its replay passed")
 
 
+def play_grudge(page, width):
+    """Test D: a child carries a family story into year 20, brings it to the Reckoning, and one grant makes it right while the memory stays."""
+    page.locator('[data-scenario="inherited-grudge"]').click()
+    page.locator("#seed").fill("6")
+    page.locator("#begin").click()
+    expect(page.locator("body")).to_have_attribute("data-phase", "sealing")
+    # Before anything is decided, the Sealing says who carries a memory and what it costs.
+    expect(page.locator("#loyalty h3")).to_have_text("What the Hall remembers")
+    expect(page.locator("[data-why]")).to_have_count(2)
+    story = page.locator('[data-why="r8"]')
+    assert story.get_attribute("open") is None, "A new run opened with a Why panel already unfolded"
+    story.locator("summary").click()
+    expect(story.locator("table.sums")).to_be_visible()
+    expect(story.locator(".total")).to_have_text("44 of 100")
+    expect(story.locator("p.line")).to_contain_text("never made right cost the Keeper 6")
+    expect(story.locator('tr[data-source="memory"]')).to_contain_text("carries a family story of the winter of year 9")
+    expect(story.locator('tr[data-source="memory"]')).to_contain_text("holds it against Ilse Brandt")
+    expect(story.locator('tr[data-source="memory"] small')).to_contain_text("Secondhand")
+    expect(story.locator('tr[data-source="memory"] small')).to_contain_text("Strength 50 of 100")
+    expect(story.locator('tr[data-source="memory"] [data-amount]')).to_have_attribute("data-amount", "-6")
+    fits(page, "a family story at the Sealing")
+    if os.getenv("SCREENSHOTS"):
+        page.locator("#loyalty").screenshot(path=f"build/browser-{width}-story.png")
+    for home, level in zip(("h1", "h2", "h3"), ("adequate", "cold", "warm")):
+        tap(page, "SetHeat", [home, level])
+    tap(page, "SealDoors", [])
+    tap(page, "ResolveWinter", [])
+    read_report(page, "reckoning")
+    assert read_agenda(page) == 1, "The family story did not come to the Reckoning alone"
+    item = page.locator("[data-item-card]")
+    expect(item.locator("p.lead")).to_contain_text("Elias Lindqvist speaks for the Lindqvist household and brings a family story")
+    expect(item).to_contain_text("A family story counts for half the days of its harm")
+    fits(page, "a family story at the Reckoning")
+    if os.getenv("SCREENSHOTS"):
+        item.screenshot(path=f"build/browser-{width}-story-item.png")
+    item.locator("[data-answer=grant]").click()
+    page.locator("#close").click()
+    read_report(page, "turn-of-year")
+    # One remedy made it right, and the memory remains with nothing against it.
+    story = page.locator('[data-why="r8"]')
+    if story.get_attribute("open") is None:
+        story.locator("summary").click()
+    expect(story.locator(".total")).to_have_text("57 of 100")
+    expect(story.locator('tr[data-source="memory"]')).to_contain_text("The memory stays")
+    expect(story.locator('tr[data-source="memory"] small')).to_contain_text("Made right")
+    expect(story.locator('tr[data-source="memory"] [data-amount]')).to_have_attribute("data-amount", "0")
+    expect(story.locator('tr[data-source="demand-granted"] [data-amount]')).to_have_attribute("data-amount", "2")
+    expect(page.locator('[data-why="r7"] .total')).to_have_text("67 of 100")
+    read_loyalty(page)
+    expect(page.locator('#chronicle [data-entry="demand"]')).to_contain_text("The story was made right, and it is still remembered")
+    read_chronicle(page)
+    expect(page.locator("#replay .checks li")).to_have_count(3)
+    fits(page, "after the family story")
+    if os.getenv("SCREENSHOTS"):
+        page.locator("#loyalty").screenshot(path=f"build/browser-{width}-story-right.png")
+    page.locator("#choose-winter").click()
+    print(f"{width}px: an inherited grudge explained at the Sealing, brought to the Reckoning, made right by one grant with the memory kept, and its replay passed")
+
+
 with sync_playwright() as playwright:
     browser = playwright.chromium.launch(
         executable_path=shutil.which("chromium") or shutil.which("google-chrome")
@@ -347,6 +406,7 @@ with sync_playwright() as playwright:
             page.screenshot(path=f"build/browser-{width}-start.png")
         play_new_winters(page, width)
         play_challenge(page, width)
+        play_grudge(page, width)
         page.locator('[data-scenario="bad-winter"]').click()
         # The golden run, tapped in the page.
         page.locator("#seed").fill(seed)

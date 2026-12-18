@@ -30,6 +30,7 @@ public sealed class Simulation
         ScenarioData? found = data.Scenario(scenario ?? "");
         if (found is null) return Reject("unknown-scenario", ("scenario", scenario ?? ""));
         state = new State(found, seed);
+        Bonds.Inherit(state, data.Memories);
         return CommandResult.Ok;
     }
 

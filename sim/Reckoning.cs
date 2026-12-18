@@ -19,6 +19,9 @@ internal static class Reckoning
     public const string TheChoice = "the-choice";
     public const string WhoBoreIt = "who-bore-it";
 
+    /// <summary>The ground of a demand that answers a family story: a harm from an earlier winter that was never made right.</summary>
+    public const string FamilyStory = "family-story";
+
     // The two grounds on which a resident stands behind another's demand.
     public const string ByHousehold = "household";
     public const string BySharedSealing = "shared-sealing";
@@ -104,6 +107,31 @@ internal static class Reckoning
                 0, NoSlotLeft, 0, "", ""), draft));
         }
 
+        // Family stories follow this winter's grievances, in the order of the events behind them.
+        foreach (PastHarmData past in state.Scenario.PastHarms)
+        {
+            if (Storyteller(state, past) is not ResidentState teller) continue;
+            Heat wanted = Rules.LevelAbove(past.Level);
+            // A household with a heat grievance already has its hearing, and the story is heard with it: a grant
+            // makes both right. No agenda holds the same demand twice.
+            int heard = items.FindIndex(other => other.Item.Demand == HeatDemand && other.Item.Household == teller.Household);
+            if (heard >= 0)
+            {
+                AgendaItemFact first = items[heard].Item;
+                items[heard] = (first with { Events = first.Events.Append(past.Event).ToList() }, items[heard].Draft);
+                continue;
+            }
+            // A remedy nobody could give is passed over, as for any harm. The bringing of the story is an event of
+            // this year, so what the Keeper answers is dated to this Reckoning and not to the old winter.
+            if (HeatProblem(state, new[] { (teller.Household, wanted) }) is not null) continue;
+            MemoryFact story = Story(state, teller, past)!;
+            items.Add((new AgendaItemFact(
+                "a" + Digits.Of(state.NextItem++), state.Year, Grievance, HeatDemand, teller.Household, wanted, state.Year + 1, FamilyStory,
+                teller.Id, Array.Empty<BackerFact>(), new[] { past.Event }, "e" + Digits.Of(state.NextEvent++),
+                Rules.HarmDays(past.Risk, past.Draw) * story.Strength / Rules.FullStrength,
+                0, NoSlotLeft, 0, "", ""), new Draft(HeatDemand, teller.Household, wanted)));
+        }
+
         // A household with a heat grievance already has its hearing. Asking twice could charge loyalty twice.
         // New requests follow grievances, in resident ID order, and carry their own events for the Chronicle.
         foreach (ResidentState speaker in state.Residents)
@@ -151,6 +179,29 @@ internal static class Reckoning
             bool seated = slot <= Rules.AgendaSlots;
             state.Agenda.Add(item with { Slot = seated ? slot : 0, SlotReason = seated ? ByBacking : NoSlotLeft, Rank = rank });
         }
+    }
+
+    /// <summary>
+    /// The family story of a past harm that one resident carries, when it still asks for an answer: it was told at
+    /// second hand, it is not made right, and it costs the Keeper loyalty now. Null when there is none.
+    /// </summary>
+    public static MemoryFact? Story(State state, ResidentState holder, PastHarmData past) =>
+        state.Memories.Find(memory => memory.Holder == holder.Id && memory.Event == past.Event && memory.Secondhand && !memory.MadeRight
+            && Bonds.CountsToward(state, memory) && Rules.MemoryLoyalty(memory.Weight, memory.Strength, false) != 0);
+
+    /// <summary>
+    /// Who brings the family story of a past harm to this Reckoning: the first resident in ID order who carries it,
+    /// still unanswered, and is old enough to speak. A story is brought once. Null when no Reckoning of this run has
+    /// yet to hear it, or nobody can bring it.
+    /// </summary>
+    private static ResidentState? Storyteller(State state, PastHarmData past)
+    {
+        if (state.Agenda.Exists(item => item.Events.Contains(past.Event))) return null;
+        foreach (ResidentState resident in state.Residents)
+        {
+            if (CanSpeak(state, resident) && Story(state, resident, past) is not null) return resident;
+        }
+        return null;
     }
 
     /// <summary>
@@ -229,8 +280,9 @@ internal static class Reckoning
                 backers.Add(new BackerFact(resident.Id, ByHousehold, ""));
                 continue;
             }
-            // A memory of harm explains shared grievances only. A wish has no shared harm.
-            if (item.Kind == Ambition) continue;
+            // A memory of harm explains shared grievances only. A wish has no shared harm, and a family story is
+            // older than this Sealing.
+            if (item.Kind == Ambition || item.Ground == FamilyStory) continue;
             MemoryFact? shared = state.Memories.Find(memory =>
                 memory.Holder == resident.Id && memory.Year == state.Year && memory.About == state.Keeper);
             if (shared is null) continue;

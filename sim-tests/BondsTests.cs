@@ -101,7 +101,9 @@ public static class BondsTests
             Check.Same(string.Join(",", Enumerable.Range(1, all.Count).Select(number => "m" + number)),
                 string.Join(",", all.Select(memory => memory.Id).OrderBy(id => int.Parse(id[1..]))), $"seed {seed}: memories are numbered m1, m2 and on, with no gap");
         }
-        Check.Same(string.Join(",", Weights().Keys.OrderBy(key => key, StringComparer.Ordinal)), string.Join(",", seen), "the bad winter can form every memory type in data/memories.json");
+        // A family story is handed over by a starting state and never forms in a winter (StoryTests).
+        Check.Same(string.Join(",", Weights().Keys.Where(key => !key.StartsWith("family-story.", StringComparison.Ordinal)).OrderBy(key => key, StringComparer.Ordinal)),
+            string.Join(",", seen), "the bad winter can form every memory type of a harm at first hand in data/memories.json");
     }
 
     public static void AMemorySaysWhatHappenedAndWhatCouldHaveBeenDone()
@@ -149,8 +151,8 @@ public static class BondsTests
     public static void TheWeightsFollowWhatTheKeeperCouldHaveDone()
     {
         Dictionary<string, int> weights = Weights();
-        Check.Same(8, weights.Count, "two kinds of harm memory, each with the four kinds of harm");
-        foreach (string whose in new[] { "own-harm.", "kin-harm." })
+        Check.Same(12, weights.Count, "three kinds of harm memory, each with the four kinds of harm");
+        foreach (string whose in new[] { "own-harm.", "kin-harm.", "family-story." })
         {
             Check.That(weights[whose + "avoidable"] < weights[whose + "shifted"], $"{whose}: an avoidable harm costs more than a shifted one");
             Check.That(weights[whose + "shifted"] < 0, $"{whose}: a shifted harm still costs loyalty");

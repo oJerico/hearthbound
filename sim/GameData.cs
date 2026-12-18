@@ -11,7 +11,26 @@ internal sealed record PlaceAmbition(string For, string Strength);
 /// <summary>One resident as a starting state describes them. The Keeper has no loyalty to the Keeper.</summary>
 internal sealed record ResidentData(
     string Id, int Number, string Name, int Age, string Household,
-    IReadOnlyList<string> Traits, IReadOnlyList<string> Values, int? Loyalty, PlaceAmbition? Ambition = null);
+    IReadOnlyList<string> Traits, IReadOnlyList<string> Values, int? Loyalty, PlaceAmbition? Ambition = null)
+{
+    /// <summary>The resident's parents who live in the settlement, in the order the starting state names them. Blame can follow them.</summary>
+    public IReadOnlyList<string> Parents { get; init; } = Array.Empty<string>();
+}
+
+/// <summary>
+/// A harm from a winter before a starting state opens, told as the run would have recorded it: who was Keeper,
+/// whom it befell, the heat their household had, and whether another choice at that Sealing would have prevented it.
+/// It is an event with an ID, so memories and demands can cite it like any other.
+/// </summary>
+internal sealed record PastHarmData(
+    string Event, int Year, string Keeper, string Resident, string Kind, string Household, Heat Level,
+    int Risk, int Draw, string Avoidability);
+
+/// <summary>
+/// A memory a resident already holds when a starting state opens, of a harm from an earlier winter. At first hand
+/// it is the resident's own memory. At second hand it is a family story they were told.
+/// </summary>
+internal sealed record MemoryData(string Holder, string Event, bool Secondhand);
 
 /// <summary>
 /// A promise that is already in the ledger when a starting state opens: one made, and perhaps judged, in a year
@@ -50,6 +69,21 @@ internal sealed record ScenarioData(
     public ChallengeData? Challenge { get; init; }
 
     public SuccessionData? Succession { get; init; }
+
+    /// <summary>Harms from winters before the state opens, in event ID order.</summary>
+    public IReadOnlyList<PastHarmData> PastHarms { get; init; } = Array.Empty<PastHarmData>();
+
+    /// <summary>The memories of those harms that residents hold when the state opens, in the order the memories take their IDs.</summary>
+    public IReadOnlyList<MemoryData> Memories { get; init; } = Array.Empty<MemoryData>();
+
+    public PastHarmData? PastHarm(string @event)
+    {
+        foreach (PastHarmData one in PastHarms)
+        {
+            if (one.Event == @event) return one;
+        }
+        return null;
+    }
 
     public int Cost(Heat level) => level switch
     {
@@ -280,7 +314,10 @@ internal sealed class GameData
                 if (strength is not (Rules.Strong or Rules.Weak)) throw Wrong(file, $"resident {id}: ambition strength must be strong or weak");
                 ambition = new PlaceAmbition(Words(file, wish, "for"), strength);
             }
-            residents.Add(new ResidentData(id, number, Words(file, one, "name"), age, home, traits, values, loyalty, ambition));
+            residents.Add(new ResidentData(id, number, Words(file, one, "name"), age, home, traits, values, loyalty, ambition)
+            {
+                Parents = one.TryGetProperty("parents", out _) ? WordList(file, one, "parents") : new List<string>(),
+            });
         }
         residents.Sort((left, right) => left.Number.CompareTo(right.Number));
 
@@ -297,7 +334,9 @@ internal sealed class GameData
             Promises = ReadPromises(file, root, year, households, residents),
             Challenge = ReadChallenge(file, root, households, residents),
             Succession = ReadSuccession(file, root, residents),
+            PastHarms = ReadPastHarms(file, root, year, households, residents),
         };
+        scenario = scenario with { Memories = ReadMemories(file, root, scenario) };
         Check(file, scenario);
         return scenario;
     }
@@ -343,6 +382,77 @@ internal sealed class GameData
             promises.Add(new PromiseData(id, maker, bound, origin, home, level, made, due, state, settled, witnesses));
         }
         return promises;
+    }
+
+    /// <summary>
+    /// Reads the harms of earlier winters. Each came of too little heat, the one kind a starting state can tell.
+    /// Their IDs run e1, e2 and on, in the order of their years, so the run's own events follow them.
+    /// </summary>
+    private static List<PastHarmData> ReadPastHarms(
+        string file, JsonElement root, int year, List<HouseholdData> households, List<ResidentData> people)
+    {
+        var harms = new List<PastHarmData>();
+        if (!root.TryGetProperty("pastHarms", out _)) return harms;
+        foreach (JsonElement one in Part(file, root, "pastHarms", JsonValueKind.Array).EnumerateArray())
+        {
+            string id = Words(file, one, "event");
+            if (id != "e" + Digits.Of(harms.Count + 1)) throw Wrong(file, $"past harm {id} must be e{Digits.Of(harms.Count + 1)}: past harms are numbered in order from e1");
+            int then = Number(file, one, "year", 1, 1000);
+            if (then >= year) throw Wrong(file, $"past harm {id}: it happened before year {Digits.Of(year)}");
+            if (harms.Count > 0 && then < harms[^1].Year) throw Wrong(file, $"past harm {id}: past harms are listed in the order of their years");
+            string keeper = Words(file, one, "keeper");
+            if (!people.Exists(person => person.Id == keeper)) throw Wrong(file, $"past harm {id}: the Keeper of that year, {keeper}, is not a resident");
+            string resident = Words(file, one, "resident");
+            ResidentData? victim = people.Find(person => person.Id == resident);
+            if (victim is null) throw Wrong(file, $"past harm {id}: {resident} is not a resident");
+            if (victim.Age - (year - then) < 0) throw Wrong(file, $"past harm {id}: {resident} was not yet born in year {Digits.Of(then)}");
+            if (resident == keeper) throw Wrong(file, $"past harm {id}: the Keeper holds no memories, so a past harm befell somebody else");
+            string home = Words(file, one, "household");
+            if (!households.Exists(household => household.Id == home)) throw Wrong(file, $"past harm {id}: {home} is not a household");
+            if (!Names.TryLevel(Words(file, one, "level"), out Heat level) || level == Heat.Warm)
+                throw Wrong(file, $"past harm {id}: a harm from too little heat came at cold or adequate");
+            int risk = Number(file, one, "risk", 1, Rules.DrawSides), draw = Number(file, one, "draw", 1, Rules.DrawSides);
+            if (draw > risk) throw Wrong(file, $"past harm {id}: a harm happens when the draw is at or below the risk");
+            string kind = Words(file, one, "kind");
+            if (kind != Winter.Frostbite) throw Wrong(file, $"past harm {id}: a harm from too little heat is {Winter.Frostbite}");
+            string avoidability = Words(file, one, "avoidability");
+            if (avoidability is not (Winter.Avoidable or Winter.Shifted or Winter.Forced or Winter.Unavoidable))
+                throw Wrong(file, $"past harm {id}: {avoidability} is not one of the four kinds of avoidability");
+            harms.Add(new PastHarmData(id, then, keeper, resident, kind, home, level, risk, draw, avoidability));
+        }
+        return harms;
+    }
+
+    /// <summary>
+    /// Reads the memories residents hold of the past harms. One resident holds one memory of one event. A memory at
+    /// first hand needs a holder who was alive that winter. The Keeper holds none.
+    /// </summary>
+    private static List<MemoryData> ReadMemories(string file, JsonElement root, ScenarioData scenario)
+    {
+        var memories = new List<MemoryData>();
+        if (!root.TryGetProperty("memories", out _)) return memories;
+        foreach (JsonElement one in Part(file, root, "memories", JsonValueKind.Array).EnumerateArray())
+        {
+            string holder = Words(file, one, "holder"), @event = Words(file, one, "event");
+            ResidentData? person = null;
+            foreach (ResidentData resident in scenario.Residents)
+            {
+                if (resident.Id == holder) person = resident;
+            }
+            if (person is null) throw Wrong(file, $"memory of {@event}: the holder, {holder}, is not a resident");
+            if (holder == scenario.Keeper) throw Wrong(file, $"memory of {@event}: the Keeper holds no memories");
+            PastHarmData? past = scenario.PastHarm(@event);
+            if (past is null) throw Wrong(file, $"memory of {@event}: it is not one of the past harms");
+            if (memories.Exists(other => other.Holder == holder && other.Event == @event)) throw Wrong(file, $"{holder} holds two memories of {@event}");
+            bool secondhand = one.TryGetProperty("secondhand", out JsonElement told) && told.ValueKind == JsonValueKind.True;
+            if (one.TryGetProperty("secondhand", out told) && told.ValueKind is not (JsonValueKind.True or JsonValueKind.False))
+                throw Wrong(file, $"memory of {@event}: secondhand must be true or false");
+            if (!secondhand && person.Age - (scenario.Year - past.Year) < 0)
+                throw Wrong(file, $"memory of {@event}: {holder} was not yet born, so the memory can only be secondhand");
+            if (secondhand && holder == past.Resident) throw Wrong(file, $"memory of {@event}: {holder} is whom it befell, so the memory is their own");
+            memories.Add(new MemoryData(holder, @event, secondhand));
+        }
+        return memories;
     }
 
     /// <summary>Reads the optional challenge for the office of Keeper: who stands, who can vote and what is offered.</summary>
@@ -442,6 +552,13 @@ internal sealed class GameData
                 if (isKeeper || resident.Age < Rules.SpeakingAge) throw Wrong(file, $"resident {resident.Id} cannot bring a place ambition");
                 if (Find(wish.For, "ambition beneficiary").Household != resident.Household)
                     throw Wrong(file, $"resident {resident.Id}: a place ambition must name their own household member");
+            }
+            if (resident.Parents.Count > 2 || resident.Parents.Distinct(StringComparer.Ordinal).Count() != resident.Parents.Count)
+                throw Wrong(file, $"resident {resident.Id} has at most two parents, each named once");
+            foreach (string parent in resident.Parents)
+            {
+                // A parent is older than their child, so nobody can be their own ancestor.
+                if (Find(parent, "parent of " + resident.Id).Age <= resident.Age) throw Wrong(file, $"resident {resident.Id}: a parent, {parent}, must be older than their child");
             }
             if (isKeeper && resident.Loyalty is not null) throw Wrong(file, $"the Keeper, {resident.Id}, has no loyalty to the Keeper");
             if (!isKeeper && resident.Loyalty is null) throw Wrong(file, $"resident {resident.Id} needs a loyalty from 0 to 100");

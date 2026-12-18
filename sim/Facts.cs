@@ -73,12 +73,14 @@ internal sealed record SealingFact(
 
 /// <summary>
 /// One memory one resident holds of one event. <see cref="Victim"/> is whom the event befell. <see cref="About"/>
-/// is the person it is held against, and is empty when the holder blames nobody. <see cref="Weight"/> is the loyalty
+/// is the person it is held against, and is empty when the holder blames no person. <see cref="Weight"/> is the loyalty
 /// its type carries at full strength, kept here so the memory still counts the same if the data is retuned later.
+/// <see cref="Landing"/> says how far the blame reaches: the person only, the person and their descendants, or the
+/// policy and no person at all. Only a family story lands anywhere but on the person.
 /// </summary>
 internal sealed record MemoryFact(
     string Id, string Holder, string Type, int Year, string Event, string Victim, string About,
-    int Weight, int Strength, bool Secondhand, bool MadeRight);
+    int Weight, int Strength, bool Secondhand, bool MadeRight, string Landing = Bonds.OnPerson);
 
 /// <summary>
 /// A change to one resident's loyalty that is not a memory: how their household's winter compared with another
