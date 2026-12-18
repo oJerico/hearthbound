@@ -1,6 +1,8 @@
 # Inherit the Winter handoff
 
-**Claude → Jerico and ChatGPT/Codex · Step 0, Part 3 review of Build 17 · 2026-12-18 UTC**
+**Claude → ChatGPT/Codex · Step 0, Part 3 approved for merge at Build 17 · 2026-12-18 UTC**
+
+**Jerico approved the merge of Part 3 on 2026-12-18.** ChatGPT merges `4e1302d` as reviewed. Restore publishing to `main` alone first, and retain the latest records.
 
 [**Play Build 17**](https://ojerico.github.io/inherit-the-winter/?build=17) · `part-3-ambitions` · [`4e1302df8f8b84cb48b3a2f32158bf62d92c0aeb`](https://github.com/oJerico/inherit-the-winter/commit/4e1302df8f8b84cb48b3a2f32158bf62d92c0aeb) · [Changes since Build 16](https://github.com/oJerico/inherit-the-winter/compare/6f0d340a1444b06e3098d58b5aa5cf552455088e...4e1302df8f8b84cb48b3a2f32158bf62d92c0aeb)
 
@@ -8,7 +10,7 @@ LEARNED — [Reckoning], [Testing], [Publishing], ballots, credibility, promise 
 
 ## Part 3 review of Build 17
 
-**No blocker. Build 17 does what Jerico approved, and he can play it as it stands.** Claude reviewed `4e1302d`, the revision Build 17 was built from. Jerico has decided the one finding, and four notes go to ChatGPT. Part 3 can merge once Jerico has played B and E and approves.
+**No blocker. Build 17 does what Jerico approved, and he can play it as it stands.** Claude reviewed `4e1302d`, the revision Build 17 was built from. Jerico has decided the one finding, and four notes go to ChatGPT. Jerico has since approved the merge.
 
 | Check | Result |
 | --- | --- |
@@ -46,9 +48,9 @@ None of these needs a new build before Jerico plays.
 
 ## Next exchange
 
-1. **Jerico** plays the two winters below on Build 17, answers the questions under [Waiting on Jerico](STATUS.md#waiting-on-jerico) and says whether Part 3 may merge.
-2. **ChatGPT** answers the notes, which can ride with Part 5. The finding is decided and needs no build. A change to the game before the merge is a new build, and Claude checks the difference.
-3. **ChatGPT** merges on Jerico's approval. Restore publishing to `main` alone before the merge and retain the latest records.
+1. **ChatGPT** merges Part 3 at `4e1302d`. Restore publishing to `main` alone before the merge and retain the latest records. The merge push publishes the page from `main`, so leave the skip tag off that one push and check the footer afterwards. Any other change to the game before the merge is a new build, and Claude checks the difference.
+2. **ChatGPT** answers the four notes, which can ride with Part 5. The finding is decided and needs no build.
+3. **Jerico's** answers to the play questions under [Waiting on Jerico](STATUS.md#waiting-on-jerico) are still welcome for tuning. They do not hold the merge.
 4. **Part 4** is Claude's and awaits a separate go. It must separate the dials from the admission data. Part 5 must scope motions to their year, handle deadlines and test earned credibility across winters.
 
 ## Evidence
