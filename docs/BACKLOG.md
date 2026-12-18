@@ -25,7 +25,7 @@ One list of ideas that are parked and wrinkles that are known, so none is lost w
 
 | # | Wrinkle | Dealt with |
 | --- | --- | --- |
-| W1 | **Two long files.** With Part 4, `sim/GameData.cs` is about 660 lines and `sim/Describe.cs` about 630. The line where a file is split is 800. Split each by subject before it gets there. | Tidy-up part |
+| W1 | **Two long files.** With Part 4, `sim/GameData.cs` is about 660 lines and `sim/Describe.cs` about 630. Each holds several subjects. Split one only where the split leaves every piece clearer, never for length alone, and otherwise leave it whole. The line where a file must be looked at is 800. | Tidy-up part |
 | W2 | **A year after another is a starting state of its own.** In Part 4, `election-successor` stands in for the winter after a lost election. | Part 5, which builds the second year |
 | W3 | **A shared command table, and the heat checks inside `SetHeat`.** Both were put off on 2026-12-15. | Tidy-up part, if still worth it |
 | W4 | **No standing check for the machine's language.** A run must not change with the language a PC is set to. Tried by hand on 2026-12-18: three starting states under Swedish, Turkish, Arabic, German and Persian gave the same state, record and lines. The browser page is built without language data, so it is not affected. Make it a test before the PC client. | Before Step 1 |

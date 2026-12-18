@@ -271,7 +271,7 @@ It is built in six parts, after two set-up parts with no game code. Each part en
 | 4 | Succession and the inherited story | Tests C and D play from start to finish |
 | 5 | The second year and promise deadlines | A promise kept and the same promise broken are judged correctly in year two |
 | 6 | Scripted Keepers and the automated report | A report on the same 100 starting inputs per Keeper, and one of those runs replayed in the browser |
-| 7 | Tidy-up before Step 1: long files split by subject, the wrinkles `docs/BACKLOG.md` marks for it cleared, and Step 0's history moved to the lessons archive | Every starting state replays to the same checksums as before the tidy-up, every test passes, and no simulation file is past the line without a recorded reason |
+| 7 | Tidy-up before Step 1: files that hold more than one subject split by subject and none split for length alone, the wrinkles `docs/BACKLOG.md` marks for it cleared, and Step 0's history moved to the lessons archive | Every starting state replays to the same checksums as before the tidy-up, every test passes, and no simulation file is past the line without a recorded reason |
 
 ## 7. Tests A to E (confirmed)
 

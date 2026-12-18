@@ -63,7 +63,7 @@ Two assistants must never build at once.
 - Every rule has a test.
 - No new dependency without a line in `docs/LEARNED.md` saying why.
 - No threading, frameworks or optimization until a benchmark shows a need.
-- A simulation file past 800 lines is split, or `sim-tests/CodeRuleTests.cs` records in one line why it stays whole.
+- No file is split for its length alone. A simulation file past 800 lines is looked at: where it holds more than one subject it is split by subject, and where it holds one, `sim-tests/CodeRuleTests.cs` records in one line why it stays whole.
 - `sim-tests/GroundRuleTests.cs` and `sim-tests/CodeRuleTests.cs` hold the rules above that a machine checks, and a break fails the build. A new rule a machine can check goes there with its reason. A change to their lists is reviewed like a change to the contract.
 
 ## Reviewing

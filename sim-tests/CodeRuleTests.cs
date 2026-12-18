@@ -9,11 +9,14 @@ namespace InheritTheWinter.SimTests;
 /// <summary>
 /// The code rules in docs/RULES.md that a machine can hold and GroundRuleTests does not already: no order taken from
 /// a collection that keeps none, no built-in hash code, no downloaded package, and no simulation file grown past the
-/// line where it is split. A break fails the build, so the rule does not depend on anyone remembering it.
+/// line where it must be looked at. A break fails the build, so the rule does not depend on anyone remembering it.
 /// </summary>
 public static class CodeRuleTests
 {
-    /// <summary>A simulation file longer than this is split, or says below why it stays whole.</summary>
+    /// <summary>
+    /// A simulation file longer than this is looked at. One that holds more than one subject is split by subject. One
+    /// that holds a single subject, such as one long list, stays whole and says so below. Nothing is split for length alone.
+    /// </summary>
     private const int LongFile = 800;
 
     /// <summary>
@@ -93,8 +96,8 @@ public static class CodeRuleTests
     }
 
     /// <summary>
-    /// docs/RULES.md: a simulation file past the line is split, or the list above says in one line why it stays
-    /// whole. The reason is the reviewer's to accept, and a file that no longer needs one loses it.
+    /// docs/RULES.md: a simulation file past the line is split by subject where it holds more than one, or the list
+    /// above says in one line why it stays whole. The reason is the reviewer's to accept, and a file that no longer needs one loses it.
     /// </summary>
     public static void ALongFileIsSplitOrSaysWhy()
     {
@@ -107,7 +110,7 @@ public static class CodeRuleTests
             if (lines > LongFile)
             {
                 long_.Add(name);
-                Check.That(listed, $"sim/{name} is {lines} lines, past the line of {LongFile}: split it, or add it to StaysWhole in CodeRuleTests.cs with the reason");
+                Check.That(listed, $"sim/{name} is {lines} lines, past the line of {LongFile}: if it holds more than one subject, split it by subject, and if it holds one, add it to StaysWhole in CodeRuleTests.cs with the reason");
             }
             else
             {
