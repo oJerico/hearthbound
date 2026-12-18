@@ -395,6 +395,66 @@ public static class LeadershipTests
         Check.That(Simulation.Replay(sim.RunRecord().ToText()).Matches, "and the run replays");
     }
 
+    /// <summary>
+    /// A mandate is written as the Reckoning closes, after its votes are counted, so it never changes what that
+    /// Reckoning's answers say about the vote. Seed 1 with adequate, adequate, cold: both items are promised and the
+    /// adequate offer is matched, all of which the Furnace can give. Carmen Reyes wins all the same, and her
+    /// mandate asks a second warm place of next winter. That is said as next winter's problem, on the succession.
+    /// </summary>
+    public static void AMandateWrittenAfterTheVoteLeavesItsExplanationsAlone()
+    {
+        const string pledge = "The heat commitments for year 11 clash. Conflicting promises earn no support.";
+        const string shortfall = "The Furnace cannot give all the heat now granted and promised for year 11. That is next winter’s problem for Carmen Reyes. "
+            + "The vote just held was counted before the mandate was written.";
+        string Answers(Simulation sim) => string.Join(" | ", sim.Agenda().Items.OrderBy(item => item.Id, StringComparer.Ordinal).Select(item => $"{item.Id} {item.Household} {item.Level}: {item.AnswerLine}"));
+
+        // The apprentice the starting state drafted stays in the place, so the agenda holds the two heat demands alone.
+        Simulation sim = Play.Start(1, Challenge);
+        Play.Heat(sim, "adequate,adequate,cold");
+        Play.Accepted(sim.SealDoors(), "SealDoors");
+        Play.Accepted(sim.ResolveWinter(), "ResolveWinter");
+        Play.Accepted(sim.AnswerItem("a1", Play.Promise), "promise the Keeper's own household the warm place");
+        Play.Accepted(sim.AnswerItem("a2", Play.Promise), "promise the Lindqvist household adequate heat");
+        Play.Accepted(sim.MakePromise("h1", "match-offer", "o2"), "match the offer of adequate heat at home");
+        string before = Answers(sim);
+        Check.Same("a1 h1 warm: Promised. It is in the ledger as p2 and comes due in year 11. | a2 h3 adequate: Promised. It is in the ledger as p3 and comes due in year 11.",
+            before, "a warm place, adequate heat and the match can all be given, so neither promise is marked");
+        Check.Same("", sim.Leadership()!.Offers.Single(offer => offer.Id == "o2").ClashLine, "and the match is not marked either");
+        Check.That(sim.Succession() is null, "nobody has succeeded yet");
+        Play.Accepted(sim.CloseReckoning(), "CloseReckoning");
+
+        LeadershipReadout vote = sim.Leadership()!;
+        Check.That(vote is { Held: true, KeeperStays: false, ForKeeper: 2, ForChallenger: 4 }, "Carmen Reyes wins 4 to 2: " + vote.Result);
+        LeaderBallotReadout anton = vote.Ballots.Single(ballot => ballot.Resident == "r2");
+        Check.That(anton is { Offer: "o2", OfferPoints: 1, Match: "p4", MatchPoints: 1, MatchConflict: false, ForChallenger: false }, "Anton Brandt's ballot counted the match: " + anton.Line);
+        Check.That(anton.Line.Contains("Ilse Brandt’s matching promise counts -1.") && !anton.Line.Contains("counts for nothing"), "and it still says so once the office has changed hands: " + anton.Line);
+
+        SuccessionReadout succession = sim.Succession()!;
+        Check.Same("h3:warm,h1:adequate", string.Join(",", succession.Mandate.Select(promise => $"{promise.Household}:{promise.Level}")), "the mandate is in the ledger, a second warm place in it");
+        Check.Same(before, Answers(sim), "the answers say after the close exactly what they said before it");
+        Check.That(!Answers(sim).Contains(pledge), "so no promise is said to have earned nothing when the ballots counted it");
+        Check.Same(shortfall, succession.ShortfallLine, "the overfilled winter is said on the succession, as next winter's problem");
+        Check.That(Simulation.Replay(sim.RunRecord().ToText()).Matches, "and the run replays");
+
+        // A mandate that fits beside everything else owed says nothing.
+        Check.Same("", Lost().Succession()!.ShortfallLine, "a succession that leaves next winter able to give it all carries no such line");
+        Check.Same("", Play.Start(1, "election-successor").Succession()!.ShortfallLine, "nor does the successor's own year, where the forecast speaks for the winter");
+
+        // The clash of seed 12 stood in the vote itself, so its promise still says so after the close.
+        Simulation clash = Play.Start(12, Challenge);
+        Play.Winter(clash, "adequate,cold,adequate", "r6");
+        Play.Accepted(clash.AnswerItem("a2", Play.Refuse), "refuse the Reyes household");
+        Play.Accepted(clash.AnswerItem("a1", Play.Promise), "promise the warm place at home");
+        Play.Accepted(clash.MakePromise("h3", "match-offer", "o1"), "and match the warm offer, which cannot both be kept");
+        string marked = Answers(clash);
+        Check.That(marked.Contains("a1 h1 warm: Promised. It is in the ledger as p2 and comes due in year 11.\n" + pledge), "seed 12: the promise is marked before the vote: " + marked);
+        Play.Accepted(clash.CloseReckoning(), "CloseReckoning");
+        Check.That(clash.Leadership() is { Held: true, KeeperStays: false }, "seed 12: Carmen Reyes wins there too");
+        Check.Same(marked, Answers(clash), "and a clash the vote did count is still said after it");
+        Check.That(clash.Leadership()!.Ballots.Single(ballot => ballot.Resident == "r7") is { MatchConflict: true, MatchPoints: 0 }, "as Hanna Lindqvist's ballot has it");
+        Check.Same(shortfall, clash.Succession()!.ShortfallLine, "and next winter is still owed more than it can give");
+    }
+
     /// <summary>The challenge year played so that Ilse Brandt loses: the Lindqvist household cold and the best heat at home.</summary>
     private static Simulation Lost(int seed = 1)
     {

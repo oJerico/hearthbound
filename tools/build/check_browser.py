@@ -262,6 +262,8 @@ def play_challenge(page, width):
             expect(page.locator("#succession-line")).to_contain_text("Carmen Reyes succeeds Ilse Brandt")
             assert page.locator("#succession [data-promise-line]").count() >= 3, "The succession lists too few promises"
             expect(page.locator('#chronicle [data-entry="succession"]')).to_have_count(1)
+            expect(page.locator("#succession-shortfall")).to_have_count(0)
+            expect(page.locator("[data-answer-line]", has_text="earn no support")).to_have_count(0)
             expect(page.locator("#loyalty h3")).to_have_text("Loyalty to the new Keeper")
             expect(page.locator('[data-why="r5"]')).to_have_count(0)
             expect(page.locator('[data-why="r1"]')).to_have_count(1)
@@ -294,6 +296,9 @@ def play_challenge(page, width):
     tap(page, "SetHeat", ["h1", "cold"])
     tap(page, "SetHeat", ["h2", "adequate"])
     expect(page.locator("[data-promises-line]")).to_contain_text("keeps 1 and breaks 1")
+    expect(page.locator("[data-promises-line]")).to_contain_text("their largest gain and their largest loss once each. Both can apply in the same winter.")
+    expect(page.locator('[data-due="p2"]')).to_contain_text("Hanna Lindqvist +2")
+    expect(page.locator('[data-due="p3"]')).to_contain_text("Hanna Lindqvist −4")
     expect(page.locator('[data-due="p3"]')).to_have_attribute("data-outcome", "broken")
     expect(page.locator('[data-due="p3"]')).to_contain_text("Ilse Brandt −12")
     expect(page.locator('[data-comply="r1"]')).to_contain_text("breaks the promise")
@@ -356,9 +361,48 @@ def play_clash(page, width):
     expect(page.locator('[data-leader-ballot="r7"]')).to_contain_text("matching promise counts for nothing")
     expect(page.locator('[data-leader-ballot="r7"]')).to_have_attribute("data-for", "challenger")
     expect(page.locator("[data-clash-line]")).to_have_count(0)
+    expect(page.locator('[data-item-card="a1"] [data-answer-line]')).to_contain_text("Conflicting promises earn no support")
+    expect(page.locator("#succession-shortfall")).to_contain_text("next winter’s problem for Carmen Reyes")
     fits(page, "after a vote lost with a clashing match")
     page.locator("#choose-winter").click()
     print(f"{width}px: a match that clashes with a promise warned of before it, after it and at the close, counted for nothing, and its replay passed")
+
+
+def play_mandate(page, width):
+    """Promises and a match that all fit, and a lost vote. The mandate written afterwards asks more of next winter than it can give: the answers say what they said before the close, and the succession names it as next winter's problem."""
+    page.locator('[data-scenario="election-challenge"]').click()
+    page.locator("#seed").fill("1")
+    page.locator("#begin").click()
+    expect(page.locator("body")).to_have_attribute("data-phase", "sealing")
+    for home, level in zip(("h1", "h2", "h3"), ("adequate", "adequate", "cold")):
+        tap(page, "SetHeat", [home, level])
+    tap(page, "SealDoors", [])
+    tap(page, "ResolveWinter", [])
+    read_report(page, "reckoning")
+    read_agenda(page)
+    tap(page, "AnswerItem", ["a1", "promise"])
+    tap(page, "AnswerItem", ["a2", "promise"])
+    page.locator('[data-match="o2"]').click()
+    expect(page.locator('[data-match-line="o2"]')).to_contain_text("You matched this offer")
+    expect(page.locator('[data-clash-line="o2"]')).to_have_count(0)
+    expect(page.locator("#close-clash")).to_have_count(0)
+    before = [line.inner_text() for line in page.locator("[data-answer-line]").all()]
+    assert len(before) == 2 and not any("earn no support" in line for line in before), f"A promise that fits is marked before the vote: {before}"
+    page.locator("#close").click()
+    read_report(page, "turn-of-year")
+    expect(page.locator("#challenge")).to_have_attribute("data-stays", "false")
+    expect(page.locator('[data-leader-ballot="r2"]')).to_contain_text("Ilse Brandt’s matching promise counts -1.")
+    after = [line.inner_text() for line in page.locator("[data-answer-line]").all()]
+    assert after == before, f"The close changed what the answers say about the vote: {before} became {after}"
+    expect(page.locator("#succession-shortfall")).to_have_text(
+        "The Furnace cannot give all the heat now granted and promised for year 11. That is next winter’s problem for Carmen Reyes. "
+        "The vote just held was counted before the mandate was written.")
+    fits(page, "a mandate that overfills next winter")
+    if os.getenv("SCREENSHOTS"):
+        page.locator("#succession").screenshot(path=f"build/browser-{width}-shortfall.png")
+        page.locator('[data-item-card="a1"]').screenshot(path=f"build/browser-{width}-answers-after.png")
+    page.locator("#choose-winter").click()
+    print(f"{width}px: a mandate written after the vote left the answers as they were and was named as next winter's problem, and its replay passed")
 
 
 def play_grudge(page, width):
@@ -445,6 +489,7 @@ with sync_playwright() as playwright:
         play_new_winters(page, width)
         play_challenge(page, width)
         play_clash(page, width)
+        play_mandate(page, width)
         play_grudge(page, width)
         page.locator('[data-scenario="bad-winter"]').click()
         # The golden run, tapped in the page.

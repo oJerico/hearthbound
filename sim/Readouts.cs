@@ -263,11 +263,15 @@ public sealed record LeadershipReadout(
 /// <summary>
 /// The latest change of Keeper. <see cref="Year"/> is the year whose Reckoning decided it.
 /// <see cref="Mandate"/> are the promises the new Keeper won the office on, and <see cref="Moved"/> the open
-/// promises that bind the office and passed to the new Keeper with it.
+/// promises that bind the office and passed to the new Keeper with it. <see cref="ShortfallLine"/> is said in the
+/// year of the change, and only when the mandate and everything else owed the coming winter cannot all be given.
 /// </summary>
 public sealed record SuccessionReadout(
     int Year, string OldKeeper, string NewKeeper, string Line, string MandateLine, string MovedLine,
-    IReadOnlyList<PromiseReadout> Mandate, IReadOnlyList<PromiseReadout> Moved);
+    IReadOnlyList<PromiseReadout> Mandate, IReadOnlyList<PromiseReadout> Moved)
+{
+    public string ShortfallLine { get; init; } = "";
+}
 
 /// <summary>
 /// The promise ledger: every promise, the ones that came due this year with how each was judged, and the ones

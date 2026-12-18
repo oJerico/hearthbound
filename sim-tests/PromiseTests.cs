@@ -145,7 +145,7 @@ public static class PromiseTests
         Check.That(sim.Residents().Single(resident => resident.Id == "r5").Loyalty is null, "and the new Keeper has none");
 
         ForecastReadout forecast = sim.Forecast();
-        Check.Same("Promises that come due this winter: 2. Give every household a heat level to see which of them this draft keeps. Each resident counts only the largest gain and the largest loss among them, so the amounts on two cards are never added together.", forecast.PromisesLine, "the forecast, before any heat is set");
+        Check.Same("Promises that come due this winter: 2. Give every household a heat level to see which of them this draft keeps. Each resident counts their largest gain and their largest loss once each. Both can apply in the same winter.", forecast.PromisesLine, "the forecast, before any heat is set");
         Check.That(forecast.Promises.All(promise => promise is { Outcome: "undecided", Origin: "mandate", Given: "", Effects.Count: 0 }), "nothing is decided yet");
         Check.Same("The Lindqvist household has no heat level yet.", forecast.Promises[0].Line, "and the line says why");
         Check.Same("It is part of the mandate, so breaking it weighs more. Kept, it adds 2 to the loyalty of each person it was made to. Broken, it takes 12 from each of them and 4 from each "
@@ -181,7 +181,7 @@ public static class PromiseTests
         Simulation sim = Play.Start(1, Successor);
         Play.Heat(sim, "cold,adequate,warm");
         ForecastReadout forecast = sim.Forecast();
-        Check.Same("Promises that come due this winter: 2. This draft keeps 1 and breaks 1. Each resident counts only the largest gain and the largest loss among them, so the amounts on two cards are never added together.", forecast.PromisesLine, "the summary");
+        Check.Same("Promises that come due this winter: 2. This draft keeps 1 and breaks 1. Each resident counts their largest gain and their largest loss once each. Both can apply in the same winter.", forecast.PromisesLine, "the summary");
         PromiseForecast lindqvist = forecast.Promises[0], brandt = forecast.Promises[1];
         Check.That(lindqvist is { Promise: "p2", Household: "h3", Level: "warm", Given: "warm", Outcome: "kept" }, "the warm place is kept");
         Check.Same("This draft keeps it: the Lindqvist household is set to warm.", lindqvist.Line, "its line");
@@ -196,6 +196,45 @@ public static class PromiseTests
         Check.Same("This draft breaks the promise that the Brandt household will have at least adequate heat. Loyalty would stand at 17.", ilse.ReasonLine, "and her reason says so");
         ComplianceReadout hanna = forecast.Compliance.Single(one => one.Resident == "r7");
         Check.That(hanna is { Loyalty: 55, Outlook: 60, Reason: "loyal" }, "Hanna Lindqvist gains from her own promise and loses as a witness to the other");
+    }
+
+    /// <summary>
+    /// The sentence the forecast says once, held to the two cases it has to cover. A gain on one card and a loss on
+    /// another both reach the same resident. Two losses do not: only the larger is counted, on one card.
+    /// </summary>
+    public static void AGainAndALossBothApplyAndTwoLossesCountOnce()
+    {
+        const string once = " Each resident counts their largest gain and their largest loss once each. Both can apply in the same winter.";
+        string OnTheCards(ForecastReadout forecast, string resident) =>
+            string.Join(",", forecast.Promises.SelectMany(promise => promise.Effects).Where(effect => effect.Resident == resident).Select(effect => effect.Amount));
+        int FromPromises(Simulation sim, string resident) =>
+            sim.Why(resident).Contributions.Where(part => part.Year == 11 && part.Source is "promise-kept" or "promise-broken").Sum(part => part.Amount);
+        (ForecastReadout Forecast, Simulation After) Sealed(string levels)
+        {
+            Simulation sim = Play.Start(1, Successor);
+            Play.Heat(sim, levels);
+            ForecastReadout forecast = sim.Forecast();
+            Check.That(forecast.PromisesLine.EndsWith(once, StringComparison.Ordinal), levels + ": the summary ends with the sentence: " + forecast.PromisesLine);
+            Play.Accepted(sim.AssignApprentice("r6"), "AssignApprentice");
+            Play.Accepted(sim.SealDoors(), "SealDoors");
+            Play.Accepted(sim.ResolveWinter(), "ResolveWinter");
+            return (forecast, sim);
+        }
+
+        // One kept and one broken. Hanna Lindqvist gains 2 from the promise kept to her and loses 4 as a witness to the other.
+        (ForecastReadout mixed, Simulation afterMixed) = Sealed("cold,adequate,warm");
+        Check.Same("kept,broken", string.Join(",", mixed.Promises.Select(promise => promise.Outcome)), "the first draft keeps one promise and breaks one");
+        Check.Same("2,-4", OnTheCards(mixed, "r7"), "Hanna Lindqvist is on both cards, with a gain and a loss");
+        Check.Same(-2, FromPromises(afterMixed, "r7"), "and the winter applies both: 2 gained and 4 lost");
+
+        // Both broken. Each resident is on one card only, with their larger loss, and loses that much and no more.
+        (ForecastReadout both, Simulation afterBoth) = Sealed("cold,warm,adequate");
+        Check.Same("broken,broken", string.Join(",", both.Promises.Select(promise => promise.Outcome)), "the second draft breaks both");
+        foreach ((string resident, int loss) in new[] { ("r4", -4), ("r6", -4), ("r7", -12), ("r1", -12) })
+        {
+            Check.Same(Digits.Of(loss), OnTheCards(both, resident), resident + " is on one card only");
+            Check.Same(loss, FromPromises(afterBoth, resident), resident + " loses that once, not once for each broken promise");
+        }
     }
 
     public static void TheOutlookIsTheLoyaltyTheWinterLeavesBeforeItsHarms()

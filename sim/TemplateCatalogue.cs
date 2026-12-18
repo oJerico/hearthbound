@@ -264,6 +264,7 @@ internal static class TemplateCatalogue
         ("succession.mandate", new[] { "new", "count" }),
         ("succession.moved", new[] { "new", "count" }),
         ("succession.moved.none", new[] { "new" }),
+        ("succession.shortfall", new[] { "new", "due" }),
         ("chronicle.match", new[] { "keeper", "household", "wanted", "due" }),
         ("chronicle.promise-kept", new[] { "keeper", "household", "wanted" }),
         ("chronicle.promise-kept.mandate", new[] { "keeper", "household", "wanted" }),

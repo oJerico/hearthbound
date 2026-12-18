@@ -43,7 +43,7 @@ Every command is also rejected in the wrong phase, and when it names a household
 | `Settlement` | Heat budget and heat used, the cost of each heat level, the number of warm places and how many are taken, the drafted or fixed allocation, the Furnace engineer, the apprentice, and which residents can hold the apprentice place | 1 |
 | `Households` | Members, drafted heat level and last winter's level | 1 |
 | `Residents` | Name, age, household, post, traits, values, loyalty to the Keeper and whether the resident is frail. The Keeper has no loyalty figure. An optional ambition carries its kind, named resident (`for`), strength and finished line. | 1 |
-| `Forecast` | For the current draft: each household's expected outcome and warnings, each member's risk with its causes, the warnings that concern everyone, and whether a shortage is unavoidable. From Part 2, a summary line and each asked resident's compliance: the order, whether it can be refused, the answer, their loyalty now and where it would stand, the reason and the demand, each with a finished line. From Part 4, every promise of heat that comes due this winter: whether the draft keeps it, breaks it or leaves it undecided, what that would do to each resident's loyalty, and a line that says what is at stake. When more than one comes due, the summary line says once that a resident counts only the largest gain and the largest loss. After `SealDoors`, the stored copy. | 1, compliance in 2, promises in 4 |
+| `Forecast` | For the current draft: each household's expected outcome and warnings, each member's risk with its causes, the warnings that concern everyone, and whether a shortage is unavoidable. From Part 2, a summary line and each asked resident's compliance: the order, whether it can be refused, the answer, their loyalty now and where it would stand, the reason and the demand, each with a finished line. From Part 4, every promise of heat that comes due this winter: whether the draft keeps it, breaks it or leaves it undecided, what that would do to each resident's loyalty, and a line that says what is at stake. When more than one comes due, the summary line says once that a resident counts their largest gain and their largest loss once each, and that both can apply in the same winter. After `SealDoors`, the stored copy. | 1, compliance in 2, promises in 4 |
 | `WinterReport` | A summary line, every harm with its cause record, and the residents who came through unharmed | 1 |
 | `Ledger` | Every promise record, a summary of which promises came due and whether each was kept or broken, and the promises still pending in this meeting. None of these takes an agenda slot. Each promise also says how it came to be made (`answer`, `hearing`, `match` or `mandate`), who answers for it now, and the offer it matched or kept. | 2, due promises and origins in 4 |
 | `Agenda` | Up to three items in slot order, each with speaker, backers and why each backs, demand, the harms behind it, its finished line, why it has its slot and the answer it was given. Also the eligible demands that got no slot, and thanks and milestones. Before the winter has passed it says the agenda is not set. | 2, proposals and thanks in 3 |
@@ -52,7 +52,7 @@ Every command is also rejected in the wrong phase, and when it names a household
 | `Dials(resident)` | Affection, Trust and Respect toward each other resident, in ID order. Unspecified ties start at 50. See Ties. | 3, every starting state in 4 |
 | `VoteResult` | The admission vote: each voter's choice with reasons and amounts, and the outcome | 3 |
 | `Leadership` | The challenge for the office of Keeper: who stands, who can vote, the Keeper's years in office, each offer with whether the Keeper matched it or still can and, in `ClashLine`, a warning when a match of it is or would be caught in a clash, and, once the Reckoning has closed, every ballot with its amounts and the result. Null when the starting state has no challenge. | 4 |
-| `Succession` | The latest change of Keeper: the year it was decided, old Keeper, new Keeper, the mandate, and which promises moved with the office. Null when there was none. | 4 |
+| `Succession` | The latest change of Keeper: the year it was decided, old Keeper, new Keeper, the mandate, which promises moved with the office and, in `ShortfallLine`, a warning when the heat now owed for next winter cannot all be given. Null when there was none. | 4 |
 | `Chronicle` | A summary line and every year whose Reckoning has closed, oldest first. Each year has its Keeper and its entries in order, and each entry has its kind, the event and the agenda item behind it where there is one, the residents involved and a finished line. | 2 |
 | `RunRecord` | The replay record described below | 1 |
 
@@ -154,6 +154,7 @@ The Keeper who answers for the promise is never moved by it. The forecast shows 
 - Both stay in the ledger, open, and each is judged when its winter comes.
 - A grant is still held to the grants alone. A promise never reserves heat and never bars a later grant.
 - The clash is said before the Reckoning closes: on the promise that answered an item, on a matched offer, and on an offer not yet matched, where a match would count for nothing. An offer carries it in `ClashLine`, apart from its other lines, so a client can show it as a warning and repeat a matched offer's where the Reckoning is closed.
+- A warning about a vote describes the vote that was held. A mandate is written as the Reckoning closes, after its votes are counted, so the warning on a promise never counts a mandate of that same Reckoning: it says after the close what it said before it. What the mandate adds to next winter is said on the succession (see Succession).
 
 ### Starting ambitions
 
@@ -231,6 +232,7 @@ When the challenger wins, the office changes hands as `CloseReckoning` ends. `Su
 
 - Each offer becomes a promise in the ledger with the origin `mandate`, made by the new Keeper, due next winter, witnessed by every resident of 14 or older but the new Keeper.
 - Every open promise that binds the office passes to the new Keeper, who now answers for it. A promise the former Keeper matched an offer with passes too.
+- The mandate joins the heat owed for next winter. When that can no longer all be given, `Succession` says so in `ShortfallLine`, in the year of the change, as next winter's problem for the new Keeper. It changes nothing in the vote just held. The line is empty otherwise.
 - The new Keeper first seals the doors next year. The former Keeper stays in the Hall as a resident and has a loyalty to the new Keeper like anybody else.
 - Loyalty starts again toward the new Keeper. A resident's standing is their Trust in the new Keeper, and nothing recorded toward the former Keeper counts. See "What counts toward the Keeper" under Memory.
 
@@ -285,7 +287,7 @@ The record also holds the checksum after each finished phase, and it has a text 
 inherit-the-winter-run 1
 scenario bad-winter
 rules 9
-data ea4e6cdf04bcdc83
+data 0e9933520f144ac1
 seed 1
 command SetHeat h1 warm
 command SetHeat h2 cold
@@ -417,7 +419,8 @@ Each of these was open or unstated in the agreed contract. Claude settled it whi
 | A resident counts the heaviest kept and the heaviest broken promise once each in a year | Promise |
 | The forecast lists each due promise with its outcome under the draft and its effects, and compliance counts them and can name `promise-broken` as the reason | Readouts, Compliance |
 | One list of the heat owed for a winter serves every check on a word: grants, promises that answered an item, matches, mandate promises and promises already in the ledger. The review of Build 20 found a match checked against grants alone, which let a clashing match turn a lost vote into a tie. Rules version 9. | Promise, Vote, Leadership vote |
-| With more than one promise due, the forecast says once that a resident counts only the largest gain and the largest loss | Readouts |
+| With more than one promise due, the forecast says once that a resident counts their largest gain and their largest loss once each, and that both can apply in the same winter | Readouts |
+| A mandate is written after the vote, so a warning about a vote never counts it. `Succession` says in `ShortfallLine` when the mandate leaves next winter owed more than it can give. The review of Build 22 found a new mandate changing what the agenda said about a vote already held. | Promise, Succession, Readouts |
 | A year after a succession is a starting state of its own until Part 5 builds the second year | Succession, What Part 4 adds |
 | A starting state can tell past harms and the memories held of them | Memory |
 | A family story has the type `family-story`, the weight of the harmed resident's own memory and half strength | Memory |

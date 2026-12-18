@@ -522,11 +522,15 @@ internal static class Describe
         List<PromiseReadout> Listed(IReadOnlyList<string> ids) =>
             state.Promises.Where(promise => ids.Contains(promise.Id)).Select(promise => Promise(state, text, promise)).ToList();
         List<PromiseReadout> mandate = Listed(succession.Mandate), moved = Listed(succession.Moved);
+        // The vote was counted before the mandate was written, so what the mandate overfills belongs to the coming winter.
+        string shortfall = state.Year == succession.Year && Reckoning.Overcommitted(state, succession.Year + 1) is not null
+            ? text.Line("succession.shortfall", ("new", next), ("due", Digits.Of(succession.Year + 1)))
+            : "";
         return new SuccessionReadout(succession.Year, succession.Old, succession.New,
             text.Line("succession.line", ("old", old), ("new", next), ("year", Digits.Of(succession.Year + 1))),
             text.Line("succession.mandate", ("new", next), ("count", Digits.Of(mandate.Count))),
             moved.Count == 0 ? text.Line("succession.moved.none", ("new", next)) : text.Line("succession.moved", ("new", next), ("count", Digits.Of(moved.Count))),
-            mandate, moved);
+            mandate, moved) { ShortfallLine = shortfall };
     }
 
     private static string Signed(int number) => (number > 0 ? "+" : "") + Digits.Of(number);

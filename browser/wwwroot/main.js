@@ -604,7 +604,8 @@ function successionPanel(view) {
         listed(succession.mandate),
         el('h4', { text: 'What came with the office' }),
         el('p', { class: 'line', text: succession.movedLine }),
-        listed(succession.moved));
+        listed(succession.moved),
+        succession.shortfallLine ? el('p', { class: 'line caution', id: 'succession-shortfall', text: succession.shortfallLine }) : null);
 }
 
 function ledgerPanel(view) {

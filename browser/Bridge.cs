@@ -167,6 +167,7 @@ public sealed class Bridge
         json.WriteString("line", succession.Line);
         json.WriteString("mandateLine", succession.MandateLine);
         json.WriteString("movedLine", succession.MovedLine);
+        json.WriteString("shortfallLine", succession.ShortfallLine);
         Promises(json, "mandate", succession.Mandate);
         Promises(json, "moved", succession.Moved);
         json.WriteEndObject();
