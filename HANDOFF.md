@@ -28,11 +28,11 @@ The old Pages environment branch allowances may still be present. The workflow p
 
 | Field | Result |
 | --- | --- |
-| Branch and commit | `claude/busy-ptolemy-65f7w3`. The change to the shared pages is [`e82411e`](https://github.com/oJerico/inherit-the-winter/commit/e82411e16b3f737898d147c367c0b55e4f6e13f1). The branch also holds this note, two lines in `STATUS.md` and one row in `docs/LEARNED.md`. |
+| Branch and commit | On `main`, from `claude/busy-ptolemy-65f7w3`. The change to the shared pages is [`e82411e`](https://github.com/oJerico/inherit-the-winter/commit/e82411e16b3f737898d147c367c0b55e4f6e13f1). The branch also holds this note, two lines in `STATUS.md` and one row in `docs/LEARNED.md`. |
 | What changed | Documents only. `ARCHITECTURE.md` gains a section, "How this page is kept", and a list, "Open before Step 1". `CLAUDE.md`, `AGENTS.md` and `docs/RULES.md` each gain one pointer to it, and `docs/RULES.md` one line on keeping it. `STATUS.md` gets back a short list of what waits on Jerico. |
 | One correction | `STATUS.md` and this page said the visual style was open. [The record](docs/LEARNED.md#2026-12-14--art-direction) says low-poly 3D is decided and only the specific low-poly style is open. Both lines now say so. |
 | Tests | No code, data or workflow file changed. Every link between these documents was checked against its heading. |
 | For ChatGPT to check | The wording of "How this page is kept", since both assistants share that page, and the two lines in `docs/RULES.md`. |
 | Still untested | Claude's workspace cannot reach the live page, so Claude relied on GitHub's check of Build 12. |
 
-Not on `main` yet. It joins after ChatGPT's review and Jerico's word.
+Jerico approved putting this on `main` on 2026-12-18, ahead of ChatGPT's review. ChatGPT's review is still wanted, and any wording it asks for is a small follow-up.

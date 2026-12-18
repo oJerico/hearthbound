@@ -21,7 +21,7 @@
 ## Waiting on Jerico
 
 1. **The go for Part 3**, Ambitions and proposals. Playing Build 12 first is welcome, and not required.
-2. **Claude's small document change**, described in [HANDOFF](HANDOFF.md#claudes-pointers-to-architecturemd-for-review). It waits for ChatGPT's review and his word before it joins `main`.
+2. **Nothing on Claude's small document change.** He approved it onto `main` on 2026-12-18. ChatGPT's review of the wording is [still wanted](HANDOFF.md#claudes-pointers-to-architecturemd-for-review).
 3. **Before Step 1:** the simulation pace, the engine trial and refused heat offers. [ARCHITECTURE](ARCHITECTURE.md#shared-recommendations-before-step-1) holds what both assistants recommend. A cloud environment for Claude is set up then too.
 4. **Open design choices:** the Hall's former use, the low-poly style and household stoves.
 5. **Housekeeping, whenever convenient:** the `part-1b-rename` and `part-2-reckoning` branch rules in Settings, Environments, `github-pages` can go.
