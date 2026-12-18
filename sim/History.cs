@@ -14,6 +14,9 @@ internal static class History
     public const string QuietWinter = "quiet-winter";
     public const string Demand = "demand";
     public const string QuietReckoning = "quiet-reckoning";
+    public const string Match = "match";
+    public const string LeadershipVote = "leadership";
+    public const string Succession = "succession";
 
     /// <summary>What became of a demand that got no slot.</summary>
     public const string Unheard = "unheard";
@@ -100,12 +103,37 @@ internal static class History
             Add("hearing", "", "", text.Line("chronicle.hearing", ("keeper", keeper),
                 ("sponsor", Name(request.Sponsor)), ("family", request.Family)), sealing.Keeper, request.Sponsor);
         }
-        if (state.Motion is Motion motion && motion.Year == sealing.Year)
+        bool voted = state.Motion is Motion motion && motion.Year == sealing.Year;
+        if (voted)
         {
             VoteReadout vote = Admissions.Read(state, text, state.Scenario.Request!);
-            Add("admission", motion.Event, motion.Id, vote.Result, vote.Ballots.Select(b => b.Resident).ToArray());
+            Add("admission", state.Motion!.Event, state.Motion.Id, vote.Result, vote.Ballots.Select(b => b.Resident).ToArray());
         }
-        else if (items.Count == 0 && !pledged)
+
+        // The office: each offer the Keeper matched, then the vote, then the change of Keeper if there was one.
+        List<PromiseFact> matches = state.Promises.Where(promise => promise.Origin == Leadership.ByMatch && promise.YearMade == sealing.Year).ToList();
+        ElectionFact? election = state.Elections.Find(one => one.Year == sealing.Year);
+        foreach (PromiseFact match in matches)
+        {
+            Add(Match, "", "", text.Line("chronicle.match", ("keeper", Name(match.Maker)), ("due", Digits.Of(match.YearDue)),
+                ("household", Describe.HouseholdName(text, state.Household(match.Household)!)), ("wanted", text.Fill("level.asked." + Names.Of(match.Level)))),
+                new[] { match.Maker }.Concat(match.Beneficiaries).ToArray());
+        }
+        if (election is not null)
+        {
+            string challenger = Name(election.Challenger);
+            Add(LeadershipVote, election.Event, "", text.Line(
+                election.ChallengerWins ? "chronicle.leadership.falls" : election.ForChallenger == election.ForKeeper ? "chronicle.leadership.tied" : "chronicle.leadership.stays",
+                ("keeper", Name(election.Keeper)), ("challenger", challenger),
+                ("forKeeper", Digits.Of(election.ForKeeper)), ("forChallenger", Digits.Of(election.ForChallenger))),
+                new[] { election.Challenger, election.Keeper }.Concat(election.Ballots.Select(ballot => ballot.Resident)).ToArray());
+            if (state.Successions.Find(one => one.Year == sealing.Year && one.Event == election.Event) is SuccessionFact succession)
+            {
+                Add(Succession, succession.Event, "", text.Line("chronicle.succession", ("old", Name(succession.Old)), ("new", Name(succession.New)),
+                    ("year", Digits.Of(succession.Year + 1)), ("count", Digits.Of(succession.Mandate.Count))), succession.New, succession.Old);
+            }
+        }
+        if (!voted && items.Count == 0 && !pledged && matches.Count == 0 && election is null)
         {
             Add(QuietReckoning, "", "", text.Line("chronicle.quiet-reckoning", ("streak", Digits.Of(QuietStreak(state, sealing.Year)))), sealing.Keeper);
         }
@@ -134,8 +162,8 @@ internal static class History
         {
             int one = state.Sealings[at].Year;
             if (one > year) continue;
-            if (state.Promises.Exists(p => p.YearMade == one && p.Kind == Admissions.Hearing) ||
-                state.Motion?.Year == one || state.Agenda.Exists(item => item.Year == one)) break;
+            if (state.Promises.Exists(p => p.YearMade == one && (p.Kind == Admissions.Hearing || p.Origin == Leadership.ByMatch)) ||
+                state.Motion?.Year == one || state.Agenda.Exists(item => item.Year == one) || state.Elections.Exists(election => election.Year == one)) break;
             streak++;
         }
         return streak;

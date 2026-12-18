@@ -207,12 +207,12 @@ public static class AdmissionTests
     {
         var state = new State(GameData.BuiltIn.Scenario("good-winter")!, 1);
         var p = new PromiseFact("p1", state.Keeper, "office", new[] { "r7" }, "heat", "h3", Heat.Warm,
-            9, 10, new[] { "r7", "r2" }, "broken", 10, "a1");
+            9, 10, new[] { "r7", "r2" }, "broken", 10, "a1", "answer", state.Keeper, "");
         state.Promises.Add(p);
         Check.Same(55, Admissions.Credibility(state, "r7"), "a breach counted once");
         Check.Same(35, Admissions.Credibility(state, "r2"), "witness");
         Check.Same(50, Admissions.Credibility(state, "r5"), "unknown breach");
-        state.Promises[0] = p with { Maker = "r4" };
+        state.Promises[0] = p with { Maker = "r4", Bound = "r4" };
         Check.Same(80, Admissions.Credibility(state, "r7"), "previous Keeper");
         state.Promises[0] = p with { State = "kept" };
         Check.Same(100, Admissions.Credibility(state, "r7"), "capped");

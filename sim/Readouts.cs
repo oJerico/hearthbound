@@ -170,11 +170,65 @@ public sealed record AgendaReadout(
 /// <see cref="Household"/> has <see cref="Level"/> or better in the winter of <see cref="YearDue"/>, and
 /// <c>apprentice-place</c> means the place is held at the Sealing of that year. <see cref="State"/> is
 /// <c>open</c>, <c>kept</c> or <c>broken</c>, and <see cref="YearSettled"/> is 0 while it is open.
+/// <see cref="Origin"/> is <c>answer</c>, <c>hearing</c>, <c>match</c> or <c>mandate</c>, and <see cref="Offer"/>
+/// is the challenger's offer a match or a mandate promise repeats. <see cref="Bound"/> is who answers for it now:
+/// the maker, or the Keeper a promise that binds the office has passed to.
 /// </summary>
 public sealed record PromiseReadout(
     string Id, string Maker, string Binds, string BindsName, IReadOnlyList<string> Beneficiaries,
     string Kind, string Household, string Level, int YearMade, int YearDue, IReadOnlyList<string> Witnesses,
-    string State, string StateName, int YearSettled, string Item, string Line);
+    string State, string StateName, int YearSettled, string Item, string Line)
+{
+    public string Origin { get; init; } = "";
+    public string Bound { get; init; } = "";
+    public string Offer { get; init; } = "";
+}
+
+/// <summary>
+/// What a voter makes of somebody's word. <see cref="Credibility"/> is <see cref="Trust"/>, the voter's trust in
+/// them, raised for each promise they answered for and kept where the voter could see, and lowered for each they
+/// broke, kept within 0 to 100.
+/// </summary>
+public sealed record BeliefReadout(string Person, int Trust, int Kept, int Broken, int Credibility, string Line);
+
+/// <summary>
+/// One public promise a challenger makes: <see cref="Level"/> or better for <see cref="Household"/> in the winter
+/// of <see cref="DueYear"/>. <see cref="Match"/> is the ledger entry by which the Keeper matched it, and is empty
+/// until the Keeper does. <see cref="CanMatch"/> says whether <c>MakePromise</c> would accept a match now.
+/// </summary>
+public sealed record OfferReadout(
+    string Id, string Household, string Level, int DueYear, string Match, bool CanMatch, string Line, string MatchLine);
+
+/// <summary>
+/// One ballot in a leadership vote. <see cref="Role"/> is <c>keeper</c>, <c>challenger</c> or <c>voter</c>. Every
+/// amount counts toward a change of Keeper when it is above zero. <see cref="Total"/> is
+/// <see cref="Loyalty"/>, <see cref="Trust"/>, <see cref="Tenure"/> and <see cref="OfferPoints"/> added, less
+/// <see cref="MatchPoints"/>. A voter votes for the challenger only when it is above zero.
+/// </summary>
+public sealed record LeaderBallotReadout(
+    string Resident, string Role, int Loyalty, int Trust, int Tenure,
+    string Offer, int OfferPoints, BeliefReadout? OfferBelief,
+    string Match, int MatchPoints, BeliefReadout? MatchBelief, bool MatchConflict,
+    int Total, bool ForChallenger, string Line);
+
+/// <summary>
+/// A challenge for the office of Keeper and, once the Reckoning has closed, the vote on it. <see cref="Held"/> is
+/// false until then, and the ballots are empty. A tie leaves the Keeper in office.
+/// </summary>
+public sealed record LeadershipReadout(
+    int Year, string Keeper, string Challenger, int Tenure, IReadOnlyList<string> Voters,
+    string Line, string TenureLine, string ScoreLine, IReadOnlyList<OfferReadout> Offers,
+    bool Held, bool KeeperStays, int ForKeeper, int ForChallenger, string Result,
+    IReadOnlyList<LeaderBallotReadout> Ballots);
+
+/// <summary>
+/// The latest change of Keeper. <see cref="Year"/> is the year whose Reckoning decided it.
+/// <see cref="Mandate"/> are the promises the new Keeper won the office on, and <see cref="Moved"/> the open
+/// promises that bind the office and passed to the new Keeper with it.
+/// </summary>
+public sealed record SuccessionReadout(
+    int Year, string OldKeeper, string NewKeeper, string Line, string MandateLine, string MovedLine,
+    IReadOnlyList<PromiseReadout> Mandate, IReadOnlyList<PromiseReadout> Moved);
 
 /// <summary>
 /// The promise ledger: every promise, the ones that came due this year with how each was judged, and the ones

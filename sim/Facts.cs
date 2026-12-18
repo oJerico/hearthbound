@@ -82,14 +82,16 @@ internal sealed record MemoryFact(
 
 /// <summary>
 /// A change to one resident's loyalty that is not a memory: how their household's winter compared with another
-/// household's or with what they expected, or the Keeper's answer to a demand they stood behind.
-/// <see cref="Other"/> is the household compared with and is empty for an expectation, where
+/// household's or with what they expected, the Keeper's answer to a demand they stood behind, or a promise the
+/// Keeper kept or broke. <see cref="Other"/> is the household compared with and is empty for an expectation, where
 /// <see cref="OtherLevel"/> is the level they expected. For an answer, <see cref="Item"/> is the agenda item and the
-/// household fields are empty.
+/// household fields are empty. For a promise, <see cref="Promise"/> is the ledger entry.
+/// <para><see cref="Toward"/> is who was Keeper when it was recorded. Loyalty is loyalty to one Keeper, so a
+/// change counts toward that Keeper and no other.</para>
 /// </summary>
 internal sealed record LoyaltyFact(
     string Resident, string Source, string Kind, string Event, int Year, int Amount,
-    string Household, Heat? Level, string Other, Heat? OtherLevel, string Item);
+    string Household, Heat? Level, string Other, Heat? OtherLevel, string Item, string Toward, string Promise);
 
 /// <summary>
 /// One resident who stands behind a demand beside its speaker, and on what ground. <see cref="Event"/> is the harm
@@ -115,7 +117,55 @@ internal sealed record AgendaItemFact(
 /// One promise in the ledger (docs/CONTRACT.md, "Promise"). <see cref="Kind"/> names what counts as keeping it:
 /// <see cref="Household"/> has <see cref="Level"/> or better in the winter of <see cref="YearDue"/>, or the
 /// apprentice place is held at the Sealing of that year. <see cref="Item"/> is the agenda item it answered.
+/// <para><see cref="Origin"/> says how it came to be made: by answering an item, by pledging a hearing, by matching
+/// a challenger's offer, or as part of the mandate a new Keeper won the office on. <see cref="Offer"/> is the
+/// offer a match or a mandate promise repeats. <see cref="Bound"/> is who answers for it: the maker, until a
+/// promise that binds the office moves to the next Keeper with the office.</para>
 /// </summary>
 internal sealed record PromiseFact(
     string Id, string Maker, string Binds, IReadOnlyList<string> Beneficiaries, string Kind, string Household, Heat? Level,
-    int YearMade, int YearDue, IReadOnlyList<string> Witnesses, string State, int YearSettled, string Item);
+    int YearMade, int YearDue, IReadOnlyList<string> Witnesses, string State, int YearSettled, string Item,
+    string Origin, string Bound, string Offer);
+
+/// <summary>
+/// One voter's ballot in a leadership vote (docs/CONTRACT.md, "Leadership vote"). <see cref="Role"/> is
+/// <c>keeper</c>, <c>challenger</c> or <c>voter</c>. Every amount counts toward a change of Keeper when it is
+/// above zero and toward the Keeper when it is below. <see cref="Offer"/> is the challenger's offer that names
+/// the voter's own household, and is empty when none does. The two credibilities are what the voter makes of each
+/// side's word, kept with the trust and the kept and broken promises they came from, so the ballot still explains
+/// itself in a later year.
+/// </summary>
+internal sealed record LeaderBallot(
+    string Resident, string Role, int Loyalty, int Trust, int Tenure,
+    string Offer, int OfferPoints, BeliefFact? OfferBelief,
+    string Match, int MatchPoints, BeliefFact? MatchBelief, bool MatchConflict)
+{
+    public int Total => Loyalty + Trust + Tenure + OfferPoints - MatchPoints;
+    public bool ForChallenger => Role == Leadership.Challenger || (Role == Leadership.Voter && Total > 0);
+}
+
+/// <summary>
+/// What one resident makes of another's word: their trust in them, with the promises that person answered for and
+/// kept or broke where this resident could see. <see cref="Credibility"/> is the result, from 0 to 100.
+/// </summary>
+internal sealed record BeliefFact(string Person, int Trust, int Kept, int Broken, int Credibility);
+
+/// <summary>
+/// One leadership vote. <see cref="Keeper"/> held the office and <see cref="Challenger"/> stood against them.
+/// <see cref="Tenure"/> is how many years the Keeper had held the office. A tie leaves the Keeper in office.
+/// </summary>
+internal sealed record ElectionFact(
+    string Event, int Year, string Keeper, string Challenger, int Tenure, IReadOnlyList<LeaderBallot> Ballots)
+{
+    public int ForChallenger => Ballots.Count(ballot => ballot.ForChallenger);
+    public int ForKeeper => Ballots.Count - ForChallenger;
+    public bool ChallengerWins => ForChallenger > ForKeeper;
+}
+
+/// <summary>
+/// One change of Keeper. <see cref="Year"/> is the year whose Reckoning decided it, and the new Keeper seals the
+/// doors from the year after. <see cref="Mandate"/> are the promises the new Keeper won on, and
+/// <see cref="Moved"/> the open promises that bind the office and passed to the new Keeper with it.
+/// </summary>
+internal sealed record SuccessionFact(
+    string Event, int Year, string Old, string New, IReadOnlyList<string> Mandate, IReadOnlyList<string> Moved);

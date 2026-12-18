@@ -24,8 +24,9 @@ internal sealed class ResidentState
     public IReadOnlyList<string> Values { get; }
 
     /// <summary>
-    /// Where the resident stood when the run began. Null for the scenario's Keeper, who has no loyalty to the Keeper.
-    /// Loyalty now is this with everything since added on, which <see cref="Bonds.Loyalty"/> works out.
+    /// Where the resident stood toward the starting state's Keeper when the run began. Null for that Keeper, who
+    /// has no loyalty to the Keeper. Loyalty now is this with everything since added on, which
+    /// <see cref="Bonds.Loyalty"/> works out. Toward a later Keeper a resident starts from their trust in them.
     /// </summary>
     public int? StartingLoyalty { get; }
     public PlaceAmbition? Ambition { get; }
@@ -69,6 +70,7 @@ internal sealed class State
         Year = scenario.Year;
         Phase = Phase.Sealing;
         Keeper = scenario.Keeper;
+        KeeperSince = scenario.KeeperSince;
         FurnaceEngineer = scenario.FurnaceEngineer;
         Apprentice = scenario.Apprentice;
         DraftApprentice = scenario.Apprentice;
@@ -82,13 +84,34 @@ internal sealed class State
             }
             Households.Add(new HouseholdState(household, members));
         }
+
+        // The ledger as the starting state hands it over: promises made, and perhaps judged, before the run.
+        foreach (PromiseData promise in scenario.Promises)
+        {
+            Promises.Add(new PromiseFact(
+                promise.Id, promise.Maker, Reckoning.Office, Reckoning.HouseholdOf(this, promise.Household, promise.Maker),
+                Reckoning.HeatDemand, promise.Household, promise.Level, promise.Made, promise.Due, promise.Witnesses,
+                promise.State, promise.Settled, "", promise.Origin, promise.Bound, ""));
+        }
+        NextPromise = Promises.Count + 1;
+        if (scenario.Succession is SuccessionData succession)
+        {
+            Successions.Add(new SuccessionFact("", succession.Year, succession.Old, scenario.Keeper,
+                Promises.Where(promise => promise.Origin == Leadership.ByMandate).Select(promise => promise.Id).ToList(),
+                Promises.Where(promise => promise.Bound != promise.Maker).Select(promise => promise.Id).ToList()));
+        }
     }
 
     public ScenarioData Scenario { get; }
     public int Seed { get; }
     public int Year { get; set; }
     public Phase Phase { get; set; }
-    public string Keeper { get; }
+    /// <summary>Who holds the office of Keeper now. It changes hands only at a succession.</summary>
+    public string Keeper { get; set; }
+
+    /// <summary>The first year the Keeper seals the doors.</summary>
+    public int KeeperSince { get; set; }
+
     public string FurnaceEngineer { get; }
 
     /// <summary>Who holds the apprentice place, or the empty string. Set when the doors are sealed.</summary>
@@ -123,8 +146,17 @@ internal sealed class State
     /// <summary>The Keeper's optional admission proposal and the votes actually cast.</summary>
     public Motion? Motion { get; set; }
 
-    /// <summary>The promise ledger, in the order the promises were made. Only <see cref="Reckoning"/> adds to it.</summary>
+    /// <summary>
+    /// The promise ledger, in the order the promises were made. <see cref="Reckoning"/> and
+    /// <see cref="Leadership"/> add to it.
+    /// </summary>
     public List<PromiseFact> Promises { get; } = new();
+
+    /// <summary>Every leadership vote held, in order.</summary>
+    public List<ElectionFact> Elections { get; } = new();
+
+    /// <summary>Every change of Keeper, in order, with any the starting state says came before the run.</summary>
+    public List<SuccessionFact> Successions { get; } = new();
 
     /// <summary>The number the next event's ID will carry.</summary>
     public int NextEvent { get; set; } = 1;
@@ -151,6 +183,12 @@ internal sealed class State
     public HouseholdState HomeOf(ResidentState resident) => Household(resident.Household)!;
 
     public HarmFact? Harm(string @event) => Harms.Find(harm => harm.Event == @event);
+
+    /// <summary>
+    /// Who was Keeper in a year: whoever sealed its doors. A year's own records say what was true in it, so they
+    /// read this and not the Keeper of today, who may have taken the office since.
+    /// </summary>
+    public string KeeperOf(int year) => Sealings.Find(sealing => sealing.Year == year)?.Keeper ?? Keeper;
 
     /// <summary>An item of this year's agenda, with or without a slot.</summary>
     public AgendaItemFact? Item(string id) => Agenda.Find(item => item.Id == id && item.Year == Year);
@@ -193,13 +231,13 @@ internal sealed class State
         Line($"seed {Digits.Of(Seed)}");
         Line($"year {Digits.Of(Year)}");
         Line($"phase {Names.Of(Phase)}");
-        Line($"keeper {Keeper}");
+        Line($"keeper {Keeper} since={Digits.Of(KeeperSince)}");
         Line($"heat budget={Digits.Of(Scenario.HeatBudget)} cold={Digits.Of(Scenario.CostCold)} adequate={Digits.Of(Scenario.CostAdequate)} warm={Digits.Of(Scenario.CostWarm)} warm-places={Digits.Of(Scenario.WarmPlaces)}");
         Line($"furnace-engineer {FurnaceEngineer}");
         Line($"apprentice held={Dash(Apprentice)} drafted={Dash(DraftApprentice)}");
         foreach (ResidentState one in Residents)
         {
-            Line($"resident {one.Id} age={Digits.Of(one.Age)} household={one.Household} standing={Whole(one.StartingLoyalty)} loyalty={Whole(Bonds.Loyalty(this, one))} traits={Dash(string.Join(",", one.Traits))} values={Dash(string.Join(",", one.Values))}");
+            Line($"resident {one.Id} age={Digits.Of(one.Age)} household={one.Household} standing={Whole(Bonds.Standing(this, one))} loyalty={Whole(Bonds.Loyalty(this, one))} traits={Dash(string.Join(",", one.Traits))} values={Dash(string.Join(",", one.Values))}");
             if (one.Ambition is PlaceAmbition wish)
                 Line($"ambition {one.Id} place for={wish.For} strength={wish.Strength}");
         }
@@ -247,7 +285,8 @@ internal sealed class State
         {
             Line($"loyalty-change resident={change.Resident} source={change.Source} kind={change.Kind} event={change.Event}"
                 + $" year={Digits.Of(change.Year)} amount={Digits.Of(change.Amount)} household={Dash(change.Household)} level={Dash(Names.Of(change.Level))}"
-                + $" other={Dash(change.Other)} other-level={Dash(Names.Of(change.OtherLevel))} item={Dash(change.Item)}");
+                + $" other={Dash(change.Other)} other-level={Dash(Names.Of(change.OtherLevel))} item={Dash(change.Item)}"
+                + $" toward={change.Toward} promise={Dash(change.Promise)}");
         }
         foreach (AgendaItemFact item in Agenda)
         {
@@ -258,19 +297,24 @@ internal sealed class State
                 + $" slot={Digits.Of(item.Slot)} reason={item.SlotReason} rank={Digits.Of(item.Rank)}"
                 + $" answer={Dash(item.Answer)} promise={Dash(item.Promise)}");
         }
+        // Only the ties a starting state names are written. Every other pair stands at the middle by rule.
+        foreach (ResidentState from in Residents)
+        {
+            foreach (ResidentState to in Residents)
+            {
+                if (from == to || !Scenario.Ties.Any(tie => tie.From == from.Id && tie.To == to.Id)) continue;
+                DialReadout tie = Ties.Dials(this, from.Id, to.Id);
+                Line($"tie {from.Id} {to.Id} {Digits.Of(tie.Affection)} {Digits.Of(tie.Trust)} {Digits.Of(tie.Respect)}");
+            }
+        }
         if (Scenario.Request is RequestData request)
         {
-            Line($"request {request.Id} sponsor={request.Sponsor}");
-            foreach (ResidentState voter in Residents)
-            {
-                if (request.Voters.Contains(voter.Id)) Line($"voter {voter.Id}");
-                foreach (ResidentState other in Residents)
-                {
-                    if (voter == other) continue;
-                    DialReadout tie = Ties.Dials(this, voter.Id, other.Id);
-                    Line($"tie {voter.Id} {other.Id} {Digits.Of(tie.Affection)} {Digits.Of(tie.Trust)} {Digits.Of(tie.Respect)}");
-                }
-            }
+            Line($"request {request.Id} sponsor={request.Sponsor} voters={string.Join(",", Residents.Where(voter => request.Voters.Contains(voter.Id)).Select(voter => voter.Id))}");
+        }
+        if (Scenario.Challenge is ChallengeData challenge)
+        {
+            Line($"challenge challenger={challenge.Challenger} voters={string.Join(",", Residents.Where(voter => challenge.Voters.Contains(voter.Id)).Select(voter => voter.Id))}");
+            foreach (OfferData offer in challenge.Offers) Line($"offer {offer.Id} household={offer.Household} level={Names.Of(offer.Level)}");
         }
         if (Motion is Motion motion)
         {
@@ -285,7 +329,24 @@ internal sealed class State
             Line($"promise {promise.Id} maker={promise.Maker} binds={promise.Binds} beneficiaries={Dash(string.Join(",", promise.Beneficiaries))}"
                 + $" kind={promise.Kind} household={Dash(promise.Household)} level={Dash(Names.Of(promise.Level))}"
                 + $" made={Digits.Of(promise.YearMade)} due={Digits.Of(promise.YearDue)} witnesses={Dash(string.Join(",", promise.Witnesses))}"
-                + $" state={promise.State} settled={Digits.Of(promise.YearSettled)} item={Dash(promise.Item)}");
+                + $" state={promise.State} settled={Digits.Of(promise.YearSettled)} item={Dash(promise.Item)}"
+                + $" origin={promise.Origin} bound={promise.Bound} offer={Dash(promise.Offer)}");
+        }
+        foreach (ElectionFact election in Elections)
+        {
+            Line($"election {Dash(election.Event)} year={Digits.Of(election.Year)} keeper={election.Keeper} challenger={election.Challenger} tenure={Digits.Of(election.Tenure)}");
+            foreach (LeaderBallot ballot in election.Ballots)
+            {
+                Line($"leader-vote {ballot.Resident} role={ballot.Role} {Digits.Of(ballot.Loyalty)} {Digits.Of(ballot.Trust)} {Digits.Of(ballot.Tenure)}"
+                    + $" offer={Dash(ballot.Offer)} {Digits.Of(ballot.OfferPoints)} {Belief(ballot.OfferBelief)}"
+                    + $" match={Dash(ballot.Match)} {Digits.Of(ballot.MatchPoints)} {Belief(ballot.MatchBelief)} conflict={(ballot.MatchConflict ? 1 : 0)}"
+                    + $" for-challenger={(ballot.ForChallenger ? 1 : 0)}");
+            }
+        }
+        foreach (SuccessionFact succession in Successions)
+        {
+            Line($"succession {Dash(succession.Event)} year={Digits.Of(succession.Year)} old={succession.Old} new={succession.New}"
+                + $" mandate={Dash(string.Join(",", succession.Mandate))} moved={Dash(string.Join(",", succession.Moved))}");
         }
         Line($"stream winter draws={Digits.Of(WinterDraws)}");
         Line($"counter event={Digits.Of(NextEvent)}");
@@ -296,6 +357,9 @@ internal sealed class State
     }
 
     private static string Dash(string text) => text == "" ? "-" : text;
+
+    private static string Belief(BeliefFact? belief) => belief is null ? "-"
+        : $"{Digits.Of(belief.Trust)}/{Digits.Of(belief.Kept)}/{Digits.Of(belief.Broken)}/{Digits.Of(belief.Credibility)}";
 
     private static string Whole(int? number) => number is int value ? Digits.Of(value) : "-";
 

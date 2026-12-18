@@ -703,13 +703,13 @@ public static class ReckoningTests
         Play.Accepted(promised.AnswerItem("a1", Play.Promise), "AnswerItem");
         string answered = promised.CanonicalText();
         Check.That(answered.Contains(" answer=promise promise=p1\n"), "the answer is on the item");
-        Check.That(answered.Contains("\npromise p1 maker=r1 binds=office beneficiaries=r7,r8 kind=heat household=h3 level=warm made=9 due=10 witnesses=r2,r4,r5,r6,r7 state=open settled=0 item=a1\n"),
+        Check.That(answered.Contains("\npromise p1 maker=r1 binds=office beneficiaries=r7,r8 kind=heat household=h3 level=warm made=9 due=10 witnesses=r2,r4,r5,r6,r7 state=open settled=0 item=a1 origin=answer bound=r1 offer=-\n"),
             "and the promise is written out in full: " + answered);
         Check.That(answered.Contains("\ncounter promise=2\n"), "the promise counter moved on");
 
         Simulation refused = GoldenWinter();
         Play.Reckon(refused, Play.Refuse);
-        Check.That(refused.CanonicalText().Contains("\nloyalty-change resident=r7 source=demand-refused kind=demand-refused event=e3 year=9 amount=-4 household=- level=- other=- other-level=- item=a1\n"),
+        Check.That(refused.CanonicalText().Contains("\nloyalty-change resident=r7 source=demand-refused kind=demand-refused event=e3 year=9 amount=-4 household=- level=- other=- other-level=- item=a1 toward=r1 promise=-\n"),
             "the change a refusal makes names its item");
     }
 

@@ -13,6 +13,26 @@ internal sealed record ResidentData(
     string Id, int Number, string Name, int Age, string Household,
     IReadOnlyList<string> Traits, IReadOnlyList<string> Values, int? Loyalty, PlaceAmbition? Ambition = null);
 
+/// <summary>
+/// A promise that is already in the ledger when a starting state opens: one made, and perhaps judged, in a year
+/// before the run. <see cref="Bound"/> is who answers for it now.
+/// </summary>
+internal sealed record PromiseData(
+    string Id, string Maker, string Bound, string Origin, string Household, Heat Level,
+    int Made, int Due, string State, int Settled, IReadOnlyList<string> Witnesses);
+
+/// <summary>What a challenger offers the Hall: heat for one household next winter.</summary>
+internal sealed record OfferData(string Id, string Household, Heat Level);
+
+/// <summary>
+/// A challenge for the office of Keeper that stands in a starting state's own year: who stands, who can vote, and
+/// the public promises the challenger makes. If the challenger wins, the offers become the mandate.
+/// </summary>
+internal sealed record ChallengeData(string Challenger, IReadOnlyList<string> Voters, IReadOnlyList<OfferData> Offers);
+
+/// <summary>A change of Keeper that happened before a starting state opens: the year it was decided and who held the office.</summary>
+internal sealed record SuccessionData(int Year, string Old);
+
 /// <summary>A hand-written starting state, read from <c>data/scenarios/</c>.</summary>
 internal sealed record ScenarioData(
     string Id, string Title, string Intro, int Year,
@@ -21,6 +41,16 @@ internal sealed record ScenarioData(
     IReadOnlyList<HouseholdData> Households, IReadOnlyList<ResidentData> Residents, IReadOnlyList<TieData> Ties,
     RequestData? Request = null)
 {
+    /// <summary>The first year the Keeper sealed the doors. A state that does not say takes it to be its own year.</summary>
+    public int KeeperSince { get; init; }
+
+    /// <summary>The ledger as it stands when the state opens, in ID order.</summary>
+    public IReadOnlyList<PromiseData> Promises { get; init; } = Array.Empty<PromiseData>();
+
+    public ChallengeData? Challenge { get; init; }
+
+    public SuccessionData? Succession { get; init; }
+
     public int Cost(Heat level) => level switch
     {
         Heat.Cold => CostCold,
@@ -254,15 +284,104 @@ internal sealed class GameData
         }
         residents.Sort((left, right) => left.Number.CompareTo(right.Number));
 
+        int year = Number(file, root, "year", 1, 1000);
         var scenario = new ScenarioData(
-            Words(file, root, "id"), Words(file, root, "title"), Words(file, root, "intro"), Number(file, root, "year", 1, 1000),
+            Words(file, root, "id"), Words(file, root, "title"), Words(file, root, "intro"), year,
             Number(file, heat, "budget", 0, 10000),
             Number(file, cost, "cold", 0, 1000), Number(file, cost, "adequate", 0, 1000), Number(file, cost, "warm", 0, 1000),
             Number(file, heat, "warmPlaces", 0, 1000),
             Words(file, root, "keeper"), Words(file, root, "furnaceEngineer"), Words(file, root, "apprentice", allowEmpty: true),
-            households, residents, ReadTies(file, root, residents), ReadRequest(file, root, residents));
+            households, residents, ReadTies(file, root, residents), ReadRequest(file, root, residents))
+        {
+            KeeperSince = root.TryGetProperty("keeperSince", out _) ? Number(file, root, "keeperSince", 1, year) : year,
+            Promises = ReadPromises(file, root, year, households, residents),
+            Challenge = ReadChallenge(file, root, households, residents),
+            Succession = ReadSuccession(file, root, residents),
+        };
         Check(file, scenario);
         return scenario;
+    }
+
+    /// <summary>
+    /// Reads the promises already in the ledger. Each is a promise of heat, the one kind a starting state can
+    /// carry, made in a year before the run. Its IDs run p1, p2 and on, so the run's own promises follow them.
+    /// </summary>
+    private static List<PromiseData> ReadPromises(
+        string file, JsonElement root, int year, List<HouseholdData> households, List<ResidentData> people)
+    {
+        var promises = new List<PromiseData>();
+        if (!root.TryGetProperty("promises", out _)) return promises;
+        foreach (JsonElement one in Part(file, root, "promises", JsonValueKind.Array).EnumerateArray())
+        {
+            string id = Words(file, one, "id");
+            if (id != "p" + Digits.Of(promises.Count + 1)) throw Wrong(file, $"promise {id} must be p{Digits.Of(promises.Count + 1)}: promises are numbered in order from p1");
+            string maker = Words(file, one, "maker");
+            if (!people.Exists(person => person.Id == maker)) throw Wrong(file, $"promise {id}: the maker, {maker}, is not a resident");
+            string bound = one.TryGetProperty("bound", out _) ? Words(file, one, "bound") : maker;
+            if (!people.Exists(person => person.Id == bound)) throw Wrong(file, $"promise {id}: {bound}, who answers for it, is not a resident");
+            string origin = one.TryGetProperty("origin", out _) ? Words(file, one, "origin") : Reckoning.ByAnswer;
+            if (origin is not (Reckoning.ByAnswer or Leadership.ByMatch or Leadership.ByMandate))
+                throw Wrong(file, $"promise {id}: origin must be {Reckoning.ByAnswer}, {Leadership.ByMatch} or {Leadership.ByMandate}");
+            string home = Words(file, one, "household");
+            if (!households.Exists(household => household.Id == home)) throw Wrong(file, $"promise {id}: {home} is not a household");
+            if (!Names.TryLevel(Words(file, one, "level"), out Heat level) || level == Heat.Cold)
+                throw Wrong(file, $"promise {id}: a promise of heat names adequate or warm");
+            int made = Number(file, one, "made", 1, 1000), due = Number(file, one, "due", 1, 1001);
+            if (made >= year) throw Wrong(file, $"promise {id}: a promise in the starting ledger was made before year {Digits.Of(year)}");
+            if (due <= made) throw Wrong(file, $"promise {id}: it comes due after the year it was made");
+            string state = Words(file, one, "state");
+            if (state is not (Reckoning.Open or Reckoning.Kept or Reckoning.Broken)) throw Wrong(file, $"promise {id}: state must be open, kept or broken");
+            int settled = one.TryGetProperty("settled", out _) ? Number(file, one, "settled", 1, 1000) : 0;
+            if (state == Reckoning.Open && (settled != 0 || due < year)) throw Wrong(file, $"promise {id}: an open promise is not settled and is not overdue");
+            if (state != Reckoning.Open && (settled < made || settled >= year)) throw Wrong(file, $"promise {id}: a settled promise was settled between the year it was made and the year before this one");
+            // Whoever was old enough to speak when it was made saw it made, the maker aside.
+            List<string> witnesses = one.TryGetProperty("witnesses", out _)
+                ? WordList(file, one, "witnesses")
+                : people.Where(person => person.Id != maker && person.Age - (year - made) >= Rules.SpeakingAge).Select(person => person.Id).ToList();
+            if (witnesses.Any(witness => !people.Exists(person => person.Id == witness)) || witnesses.Distinct(StringComparer.Ordinal).Count() != witnesses.Count)
+                throw Wrong(file, $"promise {id}: the witnesses must be residents, each named once");
+            promises.Add(new PromiseData(id, maker, bound, origin, home, level, made, due, state, settled, witnesses));
+        }
+        return promises;
+    }
+
+    /// <summary>Reads the optional challenge for the office of Keeper: who stands, who can vote and what is offered.</summary>
+    private static ChallengeData? ReadChallenge(string file, JsonElement root, List<HouseholdData> households, List<ResidentData> people)
+    {
+        if (!root.TryGetProperty("challenge", out JsonElement challenge)) return null;
+        string keeper = Words(file, root, "keeper");
+        string challenger = Words(file, challenge, "challenger");
+        if (challenger == keeper || !people.Exists(person => person.Id == challenger && person.Age >= Rules.SpeakingAge))
+            throw Wrong(file, "the challenger must be a resident old enough to speak, and not the Keeper");
+        List<string> voters = WordList(file, challenge, "voters");
+        if (!voters.Contains(keeper) || !voters.Contains(challenger) || voters.Distinct(StringComparer.Ordinal).Count() != voters.Count ||
+            voters.Any(voter => !people.Exists(person => person.Id == voter && person.Age >= Rules.SpeakingAge)))
+            throw Wrong(file, "challenge voters must be distinct residents old enough to speak, including the Keeper and the challenger");
+        var offers = new List<OfferData>();
+        foreach (JsonElement one in Part(file, challenge, "offers", JsonValueKind.Array).EnumerateArray())
+        {
+            string id = Words(file, one, "id");
+            if (id != "o" + Digits.Of(offers.Count + 1)) throw Wrong(file, $"offer {id} must be o{Digits.Of(offers.Count + 1)}: offers are numbered in order from o1");
+            string home = Words(file, one, "household");
+            if (!households.Exists(household => household.Id == home)) throw Wrong(file, $"offer {id}: {home} is not a household");
+            if (offers.Exists(other => other.Household == home)) throw Wrong(file, $"offer {id}: {home} already has an offer");
+            if (!Names.TryLevel(Words(file, one, "level"), out Heat level) || level == Heat.Cold)
+                throw Wrong(file, $"offer {id}: an offer of heat names adequate or warm");
+            offers.Add(new OfferData(id, home, level));
+        }
+        if (offers.Count < 1 || offers.Count > Rules.MostOffers) throw Wrong(file, $"a challenge makes from one to {Digits.Of(Rules.MostOffers)} offers");
+        if (!root.TryGetProperty("keeperSince", out _)) throw Wrong(file, "a state with a challenge says since which year the Keeper has held the office, as keeperSince");
+        return new ChallengeData(challenger, voters, offers);
+    }
+
+    /// <summary>Reads the optional record of how the Keeper came to the office before this state opens.</summary>
+    private static SuccessionData? ReadSuccession(string file, JsonElement root, List<ResidentData> people)
+    {
+        if (!root.TryGetProperty("succession", out JsonElement succession)) return null;
+        string old = Words(file, succession, "old");
+        if (old == Words(file, root, "keeper") || !people.Exists(person => person.Id == old))
+            throw Wrong(file, "the former Keeper must be a resident, and not the Keeper");
+        return new SuccessionData(Number(file, succession, "year", 1, 1000), old);
     }
 
     /// <summary>
@@ -346,6 +465,26 @@ internal sealed class GameData
         }
         // docs/DESIGN.md section 6: warm places are fewer than households in every scenario.
         if (scenario.WarmPlaces >= scenario.Households.Count) throw Wrong(file, "warm places must be fewer than households");
+
+        if (scenario.Challenge is ChallengeData challenge)
+        {
+            // A mandate nobody could keep is no offer: together the offers must fit one winter's heat.
+            int cost = 0, warm = 0;
+            foreach (OfferData offer in challenge.Offers)
+            {
+                cost += scenario.Cost(offer.Level);
+                if (offer.Level == Heat.Warm) warm++;
+            }
+            cost += scenario.CostCold * (scenario.Households.Count - challenge.Offers.Count);
+            if (cost > scenario.HeatBudget || warm > scenario.WarmPlaces) throw Wrong(file, "the challenger's offers cannot all be kept in one winter");
+        }
+        if (scenario.Succession is SuccessionData succession && succession.Year != scenario.KeeperSince - 1)
+            throw Wrong(file, "a succession is decided in the year before the new Keeper first seals the doors, so its year is keeperSince less one");
+        foreach (PromiseData promise in scenario.Promises)
+        {
+            if (promise.Origin == Leadership.ByMandate && (promise.Maker != scenario.Keeper || scenario.Succession is null || promise.Made != scenario.Succession.Year))
+                throw Wrong(file, $"promise {promise.Id}: a mandate promise is made by the Keeper in the year of the succession");
+        }
     }
 
     private static JsonDocument Parse(string file, string text)

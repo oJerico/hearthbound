@@ -1,7 +1,7 @@
 inherit-the-winter-run 1
 scenario bad-winter
-rules 7
-data 80e9bd433d742ae5
+rules 8
+data 764dbee86658f062
 seed 1
 command SetHeat h1 warm
 command SetHeat h2 cold
@@ -11,6 +11,6 @@ command SealDoors
 command ResolveWinter
 command AnswerItem a1 grant
 command CloseReckoning
-checksum 9 sealing 54534cd0836665ea
-checksum 9 winter 18126ebd48308f85
-checksum 9 reckoning 3321e78de54f6550
+checksum 9 sealing 7c2a5e3809ed4a4e
+checksum 9 winter 29ca410f06429295
+checksum 9 reckoning 693a208a613aa6cc

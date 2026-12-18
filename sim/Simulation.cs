@@ -154,16 +154,29 @@ public sealed class Simulation
         return Accept("TableProposal", kind, target);
     }
 
+    /// <summary>
+    /// A promise the Keeper makes from the chair without an item to answer. Two kinds exist. <c>call-vote</c>
+    /// pledges the sponsor of an admission request a hearing. <c>match-offer</c> matches a challenger's offer:
+    /// <paramref name="to"/> is the household the offer names and <paramref name="target"/> the offer.
+    /// </summary>
     public CommandResult MakePromise(string to, string kind, string target)
     {
         if (WrongPhase(Phase.Reckoning) is CommandResult wrong) return wrong;
         State run = state!;
+        if (kind == Sim.Leadership.Match)
+        {
+            if (Sim.Leadership.Standing(run) is not ChallengeData challenge
+                || challenge.Offers.FirstOrDefault(one => one.Id == target) is not OfferData offer
+                || offer.Household != to || Sim.Leadership.MatchOf(run, offer) is not null) return Reject("match-unavailable");
+            Sim.Leadership.MakeMatch(run, offer);
+            return Accept("MakePromise", to, kind, target);
+        }
         if (kind != Admissions.Hearing || run.Scenario.Request is not RequestData request ||
             target != request.Id || to != request.Sponsor || run.Motion != null || run.Promises.Any(p => p.Kind == kind))
             return Reject("hearing-unavailable");
         run.Promises.Add(new PromiseFact("p" + Digits.Of(run.NextPromise++), run.Keeper, Reckoning.Office,
             new[] { to }, kind, "", null, run.Year, run.Year + 1,
-            run.Residents.Where(r => Reckoning.CanSpeak(run, r)).Select(r => r.Id).ToList(), Reckoning.Open, 0, ""));
+            Reckoning.Witnesses(run), Reckoning.Open, 0, "", Reckoning.ByHearing, run.Keeper, ""));
         return Accept("MakePromise", to, kind, target);
     }
 
@@ -180,6 +193,15 @@ public sealed class Simulation
 
     public VoteReadout? VoteResult() => state is State run && run.WinterResolved && run.Scenario.Request is RequestData request
         ? Admissions.Read(run, text, request) : null;
+
+    /// <summary>
+    /// This year's challenge for the office of Keeper and, once the Reckoning has closed, the vote on it with
+    /// every ballot explained. Null when nobody stands against the Keeper this year.
+    /// </summary>
+    public LeadershipReadout? Leadership() => state is State run ? Describe.Leadership(run, text) : null;
+
+    /// <summary>The latest change of Keeper: who gave way to whom, the mandate, and the promises that moved with the office. Null when there was none.</summary>
+    public SuccessionReadout? Succession() => state is State run ? Describe.Succession(run, text) : null;
 
     public IReadOnlyList<DialReadout> Dials(string resident) =>
         state is State run && run.Resident(resident ?? "") is ResidentState fromResident
@@ -205,6 +227,8 @@ public sealed class Simulation
                 run.Promises[at] = run.Promises[at] with { State = Reckoning.Kept, YearSettled = run.Year };
         }
         Reckoning.Close(run);
+        // Loyalty has moved, so the Hall votes on the meeting that just ended. A lost vote hands over the office.
+        Sim.Leadership.Decide(run);
         return Finish(Phase.Reckoning, Phase.TurnOfYear, "CloseReckoning");
     }
 

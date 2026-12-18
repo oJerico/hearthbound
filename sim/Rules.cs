@@ -7,7 +7,7 @@ namespace InheritTheWinter.Sim;
 internal static class Rules
 {
     /// <summary>Goes up with every change that can alter an outcome.</summary>
-    public const string Version = "7";
+    public const string Version = "8";
 
     public const string Strong = "strong", Weak = "weak", Place = "place";
     public const int NeutralDial = 50, VoteStep = 10;
@@ -115,6 +115,26 @@ internal static class Rules
 
     /// <summary>The heat a household asks for after a winter that harmed it: one level above what it was given.</summary>
     public static Heat LevelAbove(Heat level) => level == Heat.Cold ? Heat.Adequate : Heat.Warm;
+
+    // ---------------------------------------------------------------- the leadership vote
+
+    /// <summary>A challenger makes at most this many public promises, and they become the mandate (docs/DESIGN.md section 3).</summary>
+    public const int MostOffers = 3;
+
+    /// <summary>A leadership ballot counts one point for every this many points of loyalty away from the middle.</summary>
+    public const int LeadershipLoyaltyStep = 5;
+
+    /// <summary>A Keeper who has held the office this many years has held it long.</summary>
+    public const int LongTenure = 8;
+
+    /// <summary>What long tenure is worth to a voter who holds to Freedom, against the Keeper, and to Tradition, for the Keeper.</summary>
+    public const int TenurePoints = 2;
+
+    /// <summary>What an offer of heat is worth to the household it names, for each level above cold, at full credibility.</summary>
+    public const int OfferPointsPerLevel = 2;
+
+    /// <summary>What a promise is worth at a credibility from 0 to 100, to the nearest point with halves up.</summary>
+    public static int AtCredibility(int worth, int credibility) => (worth * credibility + FullCredibility / 2) / FullCredibility;
 
     // ---------------------------------------------------------------- compliance
 

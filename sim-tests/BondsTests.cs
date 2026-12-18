@@ -352,12 +352,12 @@ public static class BondsTests
         Check.That(Bonds.Remember(state, "r5", "own-harm.avoidable", "e8", "r5", "r1", -12), "and the same resident another event");
         Check.Same("m1,m2,m3", string.Join(",", state.Memories.Select(memory => memory.Id)), "each takes the next ID");
 
-        Check.That(Bonds.Change(state, "r5", Bonds.Comparison, Bonds.BestTreated, "e1", -6, "h2", Heat.Cold, "h1", Heat.Warm, ""), "the first change of a kind is recorded");
+        Check.That(Bonds.Change(state, "r5", Bonds.Comparison, Bonds.BestTreated, "e1", -6, "h2", Heat.Cold, "h1", Heat.Warm, "", ""), "the first change of a kind is recorded");
         once = state.CanonicalText();
-        Check.That(!Bonds.Change(state, "r5", Bonds.Comparison, Bonds.BestTreated, "e1", -3, "h2", Heat.Cold, "h3", Heat.Adequate, ""), "a second of the same kind for the same event is refused");
-        Check.That(!Bonds.Change(state, "r5", Bonds.Comparison, Bonds.KeepersOwn, "e1", 0, "h2", Heat.Cold, "h1", Heat.Cold, ""), "a change of nothing is not recorded");
+        Check.That(!Bonds.Change(state, "r5", Bonds.Comparison, Bonds.BestTreated, "e1", -3, "h2", Heat.Cold, "h3", Heat.Adequate, "", ""), "a second of the same kind for the same event is refused");
+        Check.That(!Bonds.Change(state, "r5", Bonds.Comparison, Bonds.KeepersOwn, "e1", 0, "h2", Heat.Cold, "h1", Heat.Cold, "", ""), "a change of nothing is not recorded");
         Check.Same(once, state.CanonicalText(), "and neither changes anything");
-        Check.That(Bonds.Change(state, "r5", Bonds.Comparison, Bonds.KeepersOwn, "e1", -6, "h2", Heat.Cold, "h1", Heat.Warm, ""), "another kind for the same event is its own change");
+        Check.That(Bonds.Change(state, "r5", Bonds.Comparison, Bonds.KeepersOwn, "e1", -6, "h2", Heat.Cold, "h1", Heat.Warm, "", ""), "another kind for the same event is its own change");
         Check.Same(48 - 12 - 12 - 6 - 6, Bonds.Loyalty(state, carmen), "everything recorded counts once");
     }
 
@@ -377,8 +377,8 @@ public static class BondsTests
         string text = sim.CanonicalText();
         MemoryReadout memory = sim.Memories("r5").Single(one => one.Victim == "r5");
         Check.That(text.Contains($"\nmemory {memory.Id} holder=r5 type={memory.Type} year=9 event={memory.Event} victim=r5 about=r1 weight={memory.Loyalty} strength=100 secondhand=no made-right=no\n"), "a memory is written out in full: " + text);
-        Check.That(text.Contains("\nloyalty-change resident=r5 source=comparison kind=best-treated event=e1 year=9 amount=-6 household=h2 level=cold other=h1 other-level=warm item=-\n"), "a comparison is written out in full");
-        Check.That(text.Contains("\nloyalty-change resident=r5 source=expectation kind=expectation event=e1 year=9 amount=-2 household=h2 level=cold other=- other-level=adequate item=-\n"), "and an expectation");
+        Check.That(text.Contains("\nloyalty-change resident=r5 source=comparison kind=best-treated event=e1 year=9 amount=-6 household=h2 level=cold other=h1 other-level=warm item=- toward=r1 promise=-\n"), "a comparison is written out in full: " + text);
+        Check.That(text.Contains("\nloyalty-change resident=r5 source=expectation kind=expectation event=e1 year=9 amount=-2 household=h2 level=cold other=- other-level=adequate item=- toward=r1 promise=-\n"), "and an expectation");
         Check.That(text.Contains($" standing=48 loyalty={sim.Why("r5").Total} "), "the resident's line follows their loyalty");
         Check.That(text.Contains($"\ncounter memory={sim.Residents().Sum(resident => sim.Memories(resident.Id).Count) + 1}\n"), "the memory counter moved on");
 
@@ -388,7 +388,7 @@ public static class BondsTests
         Bonds.Remember(state, "r5", "own-harm.forced", "e2", "r5", "", 0);
         string remembered = state.CanonicalText();
         Check.That(empty != remembered, "a memory that costs nothing still changes the state");
-        Bonds.Change(state, "r7", Bonds.Expectation, Bonds.Expectation, "e1", 2, "h3", Heat.Warm, "", Heat.Adequate, "");
+        Bonds.Change(state, "r7", Bonds.Expectation, Bonds.Expectation, "e1", 2, "h3", Heat.Warm, "", Heat.Adequate, "", "");
         Check.That(remembered != state.CanonicalText(), "and so does a change to loyalty");
     }
 

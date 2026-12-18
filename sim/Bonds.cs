@@ -28,7 +28,7 @@ internal static class Bonds
     };
 
     // The sources a part of a resident's loyalty can have.
-    public const string Standing = "standing";
+    public const string StandingSource = "standing";
     public const string Memory = "memory";
     public const string Comparison = "comparison";
     public const string Expectation = "expectation";
@@ -71,7 +71,7 @@ internal static class Bonds
                 if (member == state.Keeper) continue;
                 foreach (SealingChange change in changes)
                 {
-                    Change(state, member, change.Source, change.Kind, sealing, change.Amount, home.Id, home.Fixed, change.Other, change.OtherLevel, "");
+                    Change(state, member, change.Source, change.Kind, sealing, change.Amount, home.Id, home.Fixed, change.Other, change.OtherLevel, "", "");
                 }
             }
         }
@@ -143,11 +143,13 @@ internal static class Bonds
     /// </summary>
     public static bool Change(
         State state, string resident, string source, string kind, string @event, int amount,
-        string household, Heat? level, string other, Heat? otherLevel, string item)
+        string household, Heat? level, string other, Heat? otherLevel, string item, string promise)
     {
         if (amount == 0) return false;
         if (state.LoyaltyChanges.Exists(change => change.Resident == resident && change.Event == @event && change.Kind == kind)) return false;
-        state.LoyaltyChanges.Add(new LoyaltyFact(resident, source, kind, @event, state.Year, amount, household, level, other, otherLevel, item));
+        // The change is toward whoever is Keeper now. A later Keeper starts without it.
+        state.LoyaltyChanges.Add(new LoyaltyFact(
+            resident, source, kind, @event, state.Year, amount, household, level, other, otherLevel, item, state.Keeper, promise));
         return true;
     }
 
@@ -165,8 +167,22 @@ internal static class Bonds
     }
 
     /// <summary>Whether this resident has a loyalty to the Keeper at all. The Keeper has none.</summary>
-    public static bool HasLoyalty(State state, ResidentState resident) =>
-        resident.Id != state.Keeper && resident.StartingLoyalty is not null;
+    public static bool HasLoyalty(State state, ResidentState resident) => resident.Id != state.Keeper;
+
+    /// <summary>Whether the Keeper now is the one the starting state opened under, and not a successor chosen in the run.</summary>
+    public static bool UnderFirstKeeper(State state) => state.Keeper == state.Scenario.Keeper;
+
+    /// <summary>
+    /// Where a resident stands toward the Keeper before anything the Keeper has done is counted. Under the Keeper
+    /// the starting state opened with, it is what that state says. Toward a Keeper who took the office during the
+    /// run, it is the resident's trust in them: the Hall knows them as a neighbour and not yet as a Keeper. Null
+    /// for the Keeper.
+    /// </summary>
+    public static int? Standing(State state, ResidentState resident)
+    {
+        if (!HasLoyalty(state, resident)) return null;
+        return UnderFirstKeeper(state) && resident.StartingLoyalty is int given ? given : Ties.Trust(state, resident.Id, state.Keeper);
+    }
 
     /// <summary>
     /// Every part of a resident's loyalty: where they stood at the start, then each memory and each recorded change
@@ -177,19 +193,20 @@ internal static class Bonds
     {
         var shares = new List<Share>();
         if (!HasLoyalty(state, resident)) return shares;
-        shares.Add(new Share(Standing, Standing, "", state.Scenario.Year, resident.StartingLoyalty!.Value, null, null));
+        shares.Add(new Share(StandingSource, StandingSource, "", UnderFirstKeeper(state) ? state.Scenario.Year : state.KeeperSince,
+            Standing(state, resident)!.Value, null, null));
 
         // A memory of an event comes before the Keeper's answer about it.
         var since = new List<(int Event, Share Share)>();
         foreach (MemoryFact memory in state.Memories)
         {
-            if (memory.Holder != resident.Id) continue;
+            if (memory.Holder != resident.Id || !CountsToward(state, memory)) continue;
             int amount = Rules.MemoryLoyalty(memory.Weight, memory.Strength, memory.MadeRight);
             since.Add((EventNumber(memory.Event), new Share(Memory, memory.Type, memory.Event, memory.Year, amount, memory, null)));
         }
         foreach (LoyaltyFact change in state.LoyaltyChanges)
         {
-            if (change.Resident != resident.Id) continue;
+            if (change.Resident != resident.Id || change.Toward != state.Keeper) continue;
             since.Add((EventNumber(change.Event), new Share(change.Source, change.Kind, change.Event, change.Year, change.Amount, null, change)));
         }
         // OrderBy keeps equal events in the order they stand in, so the whole order is fixed.
@@ -201,6 +218,14 @@ internal static class Bonds
         if (kept != sum) shares.Add(new Share(Limit, Limit, "", state.Year, kept - sum, null, null));
         return shares;
     }
+
+    /// <summary>
+    /// Whether a memory is part of its holder's loyalty to the Keeper now. One held against the Keeper is. One held
+    /// against nobody is while the Keeper it formed under still holds the office. One held against somebody else,
+    /// a former Keeper among them, stays with its holder and says nothing about this Keeper.
+    /// </summary>
+    public static bool CountsToward(State state, MemoryFact memory) =>
+        memory.About == state.Keeper || (memory.About == "" && (UnderFirstKeeper(state) || memory.Year >= state.KeeperSince));
 
     /// <summary>A resident's loyalty to the Keeper now, from 0 to 100. Null for the Keeper.</summary>
     public static int? Loyalty(State state, ResidentState resident)

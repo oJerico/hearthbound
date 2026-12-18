@@ -120,6 +120,8 @@ internal static class Play
         Dump(text, "Agenda", sim.Agenda());
         Dump(text, "Ledger", sim.Ledger());
         if (sim.VoteResult() is VoteReadout vote) Dump(text, "VoteResult", vote);
+        if (sim.Leadership() is LeadershipReadout leadership) Dump(text, "Leadership", leadership);
+        if (sim.Succession() is SuccessionReadout succession) Dump(text, "Succession", succession);
         foreach (var person in sim.Residents()) Dump(text, "Dials", sim.Dials(person.Id));
         Dump(text, "Chronicle", sim.Chronicle());
         // One Why and one list of memories for each resident, and one for a resident nobody knows.

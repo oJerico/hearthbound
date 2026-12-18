@@ -22,18 +22,9 @@ internal static class Admissions
     public const string Hearing = "call-vote";
     public const string Kind = "admission";
 
-    // Only the current maker's track record known to this voter affects belief.
-    internal static int Credibility(State state, string voter)
-    {
-        int trust = Ties.Trust(state, voter, state.Keeper);
-        foreach (PromiseFact p in state.Promises)
-        {
-            if (p.Maker != state.Keeper || !(p.Beneficiaries.Contains(voter) || p.Witnesses.Contains(voter))) continue;
-            if (p.State == Reckoning.Kept) trust += Rules.CredibilityStep;
-            if (p.State == Reckoning.Broken) trust -= Rules.CredibilityStep;
-        }
-        return Math.Clamp(trust, 0, Rules.FullCredibility);
-    }
+    // Only the track record of the Keeper who answers for a promise, as this voter knows it, affects belief.
+    // The leadership vote asks the same question of a challenger, so the rule lives there.
+    internal static int Credibility(State state, string voter) => Leadership.Belief(state, voter, state.Keeper).Credibility;
 
     public static IReadOnlyList<Ballot> Vote(State state, RequestData request, bool keeperYes)
     {
@@ -71,7 +62,7 @@ internal static class Admissions
                 conflict = Reckoning.HeatConflict(state, item, includePromises: true) != null;
                 credibility = Credibility(state, person.Id);
                 if (!conflict)
-                    support = (Rules.RequestSupport * credibility + Rules.FullCredibility / 2) / Rules.FullCredibility;
+                    support = Rules.AtCredibility(Rules.RequestSupport, credibility);
             }
             votes.Add(new Ballot(person.Id, loyalty, trust, heat, values, ambition,
                 item?.Id ?? "", item?.Answer ?? "", support, credibility, conflict, null));

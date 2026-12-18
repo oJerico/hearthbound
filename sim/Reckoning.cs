@@ -37,6 +37,10 @@ internal static class Reckoning
     public const string Open = "open", Kept = "kept", Broken = "broken";
     public const string Office = "office";
 
+    // How a promise came to be made: by answering an item, or by pledging a hearing. Leadership has two more.
+    public const string ByAnswer = "answer";
+    public const string ByHearing = "hearing";
+
     /// <summary>What stands in the way of a grant of heat: too little heat, or too few warm places.</summary>
     public const string WarmPlaces = "warm-places";
 
@@ -296,8 +300,7 @@ internal static class Reckoning
             // A promise given from the chair about an allocation binds the office, so it would outlast this Keeper.
             state.Promises.Add(new PromiseFact(
                 promise, state.Keeper, Office, Beneficiaries(state, item), item.Demand, item.Household, item.Level,
-                state.Year, item.DueYear, state.Residents.Where(resident => CanSpeak(state, resident)).Select(resident => resident.Id).ToList(),
-                Open, 0, item.Id));
+                state.Year, item.DueYear, Witnesses(state), Open, 0, item.Id, ByAnswer, state.Keeper, ""));
         }
         state.Agenda[state.Agenda.FindIndex(one => one.Id == item.Id)] = item with { Answer = answer, Promise = promise };
     }
@@ -320,6 +323,14 @@ internal static class Reckoning
         return named;
     }
 
+    /// <summary>Who sees a promise made from the chair: every resident old enough to speak, the Keeper aside.</summary>
+    public static List<string> Witnesses(State state) =>
+        state.Residents.Where(resident => CanSpeak(state, resident)).Select(resident => resident.Id).ToList();
+
+    /// <summary>The members of a household a promise of heat is made to, in ID order, its maker aside.</summary>
+    public static List<string> HouseholdOf(State state, string household, string maker) =>
+        state.Residents.Where(resident => resident.Household == household && resident.Id != maker).Select(resident => resident.Id).ToList();
+
     /// <summary>This year's items that hold a slot, in slot order.</summary>
     public static List<AgendaItemFact> Seated(State state) =>
         state.Agenda.Where(item => item.Year == state.Year && item.Slot > 0).OrderBy(item => item.Slot).ToList();
@@ -340,7 +351,7 @@ internal static class Reckoning
             foreach (ResidentState resident in state.Residents)
             {
                 if (resident.Id != item.Speaker && !item.Backers.Any(backer => backer.Resident == resident.Id)) continue;
-                Bonds.Change(state, resident.Id, kind, kind, item.LeadEvent, amount, "", null, "", null, item.Id);
+                Bonds.Change(state, resident.Id, kind, kind, item.LeadEvent, amount, "", null, "", null, item.Id, "");
             }
         }
     }

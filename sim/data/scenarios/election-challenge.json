@@ -1,0 +1,55 @@
+{
+  "id": "election-challenge",
+  "title": "The lost election: the challenge",
+  "intro": "The fuel is thin for a second year: five measures, where adequate heat for all three households would take six. Last winter the Reyes household went cold, against a promise you had made them. Carmen Reyes will stand against you for the office of Keeper when this Reckoning closes.",
+  "year": 10,
+  "keeperSince": 1,
+  "heat": {
+    "budget": 5,
+    "cost": { "cold": 0, "adequate": 2, "warm": 3 },
+    "warmPlaces": 1
+  },
+  "keeper": "r1",
+  "furnaceEngineer": "r4",
+  "apprentice": "r6",
+  "promises": [
+    { "id": "p1", "maker": "r1", "household": "h2", "level": "adequate", "made": 8, "due": 9, "state": "broken", "settled": 9 }
+  ],
+  "challenge": {
+    "challenger": "r5",
+    "voters": ["r1", "r2", "r4", "r5", "r6", "r7"],
+    "offers": [
+      { "id": "o1", "household": "h3", "level": "warm" },
+      { "id": "o2", "household": "h1", "level": "adequate" }
+    ]
+  },
+  "ties": [
+    { "source": "r2", "target": "r1", "affection": 80, "trust": 85, "respect": 75 },
+    { "source": "r3", "target": "r1", "affection": 90, "trust": 90, "respect": 70 },
+    { "source": "r4", "target": "r1", "affection": 45, "trust": 50, "respect": 55 },
+    { "source": "r5", "target": "r1", "affection": 35, "trust": 30, "respect": 45 },
+    { "source": "r6", "target": "r1", "affection": 50, "trust": 50, "respect": 50 },
+    { "source": "r7", "target": "r1", "affection": 55, "trust": 60, "respect": 60 },
+    { "source": "r1", "target": "r5", "affection": 40, "trust": 40, "respect": 60 },
+    { "source": "r2", "target": "r5", "affection": 40, "trust": 35, "respect": 50 },
+    { "source": "r3", "target": "r5", "affection": 50, "trust": 50, "respect": 50 },
+    { "source": "r4", "target": "r5", "affection": 85, "trust": 80, "respect": 75 },
+    { "source": "r6", "target": "r5", "affection": 80, "trust": 75, "respect": 65 },
+    { "source": "r7", "target": "r5", "affection": 55, "trust": 55, "respect": 60 }
+  ],
+  "households": [
+    { "id": "h1", "name": "Brandt", "lastWinter": "warm" },
+    { "id": "h2", "name": "Reyes", "lastWinter": "cold" },
+    { "id": "h3", "name": "Lindqvist", "lastWinter": "adequate" }
+  ],
+  "residents": [
+    { "id": "r1", "name": "Ilse Brandt", "age": 42, "household": "h1", "traits": ["steady", "guarded", "dutiful"], "values": ["fairness", "safety"] },
+    { "id": "r2", "name": "Anton Brandt", "age": 71, "household": "h1", "traits": ["proud", "stubborn", "warm"], "values": ["tradition", "loyalty"], "loyalty": 78 },
+    { "id": "r3", "name": "Mila Brandt", "age": 12, "household": "h1", "traits": ["curious", "bold", "quick"], "values": [], "loyalty": 70 },
+    { "id": "r4", "name": "Tomas Reyes", "age": 55, "household": "h2", "traits": ["exacting", "blunt", "patient"], "values": ["merit", "safety"], "loyalty": 44 },
+    { "id": "r5", "name": "Carmen Reyes", "age": 51, "household": "h2", "traits": ["shrewd", "outspoken", "generous"], "values": ["fairness", "merit"], "loyalty": 30 },
+    { "id": "r6", "name": "Nico Reyes", "age": 18, "household": "h2", "traits": ["eager", "restless", "proud"], "values": ["merit", "freedom"], "loyalty": 46 },
+    { "id": "r7", "name": "Hanna Lindqvist", "age": 30, "household": "h3", "traits": ["gentle", "anxious", "stubborn"], "values": ["safety", "loyalty"], "loyalty": 58 },
+    { "id": "r8", "name": "Elias Lindqvist", "age": 4, "household": "h3", "traits": ["placid", "clinging", "bright"], "values": [], "loyalty": 50 }
+  ]
+}

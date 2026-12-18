@@ -127,7 +127,7 @@ internal static class Describe
             return new WhyReadout(true, resident.Id, false, 0, 0, 0, text.Line("why.keeper", ("name", resident.Name)), Array.Empty<ContributionReadout>());
         }
 
-        int standing = resident.StartingLoyalty!.Value;
+        int standing = Bonds.Standing(state, resident)!.Value;
         int total = 0;
         var contributions = new List<ContributionReadout>();
         foreach (Bonds.Share share in Bonds.Shares(state, resident))
@@ -139,9 +139,12 @@ internal static class Describe
         }
 
         int moved = total - standing;
-        string line = text.Line(moved < 0 ? "why.summary.down" : moved > 0 ? "why.summary.up" : "why.summary.level",
-            ("name", resident.Name), ("total", Digits.Of(total)), ("change", Digits.Of(Math.Abs(moved))),
-            ("before", Digits.Of(standing)), ("year", Digits.Of(state.Scenario.Year)));
+        bool first = Bonds.UnderFirstKeeper(state);
+        string line = !first && moved == 0
+            ? text.Line("why.summary.new", ("name", resident.Name), ("keeper", state.Resident(state.Keeper)!.Name), ("total", Digits.Of(total)))
+            : text.Line(moved < 0 ? "why.summary.down" : moved > 0 ? "why.summary.up" : "why.summary.level",
+                ("name", resident.Name), ("total", Digits.Of(total)), ("change", Digits.Of(Math.Abs(moved))),
+                ("before", Digits.Of(standing)), ("year", Digits.Of(first ? state.Scenario.Year : state.KeeperSince)));
         return new WhyReadout(true, resident.Id, true, standing, total, moved, line, contributions);
     }
 
@@ -154,7 +157,7 @@ internal static class Describe
             shown.Add(new MemoryReadout(
                 memory.Id, memory.Holder, memory.Year, memory.Event, memory.Type, memory.Victim, memory.About,
                 memory.Strength, memory.Secondhand, memory.MadeRight,
-                Rules.MemoryLoyalty(memory.Weight, memory.Strength, memory.MadeRight), Memory(state, text, memory)));
+                Bonds.CountsToward(state, memory) ? Rules.MemoryLoyalty(memory.Weight, memory.Strength, memory.MadeRight) : 0, Memory(state, text, memory)));
         }
         return shown;
     }
@@ -231,7 +234,7 @@ internal static class Describe
                         ("speaker", speaker), ("household", household), ("kept", text.Fill("level.kept." + given)),
                         ("victims", victims), ("wanted", wanted), ("due", due));
             }
-            if (item.Household == state.Resident(state.Keeper)!.Household)
+            if (item.Household == state.Resident(state.KeeperOf(item.Year))!.Household)
                 line += "\n" + text.Fill("agenda.own");
             demandLine = text.Line("agenda.demand.heat", ("household", household), ("wanted", wanted), ("due", due));
             answerLine = item.Answer == Reckoning.Grant
@@ -326,11 +329,129 @@ internal static class Describe
             : text.Line("promise.apprentice-place", ("maker", maker), ("made", Digits.Of(promise.YearMade)), ("due", Digits.Of(promise.YearDue)));
         if (promise.Kind == Admissions.Hearing && promise.State == Reckoning.Kept)
             line = text.Line("promise.heard", ("family", state.Scenario.Request!.Family), ("year", Digits.Of(promise.YearSettled)));
+        if (promise.Kind == Reckoning.HeatDemand && promise.Origin is Sim.Leadership.ByMatch or Sim.Leadership.ByMandate)
+        {
+            line = text.Line("promise." + promise.Origin + ".heat", ("maker", maker), ("household", HouseholdName(text, state.Household(promise.Household)!)),
+                ("wanted", text.Fill("level.asked." + Names.Of(promise.Level))), ("made", Digits.Of(promise.YearMade)), ("due", Digits.Of(promise.YearDue)));
+        }
+        // A promise that binds the office outlasts the Keeper who made it. The ledger says who answers for it now.
+        if (promise.Bound != promise.Maker) line += " " + text.Line("promise.passed", ("bound", state.Resident(promise.Bound)!.Name));
         return new PromiseReadout(
             promise.Id, promise.Maker, promise.Binds, text.Fill("promise.binds." + promise.Binds), promise.Beneficiaries.ToList(),
             promise.Kind, promise.Household, Names.Of(promise.Level), promise.YearMade, promise.YearDue, promise.Witnesses.ToList(),
-            promise.State, text.Fill("promise.state." + promise.State), promise.YearSettled, promise.Item, line);
+            promise.State, text.Fill("promise.state." + promise.State), promise.YearSettled, promise.Item, line)
+            { Origin = promise.Origin, Bound = promise.Bound, Offer = promise.Offer };
     }
+
+    // ---------------------------------------------------------------- leadership
+
+    /// <summary>
+    /// This year's challenge for the office of Keeper: who stands, what they offer and, once the Reckoning has
+    /// closed, every ballot with its reasons. Null in a year without a challenge.
+    /// </summary>
+    public static LeadershipReadout? Leadership(State state, Templates text)
+    {
+        ElectionFact? held = state.Elections.Find(election => election.Year == state.Year);
+        ChallengeData? standing = Sim.Leadership.Standing(state);
+        if (held is null && standing is null) return null;
+        ChallengeData challenge = state.Scenario.Challenge!;
+        string keeperId = held?.Keeper ?? state.Keeper;
+        string keeper = state.Resident(keeperId)!.Name, challenger = state.Resident(challenge.Challenger)!.Name;
+        int tenure = held?.Tenure ?? Sim.Leadership.Tenure(state);
+        string due = Digits.Of(state.Year + 1);
+        bool open = standing is not null && state.Phase == Phase.Reckoning;
+        bool clash = standing is not null && Sim.Leadership.MatchesClash(state);
+
+        var offers = new List<OfferReadout>();
+        foreach (OfferData offer in challenge.Offers)
+        {
+            string household = HouseholdName(text, state.Household(offer.Household)!);
+            string wanted = text.Fill("level.asked." + Names.Of(offer.Level));
+            PromiseFact? match = state.Promises.Find(promise => promise.Origin == Sim.Leadership.ByMatch && promise.Offer == offer.Id && promise.YearMade == state.Year);
+            string matchLine = match is null ? ""
+                : text.Line("offer.matched", ("promise", match.Id), ("household", household), ("wanted", wanted), ("due", due));
+            if (match is not null && clash) matchLine += "\n" + text.Line("offer.match.clash", ("due", due));
+            string line = text.Line("offer.heat", ("challenger", challenger), ("household", household), ("wanted", wanted), ("due", due));
+            if (offer.Household == state.Resident(keeperId)!.Household) line += "\n" + text.Fill("offer.own");
+            if (offer.Household == state.Resident(challenge.Challenger)!.Household) line += "\n" + text.Line("offer.theirs", ("challenger", challenger));
+            offers.Add(new OfferReadout(offer.Id, offer.Household, Names.Of(offer.Level), state.Year + 1, match?.Id ?? "", open && match is null, line, matchLine));
+        }
+
+        var ballots = new List<LeaderBallotReadout>();
+        foreach (LeaderBallot ballot in held?.Ballots ?? Array.Empty<LeaderBallot>())
+        {
+            ResidentState voter = state.Resident(ballot.Resident)!;
+            BeliefReadout? offerBelief = Belief(state, text, voter, ballot.OfferBelief);
+            BeliefReadout? matchBelief = Belief(state, text, voter, ballot.MatchBelief);
+            string line;
+            if (ballot.Role != Sim.Leadership.Voter)
+            {
+                line = text.Line("leader.vote." + ballot.Role, ("name", voter.Name));
+            }
+            else
+            {
+                line = text.Line("leader.vote.voter", ("name", voter.Name), ("choice", ballot.ForChallenger ? challenger : keeper),
+                    ("total", Signed(ballot.Total)), ("loyalty", Signed(ballot.Loyalty)), ("challenger", challenger),
+                    ("trust", Signed(ballot.Trust)), ("tenure", Signed(ballot.Tenure)));
+                if (ballot.Offer != "")
+                {
+                    line += " " + text.Line("leader.vote.offer", ("challenger", challenger),
+                        ("household", HouseholdName(text, state.HomeOf(voter))), ("points", Signed(ballot.OfferPoints)), ("belief", offerBelief!.Line));
+                }
+                if (ballot.Match != "")
+                {
+                    line += " " + (ballot.MatchConflict
+                        ? text.Line("leader.vote.match.clash", ("keeper", keeper))
+                        : text.Line("leader.vote.match", ("keeper", keeper), ("points", Signed(-ballot.MatchPoints)), ("belief", matchBelief!.Line)));
+                }
+                if (ballot.Total == 0) line += " " + text.Fill("leader.vote.zero");
+            }
+            ballots.Add(new LeaderBallotReadout(ballot.Resident, ballot.Role, ballot.Loyalty, ballot.Trust, ballot.Tenure,
+                ballot.Offer, ballot.OfferPoints, offerBelief, ballot.Match, ballot.MatchPoints, matchBelief, ballot.MatchConflict,
+                ballot.Total, ballot.ForChallenger, line));
+        }
+
+        string result = held is null ? "" : text.Line(
+            held.ChallengerWins ? "leader.result.falls" : held.ForChallenger == held.ForKeeper ? "leader.result.tied" : "leader.result.stays",
+            ("keeper", keeper), ("challenger", challenger), ("forKeeper", Digits.Of(held.ForKeeper)), ("forChallenger", Digits.Of(held.ForChallenger)),
+            ("year", Digits.Of(state.Year + 1)));
+        return new LeadershipReadout(
+            state.Year, keeperId, challenge.Challenger, tenure,
+            state.Residents.Where(resident => challenge.Voters.Contains(resident.Id)).Select(resident => resident.Id).ToList(),
+            text.Line("leader.challenge", ("challenger", challenger), ("keeper", keeper)),
+            text.Line(tenure >= Rules.LongTenure ? "leader.tenure.long" : "leader.tenure.short", ("keeper", keeper), ("years", Digits.Of(tenure))),
+            text.Line("leader.score", ("challenger", challenger), ("keeper", keeper)),
+            offers, held is not null, held is null || !held.ChallengerWins, held?.ForKeeper ?? 0, held?.ForChallenger ?? 0, result, ballots);
+    }
+
+    private static BeliefReadout? Belief(State state, Templates text, ResidentState voter, BeliefFact? belief)
+    {
+        if (belief is null) return null;
+        string person = state.Resident(belief.Person)!.Name;
+        string line = belief.Kept == 0 && belief.Broken == 0
+            ? text.Line("leader.belief.plain", ("name", voter.Name), ("person", person), ("credibility", Digits.Of(belief.Credibility)))
+            : text.Line("leader.belief.record", ("name", voter.Name), ("person", person), ("trust", Digits.Of(belief.Trust)),
+                ("kept", Digits.Of(belief.Kept)), ("broken", Digits.Of(belief.Broken)), ("credibility", Digits.Of(belief.Credibility)));
+        return new BeliefReadout(belief.Person, belief.Trust, belief.Kept, belief.Broken, belief.Credibility, line);
+    }
+
+    /// <summary>The latest change of Keeper, with the mandate and the promises that moved with the office. Null when there was none.</summary>
+    public static SuccessionReadout? Succession(State state, Templates text)
+    {
+        if (state.Successions.Count == 0) return null;
+        SuccessionFact succession = state.Successions[^1];
+        string old = state.Resident(succession.Old)!.Name, next = state.Resident(succession.New)!.Name;
+        List<PromiseReadout> Listed(IReadOnlyList<string> ids) =>
+            state.Promises.Where(promise => ids.Contains(promise.Id)).Select(promise => Promise(state, text, promise)).ToList();
+        List<PromiseReadout> mandate = Listed(succession.Mandate), moved = Listed(succession.Moved);
+        return new SuccessionReadout(succession.Year, succession.Old, succession.New,
+            text.Line("succession.line", ("old", old), ("new", next), ("year", Digits.Of(succession.Year + 1))),
+            text.Line("succession.mandate", ("new", next), ("count", Digits.Of(mandate.Count))),
+            moved.Count == 0 ? text.Line("succession.moved.none", ("new", next)) : text.Line("succession.moved", ("new", next), ("count", Digits.Of(moved.Count))),
+            mandate, moved);
+    }
+
+    private static string Signed(int number) => (number > 0 ? "+" : "") + Digits.Of(number);
 
     /// <summary>What a memory says. Every memory in Step 0 so far is of a harm, and says what the harm record holds.</summary>
     private static string Memory(State state, Templates text, MemoryFact memory)
@@ -368,9 +489,10 @@ internal static class Describe
                 ("other", HouseholdName(text, state.Household(change.Other)!)),
                 ("otherKept", text.Fill("level.kept." + Names.Of(change.OtherLevel))), ("year", year));
         }
-        return share.Source == Bonds.Limit
-            ? text.Line("why.limit", ("least", Digits.Of(Rules.LeastLoyalty)), ("most", Digits.Of(Rules.MostLoyalty)))
-            : text.Line("why.standing", ("name", resident.Name), ("year", Digits.Of(share.Year)), ("loyalty", Digits.Of(share.Amount)));
+        if (share.Source == Bonds.Limit) return text.Line("why.limit", ("least", Digits.Of(Rules.LeastLoyalty)), ("most", Digits.Of(Rules.MostLoyalty)));
+        return Bonds.UnderFirstKeeper(state)
+            ? text.Line("why.standing", ("name", resident.Name), ("year", Digits.Of(share.Year)), ("loyalty", Digits.Of(share.Amount)))
+            : text.Line("why.standing.successor", ("name", resident.Name), ("keeper", state.Resident(state.Keeper)!.Name), ("loyalty", Digits.Of(share.Amount)));
     }
 
     private static List<CauseReadout> Causes(Templates text, IReadOnlyList<CauseFact> causes)
