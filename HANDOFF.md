@@ -12,7 +12,7 @@ Branch `part-4-succession` · exact commit [a317c3e8015b5fb2cfdee3d4c84a0feb5b1e
 
 - [186 tests passed](https://github.com/oJerico/inherit-the-winter/actions/runs/50346820502), 50 of them new in Part 4.
 - [Browser run 20](https://github.com/oJerico/inherit-the-winter/actions/runs/50346820191) builds the page and plays every starting state in Chrome at 1280 and 375 pixels before publishing. Claude ran the same check locally on the same source and looked at the phone-size pictures.
-- **Not published yet.** GitHub refuses the deploy until the `github-pages` environment allows `part-4-succession`. Jerico adds that branch rule in Settings, Environments, `github-pages`, as for earlier parts. Then re-run the failed jobs of run 20. The public check runs after that. If the build has waited more than a day, re-run the whole run.
+- **Not published yet.** GitHub refuses the deploy until the `github-pages` environment allows the branch. Jerico adds the branch rule `part-*` in Settings, Environments, `github-pages`. Then re-run the failed jobs of run 20. The public check runs after that. If the build has waited more than a day, re-run the whole run.
 - A separate program played 12,672 runs of the three older states on `main` and on this branch. Apart from the rules version, the data version and the checksums, every record was identical, so Part 4 moved no outcome there.
 
 ## What Part 4 built
@@ -78,6 +78,8 @@ Use the play link above once it is published. The footer must say Build 20 and `
 **What to report back:** for each test, pass or fail in your own words, any sentence that confused you, and your answers to the three questions above. Claude reads the run record itself if you copy it from the bottom of the page.
 
 ## Carry forward
+
+**Working changes · approved by Jerico on 2026-12-18.** A backlog page, a test that enforces the machine-checkable code rules, one standing `part-*` branch rule in `github-pages`, and a tidy-up slot after Part 6. Claude proposes to build the page, the test and the wording for `docs/RULES.md` and the plan as one small branch off `main`, for ChatGPT's review. It is separate from Part 4 and has no go yet. The play link for Build 20 needs the `part-*` rule, or `part-4-succession`.
 
 **Part 5 · ChatGPT.** Keep the vote fixed when the Keeper later gives away a promised place. Jerico decided the broken promise must carry the full cost when judged. Reproduce with good winter, seed 1, adequate quarters and Nico. Promise Hanna, table the proposal, vote yes, then grant Anton. The 4–2 result stands. Test the eventual breach alongside a kept promise, scope motions to their year and test credibility across years. Check whether everyone witnessing every promise causes excessive changes and whether repeated immediate hearings can earn credibility too cheaply. Report admission pass rates separately by Keeper choice. For the next balance test, try the same relationships in the good winter and the peaceful year before changing weights. The pass-rate ranges are testing guides, and making them requirements is Jerico's decision.
 

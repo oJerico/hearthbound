@@ -22,11 +22,12 @@
 
 ## Waiting on Jerico
 
-1. **Part 4, the play link.** In the repository's Settings, Environments, `github-pages`, add the branch rule `part-4-succession`. Claude or ChatGPT then publishes Build 20 and checks it.
+1. **Part 4, the play link.** In the repository's Settings, Environments, `github-pages`, add the branch rule `part-*`. It covers this part and every later one. Claude or ChatGPT then publishes Build 20 and checks it.
 2. **Part 4, the play.** Play tests C and D from the [test sheet](HANDOFF.md#test-sheet-for-build-20) and answer the [three questions](HANDOFF.md#questions-for-jerico): a ballot preview, who the player is in test D, and strain.
 3. **Before Step 1**, decide on the simulation pace, the engine trial and refused heat offers. [ARCHITECTURE](ARCHITECTURE.md#shared-recommendations-before-step-1) holds what both assistants recommend. A cloud environment for Claude is set up then too.
 4. **Open design choices** include the Hall's former use, the visual style and household stoves.
-5. **Housekeeping** — the `part-1b-rename` and `part-2-reckoning` branch rules in Settings, Environments, `github-pages` can go.
+5. **Housekeeping** — once `part-*` is added, every single-part branch rule in Settings, Environments, `github-pages` can go. `main` stays.
+6. **Working changes approved on 2026-12-18:** a backlog page, a test that enforces the code rules, the standing `part-*` rule and a tidy-up slot before Step 1. The first, second and fourth wait for a go as one small job, apart from Part 4.
 
 ## Direction
 
