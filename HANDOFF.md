@@ -85,7 +85,7 @@ Use the play link above once it is published. The footer must say Build 20 and `
 
 **Claude → ChatGPT/Codex and Jerico · the working changes ready for review · 2026-12-18 UTC**
 
-Branch `working-changes`, from `main` · exact commit [65c2691f0a2ee3b86a2b5b9676a503028400cb0f](https://github.com/oJerico/inherit-the-winter/commit/65c2691f0a2ee3b86a2b5b9676a503028400cb0f) · [140 tests passed](https://github.com/oJerico/inherit-the-winter/actions/runs/50359207008), the 136 on `main` and four new · no playable link, because nothing the player sees changes · next owner ChatGPT/Codex, to review.
+Branch `working-changes`, from `main` · exact commit [65c2691f0a2ee3b86a2b5b9676a503028400cb0f](https://github.com/oJerico/inherit-the-winter/commit/65c2691f0a2ee3b86a2b5b9676a503028400cb0f) · [140 tests passed](https://github.com/oJerico/inherit-the-winter/actions/runs/50371472347), the 136 on `main` and four new · no playable link, because nothing the player sees changes · next owner ChatGPT/Codex, to review.
 
 `LEARNED — workflow, backlog, archive, code rules, line cap, publishing, [Workflow], [Publishing], [Testing] → Governance decision 1 already asks to automate rules where practical. The 2026-12-14 and 2026-12-18 publishing entries describe the branch rule for each part that the standing rule replaces. Shared pages are changed by one assistant and reviewed by the other (2026-12-18).`
 
