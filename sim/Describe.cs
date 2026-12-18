@@ -232,7 +232,7 @@ internal static class Describe
                         ("victims", victims), ("wanted", wanted), ("due", due));
             }
             if (item.Household == state.Resident(state.Keeper)!.Household)
-                line += " " + text.Fill("agenda.own");
+                line += "\n" + text.Fill("agenda.own");
             demandLine = text.Line("agenda.demand.heat", ("household", household), ("wanted", wanted), ("due", due));
             answerLine = item.Answer == Reckoning.Grant
                 ? text.Line("agenda.answer.grant.heat", ("household", household), ("wanted", wanted), ("due", due))
@@ -254,9 +254,12 @@ internal static class Describe
         {
             string warning = text.Line(conflict.Kind == Reckoning.WarmPlaces
                 ? "agenda.conflict.warm" : "agenda.conflict.heat", ("due", due));
-            if (item.Answer == Reckoning.Promise) answerLine += " " + warning;
-            else line += " " + warning;
+            if (item.Answer == Reckoning.Promise) answerLine += "\n" + warning;
+            else line += "\n" + warning;
         }
+
+        else if (item.Answer == Reckoning.Promise && Reckoning.HeatConflict(state, item, includePromises: true) != null)
+            answerLine += "\n" + text.Line("agenda.conflict.pledge", ("due", due));
 
         var backers = new List<BackerReadout>(item.Backers.Count);
         foreach (BackerFact backer in item.Backers)

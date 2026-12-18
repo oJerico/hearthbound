@@ -34,7 +34,7 @@ internal static class Reckoning
     public const string Refuse = "refuse";
     public static readonly IReadOnlyList<string> Answers = new[] { Grant, Promise, Refuse };
 
-    public const string Open = "open", Kept = "kept";
+    public const string Open = "open", Kept = "kept", Broken = "broken";
     public const string Office = "office";
 
     /// <summary>What stands in the way of a grant of heat: too little heat, or too few warm places.</summary>
@@ -266,13 +266,19 @@ internal static class Reckoning
     /// What stands in the way of granting an item, or null when it can be granted. A grant is a commitment the
     /// next Sealing is held to, so it must fit next winter's heat together with everything already granted.
     /// </summary>
-    public static (string Kind, int Need, int Have)? GrantProblem(State state, AgendaItemFact item)
+    public static (string Kind, int Need, int Have)? GrantProblem(State state, AgendaItemFact item) =>
+        HeatConflict(state, item, includePromises: false);
+
+    // A promise can lose credibility, but it never reserves fuel or bars a later grant.
+    public static (string Kind, int Need, int Have)? HeatConflict(State state, AgendaItemFact item, bool includePromises)
     {
         if (item.Demand != HeatDemand) return null;
         var wanted = new List<(string Household, Heat Level)> { (item.Household, item.Level!.Value) };
         foreach (AgendaItemFact other in state.Agenda)
         {
-            if (other.Year == state.Year && other.Answer == Grant && other.Demand == HeatDemand) wanted.Add((other.Household, other.Level!.Value));
+            if (other.Id == item.Id || other.DueYear != item.DueYear || other.Demand != HeatDemand) continue;
+            if (other.Answer == Grant || (includePromises && other.Answer == Promise))
+                wanted.Add((other.Household, other.Level!.Value));
         }
         return HeatProblem(state, wanted);
     }

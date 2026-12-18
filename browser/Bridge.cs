@@ -39,7 +39,7 @@ public sealed class Bridge
 
     public string TableProposal(string kind, string target) => Result(sim.TableProposal(kind, target));
     public string MakePromise(string to, string kind, string target) => Result(sim.MakePromise(to, kind, target));
-    public string CallVote(string request) => Result(sim.CallVote(request));
+    public string CallVote(string request, string keeperChoice) => Result(sim.CallVote(request, keeperChoice));
 
     public string CloseReckoning() => Result(sim.CloseReckoning());
 
@@ -82,6 +82,12 @@ public sealed class Bridge
             json.WriteNumber("heat", b.Heat);
             json.WriteNumber("values", b.Values);
             json.WriteNumber("ambition", b.Ambition);
+            json.WriteString("item", b.Item);
+            json.WriteString("answer", b.Answer);
+            json.WriteNumber("support", b.Support);
+            json.WriteNumber("credibility", b.Credibility);
+            json.WriteBoolean("conflict", b.Conflict);
+            json.WriteBoolean("isKeeper", b.IsKeeper);
             json.WriteNumber("total", b.Total);
             json.WriteBoolean("yes", b.Yes);
             json.WriteString("line", b.Line);

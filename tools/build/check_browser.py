@@ -143,7 +143,7 @@ def play_new_winters(page, width):
         page.locator("#begin").click()
         expect(page.locator(".wish")).to_have_count(2)
         for home in ("h1", "h2", "h3"):
-            tap(page, "SetHeat", [home, "warm" if case == "majority" and home == "h3" else "adequate"])
+            tap(page, "SetHeat", [home, "cold" if case == "vote" and home == "h3" else "adequate"])
         fits(page, "the new Sealing")
         tap(page, "SealDoors", [])
         tap(page, "ResolveWinter", [])
@@ -165,6 +165,19 @@ def play_new_winters(page, width):
             cards.last.locator('[data-answer="promise"]').click()
             expect(page.locator("[data-promise]")).to_have_count(1)
             expect(cards.last.locator("[data-answer-line]")).to_contain_text("already granted")
+            page.locator("#table").click()
+            expect(page.locator("#vote-no")).to_be_visible()
+            if os.getenv("SCREENSHOTS"):
+                page.locator("#admission").screenshot(path=f"build/browser-{width}-choice.png")
+            page.locator("#vote-yes").click()
+            expect(page.locator("#vote-result")).to_contain_text("4 in favor")
+            page.locator(".ballots summary").click()
+            expect(page.locator('[data-ballot="r1"]')).to_contain_text("votes yes")
+            expect(page.locator('[data-ballot="r2"]')).to_contain_text("household +2")
+            expect(page.locator('[data-ballot="r7"]')).to_contain_text("Promised heat +0")
+            expect(page.locator("#vote-no")).to_have_count(0)
+            if os.getenv("SCREENSHOTS"):
+                page.locator("#admission").screenshot(path=f"build/browser-{width}-grant.png")
         else:
             expect(page.locator("[data-item-card]")).to_have_count(0)
             if case in ("vote", "majority"):
@@ -173,7 +186,8 @@ def play_new_winters(page, width):
                 page.locator("#table").click()
                 page.locator("#close").click()
                 expect(page.locator(".act [role=alert]")).to_be_visible()
-                page.locator("#call-vote").click()
+                page.locator("#vote-no").click()
+                expect(page.locator('[data-ballot="r1"]')).to_contain_text("votes no")
                 page.locator(".ballots summary").click()
                 expect(page.locator("[data-ballot]")).to_have_count(6)
                 expect(page.locator("#vote-result")).to_contain_text("tie" if case == "vote" else "4 in favor")

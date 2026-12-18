@@ -214,3 +214,9 @@ footer { width: min(100% - 2 * max(16px, 4vw), 1120px); margin: 8px auto 0; padd
 .ballots li { padding: 8px 0; border-top: 1px solid var(--rule) }
 .item { display: flex; flex-direction: column }
 .item .answers { margin-top: auto; padding-top: 16px }
+
+.item .lead, .item .verdict { white-space: pre-line }
+.keeper-ballot { border-top: 1px solid var(--rule); padding-top: 14px; display: grid; gap: 10px }
+.keeper-ballot h4 { margin: 0; color: var(--ember-soft) }
+.keeper-ballot .choice { min-height: 46px; flex: 1; max-width: 180px; font-weight: 650 }
+.ballots .keeper-vote { color: var(--ember-soft) }

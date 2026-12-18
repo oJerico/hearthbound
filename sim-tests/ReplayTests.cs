@@ -145,7 +145,7 @@ public static class ReplayTests
         Play.Winter(sim, "adequate,adequate,adequate", "r6");
         Play.Accepted(sim.MakePromise("r6", "call-vote", "q1"), "promise a hearing");
         Play.Accepted(sim.TableProposal("admission", "q1"), "table admission");
-        Play.Accepted(sim.CallVote("q1"), "call the vote");
+        Play.Accepted(sim.CallVote("q1", "no"), "call the vote");
         Play.Reckon(sim, Play.Promise);
         RunRecord record = sim.RunRecord();
         foreach (MethodInfo command in commands)
@@ -192,7 +192,7 @@ public static class ReplayTests
         Check.Same(record.Commands.Count, back.Commands.Count, "the commands");
         Check.That(Simulation.Replay(text).Matches, "the text form replays and matches");
         Check.That(Simulation.Replay(text.Replace("\n", "\r\n")).Matches, "a copy with Windows line endings replays too");
-        Check.That(text.StartsWith("inherit-the-winter-run 1\nscenario bad-winter\nrules 6\ndata ", StringComparison.Ordinal), "the text starts with the starting state and the versions");
+        Check.That(text.StartsWith("inherit-the-winter-run 1\nscenario bad-winter\nrules 7\ndata ", StringComparison.Ordinal), "the text starts with the starting state and the versions");
     }
 
     public static void AChangedRecordNoLongerMatches()

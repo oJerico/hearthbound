@@ -493,11 +493,18 @@ function admissionPanel(view, open) {
         vote.held ? el('p', { class: 'lead', id: 'vote-result', text: vote.result }) : null,
         vote.held ? el('details', { class: 'ballots' },
             el('summary', { text: 'How everyone voted' }),
-            el('ul', { class: 'links' }, vote.ballots.map(b => el('li', { 'data-ballot': b.resident, text: b.line })))) : null,
-        open && !vote.held ? el('div', { class: 'choices' },
-            vote.slot ? action('call-vote', 'Call the vote', 'CallVote', vote.request)
-                      : action('table', 'Table the proposal', 'TableProposal', 'admission', vote.request),
-            !vote.slot && !promised ? action('pledge', 'Promise a vote by next year', 'MakePromise', vote.sponsor, 'call-vote', vote.request) : null) : null,
+            el('ul', { class: 'links' }, vote.ballots.map(b => el('li', { 'data-ballot': b.resident, class: b.isKeeper ? 'keeper-vote' : '', text: b.line })))) : null,
+        open && !vote.held && !vote.slot ? el('div', { class: 'choices' },
+            action('table', 'Table the proposal', 'TableProposal', 'admission', vote.request),
+            !promised ? action('pledge', 'Promise a vote by next year', 'MakePromise', vote.sponsor, 'call-vote', vote.request) : null) : null,
+        open && !vote.held && vote.slot ? el('div', { class: 'keeper-ballot' },
+            el('h4', { text: 'Your vote as Keeper' }),
+            el('p', { class: 'line', text: 'Cast your vote to call the count. You have one vote. A tie turns the family away.' }),
+            view.agenda.items.some(i => i.demand === 'heat')
+                ? el('p', { class: 'hint', text: 'Households weigh heat grants and promises they trust. Only answers given before the vote count.' }) : null,
+            el('div', { class: 'choices', role: 'group', 'aria-label': 'Cast your admission vote' },
+                action('vote-yes', 'Vote yes', 'CallVote', vote.request, 'yes'),
+                action('vote-no', 'Vote no', 'CallVote', vote.request, 'no'))) : null,
         refusalFor('admission'));
 }
 

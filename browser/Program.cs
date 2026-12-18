@@ -19,7 +19,7 @@ public static partial class Program
     [JSExport] public static string AnswerItem(string item, string answer) => bridge.AnswerItem(item, answer);
     [JSExport] public static string TableProposal(string kind, string target) => bridge.TableProposal(kind, target);
     [JSExport] public static string MakePromise(string to, string kind, string target) => bridge.MakePromise(to, kind, target);
-    [JSExport] public static string CallVote(string request) => bridge.CallVote(request);
+    [JSExport] public static string CallVote(string request, string keeperChoice) => bridge.CallVote(request, keeperChoice);
     [JSExport] public static string VoteResult() => bridge.VoteResult();
     [JSExport] public static string Dials(string resident) => bridge.Dials(resident);
     [JSExport] public static string CloseReckoning() => bridge.CloseReckoning();

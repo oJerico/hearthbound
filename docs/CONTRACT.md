@@ -28,7 +28,7 @@ Every client uses the simulation only through what this page lists: commands tha
 | `AnswerItem(item, answer)` | Reckoning | Grants, promises or refuses an agenda item that has a slot. An answer is final. A promise goes into the ledger at once. A grant is a commitment the next Sealing is held to. | The item is unknown, has no slot or is already answered, the answer is not one of the three, or the grant cannot be met next winter together with what is already granted | 2 |
 | `TableProposal(kind, target)` | Reckoning | Puts the Keeper's own proposal on the agenda | The proposal is invalid, already tabled or has no free slot | 3 |
 | `MakePromise(to, kind, target)` | Reckoning | Promises the sponsor a hearing on an admission request | Wrong sponsor, kind or request, already pledged or tabled, or a promise of a result | 3 |
-| `CallVote(request)` | Reckoning | Puts an admission request to the residents and records every vote with its reasons | The request is wrong, has not been tabled or already went to a vote | 3 |
+| `CallVote(request, keeperChoice)` | Reckoning | Casts the Keeper’s ballot and records all votes with their reasons | Choice is not `yes` or `no`, the request is wrong, has not been tabled or already went to a vote | 3 |
 | `CloseReckoning()` | Reckoning | Settles the due promises that only a Reckoning action can fulfil, then applies loyalty changes, holds any leadership challenge, applies a succession and moves to Turn of year | An agenda item with a slot is unanswered or a tabled vote is pending | 2, challenge and succession in 4 |
 | `AdvanceYear()` | Turn of year | Opens the next year at the Sealing with everything carried over | The scenario ends after this year | 5 |
 
@@ -155,14 +155,23 @@ Each of these changes cites the demand's lead event and names the item. The numb
 
 ### Vote
 
-In B and E the starting state defines one outside request, its sponsor, directed ties and eligible voters. During the Reckoning `VoteResult` shows that request and after closing it retains the outcome. Otherwise it is null. The Keeper can ignore the request. No slot is used until `TableProposal("admission", request)` takes the next vacant slot. The motion has a separate agenda ID and appears in `VoteResult`, outside the list of demands answered by the Keeper. A duplicate proposal or full agenda is refused. Closing waits for `CallVote(request)` once tabled. Only one ballot per listed voter, including the Keeper. Arrival falls after the second year.
+In B and E the starting state defines one outside request, its sponsor, directed ties and eligible voters. During the Reckoning `VoteResult` shows that request and after closing it retains the outcome. Otherwise it is null. The Keeper can ignore the request. No slot is used until `TableProposal("admission", request)` takes the next vacant slot. The motion has a separate agenda ID and appears in `VoteResult`, outside the list of demands answered by the Keeper. A duplicate proposal or full agenda is refused. Closing waits for `CallVote(request, keeperChoice)` once tabled. Only one ballot per listed voter, including the Keeper. Arrival falls after the second year.
 
 Before tabling, `MakePromise(sponsor, "call-vote", request)` may pledge a hearing by next year's Reckoning once. No result can be promised. It binds the office, names the sponsor as beneficiary and has the usual witnesses. A vote held in the same meeting marks the promise kept at close, regardless of outcome. The ledger retains the original deadline and records the year settled. Without a vote the promise remains open for Part 5.
 
-For admission the first tuning uses whole points. Loyalty and trust toward the sponsor each contribute their distance from 50 divided by ten, rounded toward zero. The Keeper has neutral loyalty and sponsoring contributes +2 instead of self-trust. Cold quarters cost 3 and a strong competing wish costs 2. Fairness, Merit and Freedom add 2 each for the family's chance to join and work. Safety and Tradition subtract 2 each for the cost of taking on a household. Other values add nothing. Each ballot records all five contributions at the vote. Positive totals mean yes. Zero and negative totals mean no. Only a strict majority carries the motion. A proposal or a hearing pledge ends a quiet meeting streak. There is no leadership election in this test.
+The player chooses `yes` or `no` for the Keeper. The command records this choice for replay. The Keeper has one vote, no veto and no casting vote. Only a strict majority passes. A tie fails. A proposal or a hearing pledge ends a quiet meeting streak.
 
+Other voters decide independently. Each adds the following whole points at the moment of the vote. A positive total means yes. Zero and negative totals mean no.
 
-Each voter's record holds the choice and its reasons with amounts: loyalty from memories, current conditions against expectation, and how far each side's promises serve the voter's ambition and values at that side's credibility. A tied leadership vote leaves the Keeper in office, and a tied admission vote fails. The scenario data says which residents can vote. The Keeper and a challenger each vote for themselves in a leadership vote, and the Keeper votes like any other resident on an admission.
+- Loyalty and trust toward the sponsor each contribute their distance from 50 divided by ten, rounded toward zero. The sponsor receives +2 in place of self-trust.
+- Cold quarters cost 3. Fairness, Merit and Freedom add 2 each. Safety and Tradition subtract 2 each.
+- A strong wish for a warm place costs 2 until a grant secures warm quarters for that household. A promise leaves the wish unresolved.
+- The family needs beds and fuel. A heat grant for the voter’s own household adds 2. A heat promise instead adds 2 times credibility divided by 100, rounded to the nearest point with halves up. A promise that cannot fit alongside the grants and other heat promises for that winter adds zero. Grants take precedence. Refusals, unanswered items, apprentice decisions and promises to hold a vote add nothing.
+- Credibility starts with the voter’s trust toward the Keeper, defaulting to 50. Add 25 for each kept promise by this Keeper that the resident witnessed or benefited from and subtract 25 for each known breach. Count each once, then clamp to 0–100. Part 3 starts with no history. Part 5 supplies multi-year settlement. The ballot effect does not itself change loyalty.
+
+`VoteResult` freezes these facts when the vote is called. Each ballot has `Resident`, `IsKeeper`, `Yes` and `Line`. For residents, `Total` sums `Loyalty`, `Trust`, `Heat`, `Values`, `Ambition` and `Support`. The associated heat `Item` and its `Answer` are empty when absent. `Credibility` and `Conflict` apply only to a promise. For the Keeper all scores are zero and only the explicit choice decides. Later answers never change a ballot. Rules version 7 requires both arguments and rejects older run records.
+
+Each voter's record holds the choice and its reasons with amounts: loyalty from memories, current conditions against expectation, and how far each side's promises serve the voter's ambition and values at that side's credibility. A tied leadership vote leaves the Keeper in office, and a tied admission vote fails. The scenario data says which residents can vote. The Keeper and a challenger each vote for themselves in a leadership vote, and the player casts the Keeper’s one ballot on admission.
 
 ### Compliance
 
@@ -309,7 +318,7 @@ These questions carry forward to the second year.
 
 - Do a year's comparisons and expectation keep counting in later years, or fade? Step 0 has two years, so Part 5 needs the answer.
 - A grant is recorded as an answer on its item and nothing yet enforces it, because no scenario has a next Sealing. Part 5 must hold that Sealing to it, or the grant must be judged like a promise.
-- A promise changes nobody's loyalty when it is made. Should people believe a first promise for nothing, or should a Keeper's credibility discount it from the start?
+- For leadership offers, how should credibility affect a first promise? The admission rule above applies to heat commitments only.
 
 - Grudging compliance changes nothing yet. Should it, in Step 0, or is showing where loyalty will stand enough?
 - A refusal is recorded on the Sealing and is not an event of its own. The architecture notes for Step 1 make it one. Step 0 has nothing that needs to cite it.

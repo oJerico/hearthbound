@@ -155,7 +155,9 @@ internal static class Play
                 text.Append(path).Append(" = null\n");
                 break;
             case string words:
-                text.Append(path).Append(" = \"").Append(words).Append("\"\n");
+                // One physical row per property, including multi-line warnings on demand cards.
+                string escaped = words.Replace("\\", "\\\\").Replace("\n", "\\n").Replace("\r", "\\r");
+                text.Append(path).Append(" = \"").Append(escaped).Append("\"\n");
                 break;
             case int or bool:
                 text.Append(path).Append(" = ").Append(value).Append('\n');

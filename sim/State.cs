@@ -276,7 +276,9 @@ internal sealed class State
         {
             Line($"proposal {motion.Id} year={Digits.Of(motion.Year)} slot={Digits.Of(motion.Slot)} event={motion.Event}");
             foreach (Ballot vote in motion.Ballots)
-                Line($"vote {vote.Resident} {Digits.Of(vote.Loyalty)} {Digits.Of(vote.Trust)} {Digits.Of(vote.Heat)} {Digits.Of(vote.Values)} {Digits.Of(vote.Ambition)}");
+                Line($"vote {vote.Resident} {Digits.Of(vote.Loyalty)} {Digits.Of(vote.Trust)} {Digits.Of(vote.Heat)} {Digits.Of(vote.Values)} {Digits.Of(vote.Ambition)}"
+                    + $" item={Dash(vote.Item)} answer={Dash(vote.Answer)} support={Digits.Of(vote.Support)} credibility={Digits.Of(vote.Credibility)}"
+                    + $" conflict={(vote.Conflict ? 1 : 0)} keeper={(vote.KeeperChoice.HasValue ? 1 : 0)} yes={(vote.Yes ? 1 : 0)}");
         }
         foreach (PromiseFact promise in Promises)
         {

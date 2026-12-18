@@ -167,14 +167,15 @@ public sealed class Simulation
         return Accept("MakePromise", to, kind, target);
     }
 
-    public CommandResult CallVote(string request)
+    public CommandResult CallVote(string request, string keeperChoice)
     {
         if (WrongPhase(Phase.Reckoning) is CommandResult wrong) return wrong;
         State run = state!;
         if (run.Scenario.Request is not RequestData data || data.Id != request ||
             run.Motion is not Motion motion || motion.Ballots.Count > 0) return Reject("vote-unavailable");
-        run.Motion = motion with { Ballots = Admissions.Vote(run, data) };
-        return Accept("CallVote", request);
+        if (keeperChoice is not ("yes" or "no")) return Reject("invalid-ballot");
+        run.Motion = motion with { Ballots = Admissions.Vote(run, data, keeperChoice == "yes") };
+        return Accept("CallVote", request, keeperChoice);
     }
 
     public VoteReadout? VoteResult() => state is State run && run.WinterResolved && run.Scenario.Request is RequestData request
@@ -398,7 +399,7 @@ public sealed class Simulation
                 ("AnswerItem", 2) => fresh.AnswerItem(command.Arguments[0], command.Arguments[1]),
                 ("TableProposal", 2) => fresh.TableProposal(command.Arguments[0], command.Arguments[1]),
                 ("MakePromise", 3) => fresh.MakePromise(command.Arguments[0], command.Arguments[1], command.Arguments[2]),
-                ("CallVote", 1) => fresh.CallVote(command.Arguments[0]),
+                ("CallVote", 2) => fresh.CallVote(command.Arguments[0], command.Arguments[1]),
                 ("CloseReckoning", 0) => fresh.CloseReckoning(),
                 _ => null,
             };

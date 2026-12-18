@@ -7,11 +7,12 @@ namespace InheritTheWinter.Sim;
 internal static class Rules
 {
     /// <summary>Goes up with every change that can alter an outcome.</summary>
-    public const string Version = "6";
+    public const string Version = "7";
 
     public const string Strong = "strong", Weak = "weak", Place = "place";
     public const int NeutralDial = 50, VoteStep = 10;
     public const int SponsorSupport = 2, ColdVote = -3, CompetingWish = -2;
+    public const int RequestSupport = 2, CredibilityStep = 25, FullCredibility = 100;
     public const int WelcomingValue = 2, CautiousValue = -2;
 
     /// <summary>A resident this young or younger is frail.</summary>

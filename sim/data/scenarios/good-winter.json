@@ -189,14 +189,14 @@
         "source": "r2",
         "target": "r6",
         "affection": 55,
-        "trust": 40,
+        "trust": 60,
         "respect": 45
       },
       {
         "source": "r4",
         "target": "r6",
         "affection": 80,
-        "trust": 70,
+        "trust": 55,
         "respect": 75
       },
       {
@@ -210,8 +210,22 @@
         "source": "r7",
         "target": "r6",
         "affection": 45,
-        "trust": 45,
+        "trust": 70,
         "respect": 45
+      },
+      {
+        "source": "r2",
+        "target": "r1",
+        "affection": 50,
+        "trust": 60,
+        "respect": 50
+      },
+      {
+        "source": "r7",
+        "target": "r1",
+        "affection": 50,
+        "trust": 80,
+        "respect": 50
       }
     ]
   }
